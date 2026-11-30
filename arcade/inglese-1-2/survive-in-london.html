@@ -20,6 +20,97 @@ const hard=[
 ['South Bank','REPORTER','What has surprised you most about London?','I’ve been struck by how multicultural the city is.',['I was surprise from people.','Most surprising is many cultures are.','Culture struck me yesterday always.'],'PRESENT PERFECT','Present perfect connects the experience to now.'],
 ['Hackney','VOLUNTEER','We’re running behind schedule.','If we split into two teams, we might finish on time.',['If we split, we finished.','We will maybe done.','Split and time finish.'],'CONDITIONALS','Use first conditional structure for a real solution.'],
 ['Exchange Centre','HEAD TEACHER','Tell us what you learned from the experience.','I learned that asking clearly is more useful than pretending to understand.',['I learn pretending is useful.','I learned ask clear.','I have learn yesterday.'],'REFLECTION','Use a gerund after “than” when comparing actions.']];
+function refineSituation(x){
+ const {topic,item,i}=x;
+ if(topic==='PRICES'&&/^(these|those) /.test(item))x.why='Use How much are with plural items.';
+ if(topic==='DIPLOMATIC REQUESTS'&&['guided tour','school workshop'].includes(item)){
+  x.prompt=`I'm afraid the ${item} has already started.`;
+  x.good='Would it be possible to join the group for the remaining time?';
+ }
+ if(topic==='APOLOGISING'){
+  const situations=[
+   ["You can't leave your bag unattended here.","I'm sorry. I'll take it with me."],
+   ["Cycling on the pavement isn't allowed.","I'm sorry. I'll get off and walk my bike."],
+   ["You're blocking the entrance with those boxes.","Sorry. I'll move them out of the way."],
+   ["This ticket isn't valid for this journey.","I see. Where can I buy the correct ticket?"],
+   ["That gate is closed to visitors.","I'm sorry. Which entrance should I use?"],
+   ["This is a restricted area.","I'm sorry; I didn't notice the sign. I'll go back."],
+   ["It isn't safe to cross here.","Thank you for warning me. Where is the nearest crossing?"],
+   ["You've set off the door alarm.","I'm sorry. I'll step back and wait for a member of staff."],
+   ["This entrance is for staff only.","Sorry. Could you point me towards the public entrance?"],
+   ["We're not allowing anyone else to join this queue.","I understand. Is there another time I could come back?"],
+   ["Today's event has been cancelled.","I'm sorry to hear that. Could you tell me how to get a refund?"],
+   ["Pedestrians need to follow the diversion.","Thanks for letting me know. I'll follow the signs."]];
+  [x.prompt,x.good]=situations[i];
+  x.why='Acknowledge the specific problem and respond with an appropriate action.';
+ }
+ if(topic==='PRESENT PERFECT'){
+  const replies=[
+   "I've found public transport easy to use once I understood the map.",
+   "I've enjoyed seeing the murals around different neighbourhoods.",
+   "I've tried dishes from several countries during my stay.",
+   "I've been impressed by the detail on the older buildings.",
+   "I've enjoyed a play and learned how to book cheaper seats.",
+   "I've loved walking along the river and watching the boats.",
+   "I've discovered small markets that I hadn't heard about before.",
+   "I've been surprised by how many parks I've found.",
+   "I've learned how students organise their school day here.",
+   "I've heard some excellent musicians at local venues.",
+   "I've visited two museums and would like to see more.",
+   "I've noticed how different the neighbourhoods feel from one another."];
+  x.good=replies[i];x.why='Use have/has + past participle for experience during a stay that is still continuing.';
+ }
+ if(topic==='CONDITIONALS'){
+  const replies=[
+   "If we sort by category, we'll find the right boxes more quickly.",
+   "If two of us set the tables, the others can prepare the food.",
+   "If one person checks names, another can show guests to their seats.",
+   "If we put the heavier items at the bottom, the boxes will be safer.",
+   "If we proofread the signs first, we won't have to print them twice.",
+   "If you read the names aloud, I'll tick them off on the list.",
+   "If we clear the floor first, we can clean it more easily.",
+   "If we work in pairs, we can move the chairs safely.",
+   "If we label each bag before packing it, we won't mix them up.",
+   "If we set up two serving points, the queue should move faster.",
+   "If we load the last deliveries first, unloading will be easier.",
+   "If you finish the text, I can check the layout before we print."];
+  x.good=replies[i];x.why='The if-clause gives a real condition; the main clause explains the practical result.';
+ }
+ if(topic==='REFLECTION'){
+  const replies=[
+   "I learned to check the route instead of pretending I understood it.",
+   "I learned that asking someone to repeat can prevent a bigger mistake.",
+   "I became more confident about starting a conversation with someone new.",
+   "I learned to check the destination as well as the platform number.",
+   "I learned to ask about household routines rather than make assumptions.",
+   "I became more confident about explaining what I wanted to eat.",
+   "I learned to check the total before deciding what I could afford.",
+   "I realised that reading the signs can save an awkward conversation.",
+   "I learned to divide tasks clearly and ask when I needed help.",
+   "I became better at speaking slowly enough for other people to follow.",
+   "I learned to agree on a meeting place as well as a time.",
+   "I learned to look for alternatives instead of panicking when plans changed."];
+  x.good=replies[i];x.why='Describe a specific lesson from the completed experience with a clear past-tense statement.';
+ }
+ if(topic==='PAST SIMPLE'){
+  const replies=[
+   "It was long, but I found the right train without any problems.",
+   "It was exciting. I met my classmates and found my way around.",
+   "They were welcoming and helped me settle in.",
+   "It went smoothly, although the carriage was quite crowded.",
+   "I enjoyed it, especially the walk along the river.",
+   "I learned some useful phrases and practised them with a partner.",
+   "It was fascinating. I spent most of my time in the history galleries.",
+   "It was different from lunch at home, but I liked it.",
+   "It took longer than expected because the traffic was heavy.",
+   "I explored the market and bought a postcard for my family.",
+   "It was friendly. Everyone introduced themselves and joined the activities.",
+   "I visited a museum on Saturday and relaxed in a park on Sunday."];
+  x.good=replies[i];if(item==='your host family')x.prompt='How did you get on with your host family?';
+  x.why='Use the past simple to describe what happened during a finished experience.';
+ }
+ return x;
+}
 function contextual(base,hardMode){const out=[...base],sets=hardMode?[
 ['Heathrow Airport','BORDER OFFICER',['school exchange','language course','science competition','host-family visit','museum project','sports tournament','workshop','debate contest','robotics event','cultural programme','music festival','career fair'],(v)=>[`What is the purpose of your visit?`,`I’m here to take part in a ${v}.`,[`I am here since ${v}.`,`My visit purpose take ${v}.`,`I came for participating ${v}.`],'FORMAL ENGLISH','Use “I’m here to…” to state your purpose clearly.']],
 ['Paddington','COMMUTER',['Bakerloo','Central','Circle','District','Elizabeth','Jubilee','Northern','Piccadilly','Victoria','Overground','Metropolitan','DLR'],(v)=>[`The ${v} line is delayed.`,`Could you recommend an alternative route?`,[`Where other train?`,`Give me another road.`,`Which route you recommend me?`],'PROBLEM SOLVING','Use “Could you recommend…?” for advice.']],
@@ -31,9 +122,9 @@ function contextual(base,hardMode){const out=[...base],sets=hardMode?[
 ['Exchange Centre','HEAD TEACHER',['asking for directions','solving misunderstandings','meeting new people','using public transport','staying with a host family','ordering food','managing money','following local rules','working in a team','speaking in public','making plans','handling delays'],(v)=>[`What did you learn from ${v}?`,`I learned that staying calm makes communication easier.`,[`I learned stay calm.`,`I have learn communication.`,`Staying calm make easier.`],'REFLECTION','Use a gerund as the subject: “staying calm makes…”.']]]
 :[
 ['Victoria Station','STATION OFFICER',['Westminster','Camden Town','Greenwich','Baker Street','Oxford Circus','King’s Cross','South Kensington','London Bridge','Notting Hill','Piccadilly Circus','Tower Hill','Covent Garden'],(v)=>[`Where are you trying to get to?`,`Could you tell me how to get to ${v}, please?`,[`Tell me ${v}.`,`How I get ${v}?`,`Where is get to ${v}?`],'DIRECTIONS','Use “Could you tell me how to get to…?”']],
-['Underground','TICKET CLERK',['a day travelcard','a return to Greenwich','a single to Camden','an off-peak ticket','a child travelcard','a weekly pass','a ticket to zone three','two singles','a return for tomorrow','a contactless fare','a group ticket','a ticket to Heathrow'],(v)=>[`What ticket would you like?`,`I’d like ${v}, please.`,[`Give ${v}.`,`I like ${v}.`,`I wanting ${v}.`],'BUYING TICKETS','Use “I’d like…” for a polite purchase.']],
+['Underground','TICKET CLERK',['a day travelcard','a return to Greenwich','a single to Camden','an off-peak ticket','a child travelcard','a weekly pass','a ticket to zone three','two singles','a return for tomorrow','an adult day ticket','a group ticket','a ticket to Heathrow'],(v)=>[`What ticket would you like?`,`I’d like ${v}, please.`,[`Give ${v}.`,`I like ${v}.`,`I wanting ${v}.`],'BUYING TICKETS','Use “I’d like…” for a polite purchase.']],
 ['Oxford Street','SHOP ASSISTANT',['a medium raincoat','a blue jumper','a pair of trainers','a smaller size','a school backpack','a black umbrella','a warm scarf','a phone charger','a travel adapter','a cotton shirt','a red cap','a waterproof jacket'],(v)=>[`Can I help you find something?`,`Yes, I’m looking for ${v}.`,[`I look ${v}.`,`Where have ${v}?`,`I am finding ${v}.`],'SHOPPING','Use “I’m looking for…” when shopping.']],
-['Camden Market','STALLHOLDER',['this T-shirt','that poster','the blue mug','these postcards','that notebook','the small badge','this cap','the London bag','those magnets','the vinyl record','this key ring','the red scarf'],(v)=>[`Do you need anything else?`,`No, thanks. How much is ${v}?`,[`What cost ${v}?`,`How many money is ${v}?`,`Which price has ${v}?`],'PRICES','Ask “How much is…?” for a price.']],
+['Camden Market','STALLHOLDER',['this T-shirt','that poster','the blue mug','these postcards','that notebook','the small badge','this cap','the London bag','those magnets','the vinyl record','this key ring','the red scarf'],(v)=>[`Do you need anything else?`,`No, thanks. How much ${/^(these|those) /.test(v)?'are':'is'} ${v}?`,[`What cost ${v}?`,`How many money is ${v}?`,`Which price has ${v}?`],'PRICES','Ask “How much is…?” for a price.']],
 ['Trafalgar Square','TOURIST',['the National Gallery','the nearest bus stop','Leicester Square','the river','the public toilets','Charing Cross','the information centre','the taxi rank','the underground','St James’s Park','the theatre district','the police station'],(v)=>[`Excuse me, do you know the area?`,`Yes. Are you looking for ${v}?`,[`You search ${v}?`,`Do you look ${v}?`,`Where you wanting?`],'HELPING','Use present continuous for what someone is seeking now.']],
 ['Café in Soho','WAITER',['fish and chips','vegetable soup','a cheese sandwich','a cup of tea','still water','the chicken salad','a hot chocolate','the breakfast special','apple pie','a tuna sandwich','orange juice','the vegetarian burger'],(v)=>[`Are you ready to order?`,`Could I have ${v}, please?`,[`Bring ${v}.`,`I have ${v}.`,`Could have me ${v}?`],'ORDERING FOOD','Use “Could I have…?” to order politely.']],
 ['King’s Cross','PASSENGER',['platform nine','the 10:30 train','the Cambridge service','the ticket office','the departure board','the luggage lockers','the northbound train','the last service','the lift','the replacement bus','the quiet carriage','the station exit'],(v)=>[`Can you help me find ${v}?`,`I’m not sure, but we can check the information board.`,[`I no know.`,`Find it yourself.`,`Maybe is there.`],'COMMUNICATION','Be honest and suggest a practical solution.']],
@@ -55,17 +146,19 @@ const promptSets={
 'PRESENT PERFECT':['What has impressed you most so far?','What have you enjoyed about the city?','Has anything surprised you in London?','Which part of London has interested you most?','What has made the strongest impression on you?','How has the city compared with your expectations?'],
 'CONDITIONALS':['We are running behind schedule.','We need a quicker way to organise this.','There is still a lot of work to do.','We may not finish before the deadline.','The team needs a practical solution.','How could we get this done more efficiently?'],
 'REFLECTION':['What did you learn from this experience?','How has this experience changed you?','What skill did you improve in London?','What will you remember from the exchange?','Which challenge taught you the most?','What advice would you give another student?']};
-sets.forEach(([place,speaker,items,make])=>items.forEach((item,i)=>{let [prompt,good,bad,topic,why]=make(item);const variants=promptSets[topic];if(variants)prompt=variants[i%variants.length];out.push([place,speaker,prompt,good,bad,topic,why])}));return out.slice(0,100)}
+sets.forEach(([place,speaker,items,make])=>items.forEach((item,i)=>{let [prompt,good,bad,topic,why]=make(item);const variants=promptSets[topic];if(variants&&!prompt.includes(item))prompt=variants[i%variants.length];({prompt,good,bad,why}=refineSituation({prompt,good,bad,why,topic,item,i}));out.push([place,speaker,prompt,good,bad,topic,why])}));return out.slice(0,100)}
 const banks={1:contextual(easy,false),2:contextual(hard,true)},routes={1:[['POLITE QUESTIONS','DIRECTIONS'],['TRAVEL','BUYING TICKETS'],['SHOPPING'],['PRICES'],['OFFERS','HELPING'],['ORDERING FOOD'],['COMMUNICATION'],['PAST SIMPLE']],2:[['FORMAL ENGLISH'],['PROBLEM SOLVING'],['INDIRECT QUESTIONS'],['DIPLOMATIC REQUESTS'],['APOLOGISING'],['PRESENT PERFECT'],['CONDITIONALS'],['REFLECTION']]};
 const missionGroups={1:{directions:['FIND YOUR WAY','Stazioni, luoghi e indicazioni',['POLITE QUESTIONS','DIRECTIONS','OFFERS','HELPING']],travel:['ON THE MOVE','Biglietti, treni e comunicazione',['TRAVEL','BUYING TICKETS','COMMUNICATION']],shopping:['LONDON SHOPPING','Negozi, prezzi e richieste',['SHOPPING','PRICES']],food:['FOOD MISSION','Ordinare e parlare con il personale',['ORDERING FOOD']],memories:['MY LONDON DAY','Raccontare una giornata conclusa',['PAST SIMPLE']]},2:{official:['BORDER CONTROL','Registro formale e scopo del viaggio',['FORMAL ENGLISH']],trouble:['TRAVEL TROUBLE','Imprevisti e soluzioni diplomatiche',['PROBLEM SOLVING','DIPLOMATIC REQUESTS']],home:['HOST FAMILY','Richieste indirette in casa',['INDIRECT QUESTIONS']],rules:['CITY RULES','Scuse, divieti e comportamento',['APOLOGISING']],diary:['LONDON DIARY','Esperienze e riflessione',['PRESENT PERFECT','REFLECTION']],challenge:['MISSION IMPOSSIBLE','Ipotesi e problem solving',['CONDITIONALS']]}};
-let deck=[],n=0,score=0,lives=3,level=1,journey='mixed',locked=true,silent=false,best=0,transitionTimer=0;
+let deck=[],n=0,score=0,lives=3,level=1,journey='mixed',locked=true,silent=false,best=0,transitionTimer=0,reviewing=false,reviewDelay=0,pausedReview=false;
 const recordKey=()=>`ferraris-survive-london-best-${level}-${journey}`;function readBest(){try{return +localStorage.getItem(recordKey())||0}catch(e){return 0}}$('#best').textContent='—';
 let ac;function sound(ok){if(silent)return;try{ac=ac||new AudioContext;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.setValueAtTime(ok?330:170,t);o.frequency.exponentialRampToValueAtTime(ok?760:70,t+.28);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start();o.stop(t+.36)}catch(e){}}
 function selectClass(l){clearTimeout(transitionTimer);level=l;const groups=missionGroups[l];$('#missionTitle').textContent=l===1?'CHOOSE YOUR LONDON ROUTE':'CHOOSE YOUR CITY CHALLENGE';$('#missionIntro').textContent='Ogni percorso contiene otto situazioni collegate. City Mix attraversa tutta Londra.';$('#missionGrid').innerHTML=Object.entries(groups).map(([key,g])=>`<button class="mission-select" data-journey="${key}"><b>${g[0]}</b><small>${g[1]}</small></button>`).join('')+`<button class="mission-select mixed" data-journey="mixed"><b>CITY MIX</b><small>Otto tappe e tutte le abilità della classe</small></button>`;$('#start').hidden=true;$('#missions').hidden=false;locked=true}
-function start(key){clearTimeout(transitionTimer);journey=key;const groups=missionGroups[level];if(key==='mixed')deck=routes[level].map(group=>shuffle(banks[level].filter(item=>group.includes(item[5])))[0]).filter(Boolean);else{const topics=groups[key][2];deck=shuffle(banks[level].filter(item=>topics.includes(item[5]))).slice(0,8)}n=score=0;lives=3;best=readBest();$('#best').textContent=best;$('#missions').hidden=true;$('#modal').hidden=true;$('#mission').hidden=false;load();hud()}
-function load(){if(n>=deck.length||lives<=0)return end();locked=false;const x=deck[n];$('#place').textContent=x[0];$('#chapter').textContent=`DAY ${n+1} · ${x[5]}`;$('#speaker').textContent=x[1];$('#dialogue').textContent='“'+x[2]+'”';const opts=shuffle([x[3],...x[4]]);$('#choices').innerHTML=opts.map((v,i)=>`<button class="choice" data-v="${v.replaceAll('"','&quot;')}"><span>${i+1}</span>${v}</button>`).join('');$('#feedback').textContent='Choose what you would say.';$('#passport').innerHTML=deck.map((_,i)=>`<i class="stamp ${i<n?'on':''}"></i>`).join('')}
-function answer(v,b){if(locked)return;locked=true;const x=deck[n],ok=v===x[3];if(ok){score+=100+(lives*25);b.classList.add('good');$('#feedback').textContent='LONDON SMART · '+x[6]}else{lives--;b.classList.add('bad');[...document.querySelectorAll('.choice')].find(e=>e.dataset.v===x[3])?.classList.add('good');$('#feedback').textContent='CULTURE SHOCK · Better: “'+x[3]+'”'}sound(ok);hud();transitionTimer=setTimeout(()=>{n++;load()},1500)}
+function start(key){clearTimeout(transitionTimer);reviewing=false;journey=key;const groups=missionGroups[level];if(key==='mixed')deck=routes[level].map(group=>shuffle(banks[level].filter(item=>group.includes(item[5])))[0]).filter(Boolean);else{const topics=groups[key][2];deck=shuffle(banks[level].filter(item=>topics.includes(item[5]))).slice(0,8)}n=score=0;lives=3;best=readBest();$('#best').textContent=best;$('#missions').hidden=true;$('#modal').hidden=true;$('#mission').hidden=false;load();hud()}
+function load(){if(n>=deck.length||lives<=0)return end();reviewing=false;locked=false;const x=deck[n];$('#place').textContent=x[0];$('#chapter').textContent=`DAY ${n+1} · ${x[5]}`;$('#speaker').textContent=x[1];$('#dialogue').textContent='“'+x[2]+'”';const opts=shuffle([x[3],...x[4]]);$('#choices').innerHTML=opts.map((v,i)=>`<button class="choice" data-v="${v.replaceAll('"','&quot;')}"><span>${i+1}</span>${v}</button>`).join('');$('#feedback').textContent='Choose what you would say.';$('#passport').innerHTML=deck.map((_,i)=>`<i class="stamp ${i<n?'on':''}"></i>`).join('')}
+function answer(v,b){if(locked)return;locked=true;const x=deck[n],ok=v===x[3];if(ok){score+=100+(lives*25);b.classList.add('good');$('#feedback').textContent='LONDON SMART · '+x[6]}else{lives--;b.classList.add('bad');[...document.querySelectorAll('.choice')].find(e=>e.dataset.v===x[3])?.classList.add('good');$('#feedback').textContent='CULTURE SHOCK · Better: “'+x[3]+'” · '+x[6]}sound(ok);hud();reviewing=true;reviewDelay=Math.max(9000,Math.min(22000,(x[3]+' '+x[6]).split(/\s+/).length*350));scheduleReview()}
+function scheduleReview(){clearTimeout(transitionTimer);if(reviewing&&!document.hidden)transitionTimer=setTimeout(()=>{n++;load()},reviewDelay)}
 function hud(){$('#score').textContent=score;$('#lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);$('#day').textContent=Math.min(n+1,8)+'/8';$('#zone').textContent=(deck[n]?.[0]||'LONDON').toUpperCase().slice(0,13)}
-function end(){locked=true;if(score>best){best=score;try{localStorage.setItem(recordKey(),best)}catch(e){}$('#best').textContent=best}$('#modalTitle').textContent=lives?'YOU SURVIVED':'LOST IN LONDON';$('#modalText').textContent=`${score} street-smarts points · ${n} situations completed · Record percorso ${best}.`;$('#resume').textContent='Nuovo viaggio';$('#modal').hidden=false;$('#resume').onclick=()=>start(journey)}
-$('#choices').onclick=e=>{const b=e.target.closest('.choice');if(b)answer(b.dataset.v,b)};$('#missionGrid').onclick=e=>{const b=e.target.closest('[data-journey]');if(b)start(b.dataset.journey)};$('#backToClass').onclick=()=>{$('#missions').hidden=true;$('#start').hidden=false};document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>selectClass(+b.dataset.level));document.addEventListener('keydown',e=>{if(!locked&&/^[1-4]$/.test(e.key))document.querySelectorAll('.choice')[+e.key-1]?.click();if(e.key==='Escape')pause()});function pause(){if(!$('#start').hidden||!$('#missions').hidden||!$('#modal').hidden)return;locked=true;$('#modalTitle').textContent='PAUSA';$('#modalText').textContent='London will wait.';$('#resume').textContent='Riprendi';$('#modal').hidden=false;$('#resume').onclick=()=>{$('#modal').hidden=true;locked=false}}function menu(){if(!$('#start').hidden)return;clearTimeout(transitionTimer);locked=true;$('#modal').hidden=true;$('#mission').hidden=true;$('#missions').hidden=false}$('#pause').onclick=pause;$('#menu').onclick=menu;$('#sound').textContent='AUDIO ON';$('#sound').onclick=()=>{silent=!silent;$('#sound').textContent=silent?'AUDIO OFF':'AUDIO ON';$('#sound').setAttribute('aria-pressed',silent)};
+function end(){locked=true;reviewing=false;if(score>best){best=score;try{localStorage.setItem(recordKey(),best)}catch(e){}$('#best').textContent=best}$('#modalTitle').textContent=lives?'YOU SURVIVED':'LOST IN LONDON';$('#modalText').textContent=`${score} street-smarts points · ${n} situations completed · Record percorso ${best}.`;$('#resume').textContent='Nuovo viaggio';$('#modal').hidden=false;$('#resume').onclick=()=>start(journey)}
+$('#choices').onclick=e=>{const b=e.target.closest('.choice');if(b)answer(b.dataset.v,b)};$('#missionGrid').onclick=e=>{const b=e.target.closest('[data-journey]');if(b)start(b.dataset.journey)};$('#backToClass').onclick=()=>{$('#missions').hidden=true;$('#start').hidden=false};document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>selectClass(+b.dataset.level));document.addEventListener('keydown',e=>{if(!e.repeat&&!locked&&/^[1-4]$/.test(e.key))document.querySelectorAll('.choice')[+e.key-1]?.click();if(e.key==='Escape')pause()});function pause(){if(!$('#start').hidden||!$('#missions').hidden||!$('#modal').hidden)return;clearTimeout(transitionTimer);pausedReview=reviewing;locked=true;$('#modalTitle').textContent='PAUSA';$('#modalText').textContent='London will wait.';$('#resume').textContent='Riprendi';$('#modal').hidden=false;$('#resume').onclick=()=>{$('#modal').hidden=true;if(pausedReview){locked=true;scheduleReview()}else locked=false}}function menu(){if(!$('#start').hidden)return;clearTimeout(transitionTimer);reviewing=false;locked=true;$('#modal').hidden=true;$('#mission').hidden=true;$('#missions').hidden=false}$('#pause').onclick=pause;$('#menu').onclick=menu;$('#sound').textContent='AUDIO ON';$('#sound').onclick=()=>{silent=!silent;$('#sound').textContent=silent?'AUDIO OFF':'AUDIO ON';$('#sound').setAttribute('aria-pressed',silent)};
 })();</script></body></html>
+
