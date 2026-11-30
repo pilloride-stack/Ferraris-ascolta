@@ -58,7 +58,8 @@ tempo di lettura adeguato e pausa che arresta l'avanzamento.
 ## Verb Invaders
 
 Conservati paradigmi, settori, dodici ondate, tre corsie, intercettazione,
-effetti e combo. Le risposte lunghe sul canvas si adattano alla corsia.
+effetti e combo. Le risposte lunghe sul canvas si adattano alla corsia. Eliminati i
+distrattori duplicati che potevano comparire con paradigmi invariabili.
 Mostrata la soluzione anche se la formazione supera la linea di difesa;
 5,5 secondi per leggerla. Eliminati intercetti involontari da tasto tenuto
 premuto e blocco del movimento touch dovuto a mancato rilascio del puntatore.
@@ -69,7 +70,8 @@ Restano 200 voci, dieci portali, categorie e animazioni. Corrette:
 `deadline` → scadenza; `call back` → richiamare; `break down` → guastarsi;
 `run out of` → rimanere senza; `platform` → banchina della stazione.
 Precisato il senso di `bring`. Distrattori sempre distinti anche quando
-una traduzione compare in più voci. L'animazione pendente viene annullata
+una traduzione compare in più voci; reliable e trustworthy non sono
+alternative in conflitto per affidabile. L'animazione pendente viene annullata
 uscendo al menu. Errori leggibili per 6,5 secondi; nessuna risposta
 involontaria da tasto mantenuto premuto.
 
