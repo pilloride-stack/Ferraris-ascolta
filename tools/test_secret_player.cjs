@@ -52,12 +52,14 @@ document.hidden=true;listeners.visibilitychange();assert.equal(timers.size,0);
 document.hidden=false;listeners.visibilitychange();assert.equal(timers.size,1);
 const next=[...timers.values()][0];timers.clear();next.fn();
 assert.equal(context.state().n,1);assert.notEqual(context.state().deck[1].id,first.id);
+assert.equal(el('#caseNo').textContent,'2/8');
 const activeClip=clips.at(-1);
+const second=context.state().deck[1];
 el('#menu').onclick();
 assert(activeClip.paused);assert.equal(timers.size,0);
 assert(context.state().locked && !context.state().reviewing);
 context.api.start('time');
-assert(![first.id,context.state().deck[1]?.id].includes(context.state().deck[0].id));
+assert(![first.id,second.id].includes(context.state().deck[0].id));
 for(let i=0;i<8;i++){
   const item=context.state().deck[i]; const b=el('#choices').children.find(b=>b.dataset.v===item.answer);
   context.api.answer(item.answer,b);const timer=[...timers.values()][0];timers.clear();timer.fn();
