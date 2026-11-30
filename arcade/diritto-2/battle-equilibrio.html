@@ -146,7 +146,7 @@ const BANCO=[
   {art:"Bene pubblico",label:"Non rivale + Non escludibile",q:"Il problema del free rider si manifesta principalmente nei:",o:["Beni privati","Beni di lusso","Beni pubblici","Beni club"],c:2,s:"§8 Mercati"},
 ];
 
-const MAX_HP=100;const HP_LOSS=20;const MAX_LIVES=3;
+const MAX_HP=100;const HP_LOSS=50;const MAX_LIVES=3;
 let questions=[],qi=0,score=0,correct=0,hp=MAX_HP,lives=MAX_LIVES,answered=false;
 const KEYS=['A','B','C','D'];
 
@@ -201,14 +201,16 @@ function endGame(){
   document.getElementById('endScore').textContent=score;
   document.getElementById('endRank').textContent=
     score>=90&&lives>=2?'⚔️ Campione':score>=60?'🛡 Veterano':'🎯 Recluta';
-  document.getElementById('statCorr').textContent=correct+'/10';
+  const giocate=Math.min(qi+1,10);
+  document.getElementById('statCorr').textContent=correct+'/'+giocate;
   document.getElementById('statHP').textContent=hp;
   document.getElementById('statLives').textContent=lives;
-  document.getElementById('statAcc').textContent=Math.round(correct*10)+'%';
+  document.getElementById('statAcc').textContent=Math.round(correct/giocate*100)+'%';
+  if(lives<=0){document.querySelector('#endScreen .end-title').textContent='Sconfitto! Ripassa e riprova';}
   document.getElementById('endTrophy').textContent=score>=90&&lives>=2?'⚔️':score>=60?'🛡':'🎯';
 }
 function restart(){
-  score=0;correct=0;hp=MAX_HP;lives=MAX_LIVES;qi=0;
+  score=0;correct=0;hp=MAX_HP;lives=MAX_LIVES;qi=0;document.querySelector('#endScreen .end-title').textContent='Battle terminata!';
   document.getElementById('scoreNum').textContent='0';
   document.getElementById('endScreen').style.display='none';
   document.getElementById('gameArea').style.display='block';

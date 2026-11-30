@@ -139,94 +139,86 @@ const BANCO=[
   {f:"Controfirma ministeriale",d:"Firma del Ministro che trasferisce la responsabilità degli atti presidenziali al Governo."},
 ];
 
-let rounds=[],ri=0,score=0,correct=0,errors=0,selectedF=null,selectedD=null,matched=0;
-
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+// === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
+const N_ROUNDS=5, PER_ROUND=4, PTS=15;
+const CONFLITTI=[["Governo", "Consiglio dei Ministri", "Presidente del Consiglio"], ["Parlamento", "Camera dei Deputati", "Senato della Repubblica"], ["Decreto legislativo", "Decreto-legge"], ["Fiducia parlamentare", "Governo"]]; // concetti troppo simili: mai nello stesso round
+let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildRounds(){
+  const pool=shuffle([...BANCO]);const out=[];
+  for(let r=0;r<N_ROUNDS;r++){
+    const set=[];
+    for(let k=0;k<pool.length&&set.length<PER_ROUND;k++){
+      const f=pool[k].f;
+      if(set.some(x=>CONFLITTI.some(g=>g.includes(x.f)&&g.includes(f))))continue;
+      set.push(pool.splice(k,1)[0]);k--;
+    }
+    while(set.length<PER_ROUND&&pool.length)set.push(pool.shift());
+    out.push(set);
+  }
+  return out;
+}
 function buildProgress(){
-  const w=document.getElementById('progWrap');w.innerHTML='';
-  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<ri?' done':i===ri?' current':'');w.appendChild(d);}
+  const w=document.getElementById('progWrap');w.innerHTML='';w.style.gridTemplateColumns=`repeat(${N_ROUNDS},1fr)`;
+  for(let i=0;i<N_ROUNDS;i++){const d=document.createElement('div');d.className='prog-dot'+(i<ri?' done':i===ri?' current':'');w.appendChild(d);}
 }
+function setMsg(cls,t){const m=document.getElementById('fbLine');m.className=(c=>'feedback-line'+(c?' '+c:''))(cls);m.textContent=t;}
 function loadRound(){
-  matched=0;selectedF=null;selectedD=null;
-  document.getElementById('roundInfo').textContent=`Round ${ri+1} di 10 — abbina organo e definizione`;
-  document.getElementById('fbLine').className='feedback-line';document.getElementById('fbLine').textContent='';
-  document.getElementById('btnNext').disabled=true;
-  const pair=rounds[ri];
-  // Show the target fonte + 2 distractors on left; shuffle 3 defs on right
-  const distractorFs=shuffle(BANCO.filter(b=>b.f!==pair.f)).slice(0,2);
-  const leftItems=shuffle([pair,...distractorFs]);
-  const rightDefs=shuffle([{d:pair.d,correct:true},...distractorFs.map(b=>({d:b.d,correct:false,f:b.f}))]);
-
-  const fc=document.getElementById('fontiCol');fc.innerHTML='';
-  leftItems.forEach((item,i)=>{
-    const c=document.createElement('div');
-    c.className='m-card fonte';c.dataset.f=item.f;
-    c.textContent='🏛 '+item.f;
-    c.onclick=()=>selectF(c,item.f);fc.appendChild(c);
-  });
-  const dc=document.getElementById('defiCol');dc.innerHTML='';
-  rightDefs.forEach((item,i)=>{
-    const c=document.createElement('div');
-    c.className='m-card defi';c.dataset.d=item.d;c.dataset.correct=item.correct;c.dataset.correctF=item.correct?pair.f:(item.f||'');
-    c.textContent=item.d;
-    c.onclick=()=>selectD(c,item);dc.appendChild(c);
-  });
-  buildProgress();
+  buildProgress();done=0;sel={L:null,R:null};busy=false;
+  const set=rounds[ri];
+  document.getElementById('roundInfo').textContent=`Round ${ri+1} di ${N_ROUNDS} — abbina tutte le ${set.length} coppie`;
+  document.getElementById('btnNext').disabled=true;setMsg('','');
+  const L=document.getElementById('fontiCol'),R=document.getElementById('defiCol');L.innerHTML='';R.innerHTML='';
+  shuffle(set.map((p,i)=>({t:'🏛 '+p.f,i}))).forEach(o=>L.appendChild(mk(o,'L')));
+  shuffle(set.map((p,i)=>({t:p.d,i}))).forEach(o=>R.appendChild(mk(o,'R')));
 }
-function clearSelections(){
-  document.querySelectorAll('.m-card.selected').forEach(c=>c.classList.remove('selected'));
-  selectedF=null;selectedD=null;
+function mk(o,side){
+  const c=document.createElement('div');c.className=side==='L'?'m-card fonte':'m-card defi';c.textContent=o.t;c.dataset.i=o.i;
+  c.addEventListener('click',()=>pick(c,side));return c;
 }
-function selectF(el,f){
-  if(el.classList.contains('matched-ok'))return;
-  document.querySelectorAll('#fontiCol .m-card.selected').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');selectedF={el,f};tryMatch();}
-function selectD(el,item){
-  if(el.classList.contains('matched-ok'))return;
-  document.querySelectorAll('#defiCol .m-card.selected').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');selectedD={el,item};tryMatch();}
-function tryMatch(){
-  if(!selectedF||!selectedD)return;
-  const pair=rounds[ri];
-  const isOk=selectedF.f===pair.f&&selectedD.item.correct;
-  if(isOk){
-    selectedF.el.classList.remove('selected');selectedF.el.classList.add('matched-ok');
-    selectedD.el.classList.remove('selected');selectedD.el.classList.add('matched-ok');
-    matched++;correct++;score+=15;
-    document.getElementById('scoreNum').textContent=score;
-    document.getElementById('fbLine').className='feedback-line ok';
-    document.getElementById('fbLine').textContent='✅ Abbinamento corretto! +15 pts';
-    document.getElementById('btnNext').disabled=false;
-    selectedF=null;selectedD=null;
+function pick(el,side){
+  if(busy||el.classList.contains('matched-ok'))return;
+  const col=el.parentElement;col.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');sel[side]=el;
+  if(sel.L&&sel.R)check();
+}
+function check(){
+  const a=sel.L,b=sel.R;sel={L:null,R:null};
+  if(a.dataset.i===b.dataset.i){
+    [a,b].forEach(x=>{x.classList.remove('selected');x.classList.add('matched-ok','disabled');});
+    correct++;done++;score+=PTS;document.getElementById('scoreNum').textContent=score;
+    const tot=rounds[ri].length;
+    if(done>=tot){setMsg('ok',`✅ Round completato! +${PTS*tot} punti`);document.getElementById('btnNext').disabled=false;}
+    else setMsg('ok',`✅ Giusto! +${PTS} — mancano ${tot-done} coppie`);
   } else {
-    selectedD.el.classList.remove('selected');selectedD.el.classList.add('matched-ko');
-    errors++;
-    document.getElementById('fbLine').className='feedback-line ko';
-    document.getElementById('fbLine').textContent='❌ Non corrisponde — riprova!';
-    setTimeout(()=>{selectedD&&selectedD.el.classList.remove('matched-ko','selected');selectedD=null;document.getElementById('fbLine').className='feedback-line';document.getElementById('fbLine').textContent='';},700);
-    if(selectedF){selectedF.el.classList.remove('selected');selectedF=null;}
+    errors++;busy=true;
+    [a,b].forEach(x=>x.classList.add('matched-ko'));
+    setMsg('ko','❌ Non corrispondono — riprova!');
+    setTimeout(()=>{[a,b].forEach(x=>x.classList.remove('matched-ko','selected'));busy=false;setMsg('','');},700);
   }
 }
-function nextRound(){ri++;if(ri>=10){endGame();return;}loadRound();}
+function nextRound(){ri++;if(ri>=N_ROUNDS){endGame();return;}loadRound();}
 function endGame(){
   document.getElementById('gameArea').style.display='none';
   const es=document.getElementById('endScreen');es.style.display='flex';
+  const acc=Math.round(correct/(correct+errors)*100||0);
+  const rank=acc>=90?['🌟','🌟 Costituzionalista']:acc>=70?['🏛','🏛 Giurista']:['📚','📚 Apprendista'];
   document.getElementById('endScore').textContent=score;
-  document.getElementById('endRank').textContent=score>=120?'🌟 Costituzionalista':score>=80?'🏛 Giurista':'📚 Apprendista';
+  document.getElementById('endRank').textContent=rank[1];
+  document.getElementById('endTrophy').textContent=rank[0];
   document.getElementById('statCorr').textContent=correct;
   document.getElementById('statErr').textContent=errors;
-  document.getElementById('statRounds').textContent='10';
-  document.getElementById('statAcc').textContent=Math.round(correct/(correct+errors)*100||0)+'%';
-  document.getElementById('endTrophy').textContent=score>=120?'🌟':score>=80?'🏛':'📚';
+  document.getElementById('statRounds').textContent=N_ROUNDS;
+  document.getElementById('statAcc').textContent=acc+'%';
 }
 function restart(){
   score=0;correct=0;errors=0;ri=0;
   document.getElementById('scoreNum').textContent='0';
   document.getElementById('endScreen').style.display='none';
   document.getElementById('gameArea').style.display='block';
-  rounds=shuffle([...BANCO]).slice(0,10);loadRound();
+  rounds=buildRounds();loadRound();
 }
-rounds=shuffle([...BANCO]).slice(0,10);loadRound();
+rounds=buildRounds();loadRound();
 </script>
 </body>
 </html>

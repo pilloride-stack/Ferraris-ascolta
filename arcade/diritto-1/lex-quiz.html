@@ -218,9 +218,9 @@ const BANCO = [
 
 const RANKS=[
   {min:0,name:"🏛 Cittadino",emoji:"🏛"},
-  {min:30,name:"⚖️ Giureconsulto",emoji:"⚖️"},
-  {min:60,name:"🏅 Senatore",emoji:"🏅"},
-  {min:85,name:"🌟 Presidente",emoji:"🌟"},
+  {min:60,name:"⚖️ Giureconsulto",emoji:"⚖️"},
+  {min:110,name:"🏅 Senatore",emoji:"🏅"},
+  {min:160,name:"🌟 Presidente",emoji:"🌟"},
 ];
 const TIMER_S=15;
 const CIRCUMFERENCE=69.1;
@@ -302,11 +302,11 @@ function loadQ(){
   const keys=['A','B','C','D'];
   const container=document.getElementById('options');
   container.innerHTML='';
-  shuffled.forEach((item,si)=>{
+  currentShuffled.forEach((item,si)=>{
     const div=document.createElement('div');
     div.className='opt';
     div.innerHTML=`<div class="opt-k">${keys[si]}</div>${item.t}<span class="opt-end"></span>`;
-    div.addEventListener('click',()=>answer(si,correctShuffled,shuffled,item));
+    div.addEventListener('click',()=>answer(si,correctShuffled,currentShuffled,item));
     container.appendChild(div);
   });
   startTimer();

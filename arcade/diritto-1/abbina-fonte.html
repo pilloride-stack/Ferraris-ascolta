@@ -181,99 +181,86 @@ const BANCO=[
   {f:"Riserva di legge",d:"Materia che può essere regolata solo dalla legge, non da atti secondari"},
 ];
 
-let pairs=[],round=0,score=0,correct=0,errors=0,selLeft=null,selRight=null;
-
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
-function buildProgress(){
-  const w=document.getElementById('progWrap');w.innerHTML='';
-  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<round?' done':i===round?' current':'');w.appendChild(d);}
-}
-
-function loadRound(){
-  buildProgress();
-  document.getElementById('roundInfo').textContent=`Round ${round+1} di 10 — Abbina fonte e definizione`;
-  document.getElementById('btnNext').disabled=true;
-  document.getElementById('msg').className='msg empty';document.getElementById('msg').textContent='—';
-  selLeft=null;selRight=null;
-
-  const pair=pairs[round];
-  // 1 fonte + 3 distrattori a sinistra; shuffle defs a destra
-  const otherPairs=shuffle(pairs.filter((_,i)=>i!==round)).slice(0,3);
-  const leftItems=[pair,...otherPairs].map(p=>p.f);
-  const rightItems=shuffle([pair,...otherPairs].map(p=>p.d));
-
-  const lCol=document.getElementById('colLeft');lCol.innerHTML='';
-  const rCol=document.getElementById('colRight');rCol.innerHTML='';
-
-  shuffle(leftItems).forEach(f=>{
-    const c=document.createElement('div');c.className='card fonte-card';c.textContent=f;c.dataset.val=f;
-    c.addEventListener('click',()=>clickLeft(c,f));lCol.appendChild(c);
-  });
-  rightItems.forEach(d=>{
-    const c=document.createElement('div');c.className='card def-card';c.textContent=d;c.dataset.val=d;
-    c.addEventListener('click',()=>clickRight(c,d));rCol.appendChild(c);
-  });
-}
-
-let matched=0;
-function clickLeft(el,val){
-  if(el.classList.contains('matched-ok')||el.classList.contains('disabled'))return;
-  document.querySelectorAll('.fonte-card').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');selLeft={el,val};
-  if(selRight)tryMatch();
-}
-function clickRight(el,val){
-  if(el.classList.contains('matched-ok')||el.classList.contains('disabled'))return;
-  document.querySelectorAll('.def-card').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');selRight={el,val};
-  if(selLeft)tryMatch();
-}
-function tryMatch(){
-  const pair=pairs[round];
-  const isOk=selLeft.val===pair.f&&selRight.val===pair.d;
-  if(isOk){
-    selLeft.el.classList.remove('selected');selLeft.el.classList.add('matched-ok','disabled');
-    selRight.el.classList.remove('selected');selRight.el.classList.add('matched-ok','disabled');
-    score+=10;correct++;
-    document.getElementById('scoreNum').textContent=score;
-    document.getElementById('msg').className='msg ok';document.getElementById('msg').textContent='✅ Abbinamento corretto! +10 punti';
-    setTimeout(()=>{document.getElementById('btnNext').disabled=false;},600);
-  } else {
-    selLeft.el.classList.add('matched-ko');selRight.el.classList.add('matched-ko');
-    errors++;
-    document.getElementById('msg').className='msg ko';document.getElementById('msg').textContent='❌ Combinazione errata — riprova!';
-    const sl=selLeft,sr=selRight;
-    selLeft=null;selRight=null;
-    setTimeout(()=>{
-      sl.el.classList.remove('matched-ko','selected');
-      sr.el.classList.remove('matched-ko','selected');
-      document.getElementById('msg').className='msg empty';document.getElementById('msg').textContent='—';
-    },800);
+// === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
+const N_ROUNDS=8, PER_ROUND=4, PTS=10;
+const CONFLITTI=[["Uguaglianza formale", "Uguaglianza sostanziale", "Art. 3 Costituzione"], ["Capacità d'agire", "Minore emancipato", "Capacità giuridica"], ["Norma giuridica", "Coattività", "Generalità", "Astrattezza", "Bilateralità"], ["Soggetti economici", "Famiglie", "Imprese"], ["Costituzione", "Costituzione rigida", "Principio gerarchico"], ["Art. 13 Costituzione", "Art. 2 Costituzione"], ["Popolo", "Territorio", "Sovranità", "Art. 1 Costituzione"], ["Decreto-legge", "Decreto legislativo"], ["Bisogno economico", "Bene economico"], ["Diritto pubblico", "Diritto privato"]]; // concetti troppo simili: mai nello stesso round
+let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildRounds(){
+  const pool=shuffle([...BANCO]);const out=[];
+  for(let r=0;r<N_ROUNDS;r++){
+    const set=[];
+    for(let k=0;k<pool.length&&set.length<PER_ROUND;k++){
+      const f=pool[k].f;
+      if(set.some(x=>CONFLITTI.some(g=>g.includes(x.f)&&g.includes(f))))continue;
+      set.push(pool.splice(k,1)[0]);k--;
+    }
+    while(set.length<PER_ROUND&&pool.length)set.push(pool.shift());
+    out.push(set);
   }
-  selLeft=null;selRight=null;
+  return out;
 }
-function nextRound(){
-  round++;if(round>=10){endGame();return;}loadRound();
+function buildProgress(){
+  const w=document.getElementById('progWrap');w.innerHTML='';w.style.gridTemplateColumns=`repeat(${N_ROUNDS},1fr)`;
+  for(let i=0;i<N_ROUNDS;i++){const d=document.createElement('div');d.className='prog-dot'+(i<ri?' done':i===ri?' current':'');w.appendChild(d);}
 }
+function setMsg(cls,t){const m=document.getElementById('msg');m.className=(c=>'msg '+(c||'empty'))(cls);m.textContent=t;}
+function loadRound(){
+  buildProgress();done=0;sel={L:null,R:null};busy=false;
+  const set=rounds[ri];
+  document.getElementById('roundInfo').textContent=`Round ${ri+1} di ${N_ROUNDS} — abbina tutte le ${set.length} coppie`;
+  document.getElementById('btnNext').disabled=true;setMsg('','');
+  const L=document.getElementById('colLeft'),R=document.getElementById('colRight');L.innerHTML='';R.innerHTML='';
+  shuffle(set.map((p,i)=>({t:''+p.f,i}))).forEach(o=>L.appendChild(mk(o,'L')));
+  shuffle(set.map((p,i)=>({t:p.d,i}))).forEach(o=>R.appendChild(mk(o,'R')));
+}
+function mk(o,side){
+  const c=document.createElement('div');c.className=side==='L'?'card fonte-card':'card def-card';c.textContent=o.t;c.dataset.i=o.i;
+  c.addEventListener('click',()=>pick(c,side));return c;
+}
+function pick(el,side){
+  if(busy||el.classList.contains('matched-ok'))return;
+  const col=el.parentElement;col.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');sel[side]=el;
+  if(sel.L&&sel.R)check();
+}
+function check(){
+  const a=sel.L,b=sel.R;sel={L:null,R:null};
+  if(a.dataset.i===b.dataset.i){
+    [a,b].forEach(x=>{x.classList.remove('selected');x.classList.add('matched-ok','disabled');});
+    correct++;done++;score+=PTS;document.getElementById('scoreNum').textContent=score;
+    const tot=rounds[ri].length;
+    if(done>=tot){setMsg('ok',`✅ Round completato! +${PTS*tot} punti`);document.getElementById('btnNext').disabled=false;}
+    else setMsg('ok',`✅ Giusto! +${PTS} — mancano ${tot-done} coppie`);
+  } else {
+    errors++;busy=true;
+    [a,b].forEach(x=>x.classList.add('matched-ko'));
+    setMsg('ko','❌ Non corrispondono — riprova!');
+    setTimeout(()=>{[a,b].forEach(x=>x.classList.remove('matched-ko','selected'));busy=false;setMsg('','');},700);
+  }
+}
+function nextRound(){ri++;if(ri>=N_ROUNDS){endGame();return;}loadRound();}
 function endGame(){
   document.getElementById('gameArea').style.display='none';
   const es=document.getElementById('endScreen');es.style.display='flex';
+  const acc=Math.round(correct/(correct+errors)*100||0);
+  const rank=acc>=90?['🌟','🌟 Giurista']:acc>=70?['⚖️','⚖️ Esperto']:['🏛','🏛 Apprendista'];
   document.getElementById('endScore').textContent=score;
-  document.getElementById('endRank').textContent=score>=90?'🌟 Giurista':score>=60?'⚖️ Esperto':'🏛 Apprendista';
-  document.getElementById('statCorr').textContent=correct+'/10';
+  document.getElementById('endRank').textContent=rank[1];
+  document.getElementById('endTrophy').textContent=rank[0];
+  document.getElementById('statCorr').textContent=correct;
   document.getElementById('statErr').textContent=errors;
   document.getElementById('statPts').textContent=score;
-  document.getElementById('statAcc').textContent=Math.round(correct*10)+'%';
-  document.getElementById('endTrophy').textContent=score>=90?'🌟':score>=60?'⚖️':'🏛';
+  document.getElementById('statAcc').textContent=acc+'%';
 }
 function restart(){
-  score=0;correct=0;errors=0;round=0;
+  score=0;correct=0;errors=0;ri=0;
   document.getElementById('scoreNum').textContent='0';
   document.getElementById('endScreen').style.display='none';
   document.getElementById('gameArea').style.display='block';
-  pairs=shuffle([...BANCO]).slice(0,10);loadRound();
+  rounds=buildRounds();loadRound();
 }
-pairs=shuffle([...BANCO]).slice(0,10);loadRound();
+rounds=buildRounds();loadRound();
 </script>
 </body>
 </html>
