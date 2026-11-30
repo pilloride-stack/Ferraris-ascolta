@@ -18,7 +18,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
 @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.04);}}
 .bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
-.wrap{position:relative;z-index:1;width:100%;max-width:580px;padding:0 16px 48px;display:flex;flex-direction:column;}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;}
 .topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
 .header{padding:22px 0 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 .logo-row{display:flex;flex-direction:column;gap:6px;}
@@ -52,7 +52,8 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .vf-btn.vero:hover:not(:disabled){background:rgba(16,185,129,.18);border-color:var(--ok);}
 .vf-btn.falso:hover:not(:disabled){background:rgba(239,68,68,.18);border-color:var(--ko);}
 .vf-btn.correct{background:rgba(16,185,129,.2);border-color:var(--ok);box-shadow:0 0 20px rgba(16,185,129,.3);}
-.vf-btn.wrong{background:rgba(239,68,68,.1);border-color:var(--ko);opacity:.5;}
+.vf-btn.wrong{background:rgba(239,68,68,.2);border-color:var(--ko);box-shadow:0 0 20px rgba(239,68,68,.3);}
+.feedback .perche{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.05);color:var(--muted);font-size:.82rem;font-weight:400;line-height:1.5;border-left:3px solid rgba(239,68,68,.4);}
 .vf-btn:disabled{cursor:default;}
 .vf-label{font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
 .feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:.87rem;font-weight:600;line-height:1.5;text-align:left;}
@@ -81,6 +82,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -137,62 +143,68 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 
 <script>
 const BANCO=[
-  {q:"La norma giuridica è generale: si rivolge a categorie di soggetti, non a individui specifici.",a:true,s:"§1 Norma giuridica"},
-  {q:"La coattività significa che la norma giuridica può essere imposta con la forza dallo Stato.",a:true,s:"§1 Norma giuridica"},
-  {q:"Le norme morali hanno la stessa forza vincolante delle norme giuridiche.",a:false,s:"§1 Norma giuridica"},
-  {q:"La capacità giuridica si acquista al compimento dei 18 anni.",a:false,s:"§3 Soggetti di diritto"},
-  {q:"La capacità d'agire si acquista di norma a 18 anni.",a:true,s:"§3 Soggetti di diritto"},
-  {q:"La Costituzione italiana è entrata in vigore il 1° gennaio 1948.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"La Costituzione italiana è una costituzione flessibile.",a:false,s:"§4 Stato e Costituzione"},
-  {q:"Il decreto-legge può essere adottato dal Governo senza limiti.",a:false,s:"§2 Fonti del diritto"},
-  {q:"I regolamenti sono fonti primarie del diritto.",a:false,s:"§2 Fonti del diritto"},
-  {q:"La consuetudine può essere fonte del diritto in mancanza di legge.",a:true,s:"§2 Fonti del diritto"},
-  {q:"Il principio di uguaglianza formale significa che tutti hanno lo stesso reddito.",a:false,s:"§5 Libertà e uguaglianza"},
-  {q:"L'art. 3 comma 2 della Costituzione parla di uguaglianza sostanziale.",a:true,s:"§5 Libertà e uguaglianza"},
-  {q:"La libertà personale è definita inviolabile dalla Costituzione italiana.",a:true,s:"§5 Libertà e uguaglianza"},
-  {q:"I bisogni economici sono limitati nel numero.",a:false,s:"§6 Bisogni economici"},
-  {q:"I beni economici sono scarsi rispetto ai bisogni umani.",a:true,s:"§6 Bisogni economici"},
-  {q:"La curva di domanda ha normalmente pendenza positiva.",a:false,s:"§7 Domanda e offerta"},
-  {q:"La curva di offerta ha normalmente pendenza positiva.",a:true,s:"§7 Domanda e offerta"},
-  {q:"Il prezzo di equilibrio è quello in cui domanda e offerta si eguagliano.",a:true,s:"§7 Domanda e offerta"},
-  {q:"Un bene inferiore è un bene la cui domanda aumenta all'aumentare del reddito.",a:false,s:"§7 Domanda e offerta"},
-  {q:"Le famiglie sono consumatori e offerenti di lavoro nell'economia.",a:true,s:"§8 Soggetti economici"},
-  {q:"Il monopolio si ha quando vi sono molti venditori dello stesso bene.",a:false,s:"§7 Domanda e offerta"},
-  {q:"Un bene complementare si usa insieme a un altro bene.",a:true,s:"§7 Domanda e offerta"},
-  {q:"Il diritto pubblico regola i rapporti tra privati.",a:false,s:"§1 Norma giuridica"},
-  {q:"Il Parlamento ha funzione legislativa nell'ordinamento italiano.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"La cittadinanza italiana si acquista principalmente per ius soli.",a:false,s:"§4 Stato e Costituzione"},
-  {q:"L'art. 2 della Costituzione riconosce i diritti inviolabili dell'uomo.",a:true,s:"§5 Libertà e uguaglianza"},
-  {q:"Il lavoro è tutelato dall'art. 4 della Costituzione italiana.",a:true,s:"§5 Libertà e uguaglianza"},
-  {q:"La sanzione giuridica serve a garantire l'osservanza della norma.",a:true,s:"§1 Norma giuridica"},
-  {q:"Il decreto legislativo è emanato direttamente dal Parlamento.",a:false,s:"§2 Fonti del diritto"},
-  {q:"Il referendum abrogativo serve ad approvare nuove leggi.",a:false,s:"§2 Fonti del diritto"},
-  {q:"La persona giuridica ha capacità giuridica.",a:true,s:"§3 Soggetti di diritto"},
-  {q:"L'interdizione giudiziale colpisce i minorenni automaticamente.",a:false,s:"§3 Soggetti di diritto"},
-  {q:"I tre elementi dello Stato sono: popolo, territorio e sovranità.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"La Costituzione italiana ha 139 articoli.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"L'art. 1 Cost. afferma che la sovranità appartiene al Governo.",a:false,s:"§4 Stato e Costituzione"},
-  {q:"La libertà di manifestazione del pensiero è garantita dall'art. 21 Cost.",a:true,s:"§5 Libertà e uguaglianza"},
-  {q:"Un bene sostituto può rimpiazzare un altro bene nel soddisfare lo stesso bisogno.",a:true,s:"§7 Domanda e offerta"},
-  {q:"In concorrenza perfetta i venditori sono pochi e il prodotto è differenziato.",a:false,s:"§7 Domanda e offerta"},
-  {q:"La norma giuridica è astratta: disciplina tipi di fatti, non casi singoli.",a:true,s:"§1 Norma giuridica"},
-  {q:"La bilateralità significa che ogni norma viene approvata da due organi.",a:false,s:"§1 Norma giuridica"},
-  {q:"Il principio gerarchico stabilisce che le fonti inferiori non possono contraddire quelle superiori.",a:true,s:"§2 Fonti del diritto"},
-  {q:"I principi fondamentali della Costituzione sono contenuti negli articoli 1-12.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"Il diritto soggettivo è un potere riconosciuto dall'ordinamento a un soggetto.",a:true,s:"§1 Norma giuridica"},
-  {q:"Il pluralismo costituzionale implica un unico partito politico dominante.",a:false,s:"§4 Stato e Costituzione"},
-  {q:"I soggetti economici fondamentali sono: famiglie, imprese, Stato e Resto del mondo.",a:true,s:"§8 Soggetti economici"},
-  {q:"La domanda aumenta quando il prezzo del bene aumenta (a parità di altri fattori).",a:false,s:"§7 Domanda e offerta"},
-  {q:"Il minore emancipato acquista piena capacità d'agire come un adulto.",a:false,s:"§3 Soggetti di diritto"},
-  {q:"Le norme di diritto privato regolano i rapporti tra privati.",a:true,s:"§1 Norma giuridica"},
-  {q:"La Corte Costituzionale controlla la conformità delle leggi alla Costituzione.",a:true,s:"§4 Stato e Costituzione"},
-  {q:"L'elasticità della domanda misura la sensibilità della domanda al variare del prezzo.",a:true,s:"§7 Domanda e offerta"},
+{"q": "La norma giuridica è generale: si rivolge a una categoria indeterminata di soggetti.", "a": true, "s": "§1 Norma giuridica", "f": "Non è rivolta a una persona specifica, ma a tutti coloro che si trovano in una certa situazione."},
+{"q": "Anche le norme morali possono essere imposte con la forza dallo Stato.", "a": false, "s": "§1 Norma giuridica", "f": "Solo le norme giuridiche sono coattive; la norma morale impegna solo la coscienza di chi la osserva."},
+{"q": "La norma è astratta perché disciplina un tipo di comportamento, non un fatto già avvenuto.", "a": true, "s": "§1 Norma giuridica", "f": "L'astrattezza riguarda il tipo di situazione, non un singolo caso concreto."},
+{"q": "La bilateralità significa che la norma deve essere approvata da due Camere.", "a": false, "s": "§1 Norma giuridica", "f": "Bilateralità: a ogni soggetto obbligato corrisponde un altro soggetto titolare del diritto."},
+{"q": "La violazione di una norma giuridica può comportare una sanzione civile, penale o amministrativa.", "a": true, "s": "§1 Norma giuridica", "f": "La coattività si realizza attraverso sanzioni di diverso tipo."},
+{"q": "L'ordinamento giuridico deve essere unitario, completo e coerente.", "a": true, "s": "§1 Norma giuridica", "f": "Le norme sono collegate dal principio gerarchico, devono regolare ogni situazione e non contraddirsi."},
+{"q": "Le fonti del diritto sono i manuali in cui si studiano le leggi.", "a": false, "s": "§2 Fonti del diritto", "f": "Sono gli atti e i fatti che l'ordinamento riconosce idonei a produrre norme giuridiche."},
+{"q": "Nella gerarchia delle fonti la fonte di grado superiore prevale su quella inferiore.", "a": true, "s": "§2 Fonti del diritto", "f": "La fonte inferiore non può contraddire quella superiore."},
+{"q": "Una legge ordinaria può modificare la Costituzione.", "a": false, "s": "§2 Fonti del diritto", "f": "La Costituzione è rigida: si modifica solo con il procedimento aggravato dell'art. 138."},
+{"q": "Il decreto legge deve essere convertito in legge entro 60 giorni.", "a": true, "s": "§2 Fonti del diritto", "f": "È efficace subito, ma se non è convertito entro 60 giorni perde efficacia."},
+{"q": "Il decreto legislativo è emanato dal Governo nei casi di necessità e urgenza.", "a": false, "s": "§2 Fonti del diritto", "f": "Quello è il decreto legge. Il decreto legislativo è emanato su delega del Parlamento, che ne fissa principi e criteri."},
+{"q": "Le leggi regionali valgono solo nel territorio della Regione.", "a": true, "s": "§2 Fonti del diritto", "f": "Hanno la stessa forza delle leggi statali, ma un ambito territoriale limitato."},
+{"q": "I regolamenti governativi possono modificare le leggi.", "a": false, "s": "§2 Fonti del diritto", "f": "I regolamenti danno attuazione alle leggi senza poterle contraddire o modificare."},
+{"q": "Le consuetudini sono la fonte di grado più basso.", "a": true, "s": "§2 Fonti del diritto", "f": "Operano solo nelle materie non disciplinate dalla legge."},
+{"q": "L'interpretazione teleologica si basa solo sul significato delle parole.", "a": false, "s": "§2 Fonti del diritto", "f": "Quella è l'interpretazione letterale; la teleologica ricerca la finalità (ratio) voluta dal legislatore."},
+{"q": "Con l'analogia si applica a un caso non previsto la disciplina di casi simili.", "a": true, "s": "§2 Fonti del diritto", "f": "Si usa quando una situazione non è regolata da alcuna norma."},
+{"q": "Le norme penali si possono applicare per analogia a sfavore dell'imputato.", "a": false, "s": "§2 Fonti del diritto", "f": "Le norme penali ed eccezionali non ammettono l'analogia in malam partem."},
+{"q": "La capacità giuridica si acquista a 18 anni.", "a": false, "s": "§3 Soggetti del diritto", "f": "Si acquista con la nascita; a 18 anni si acquista la capacità di agire."},
+{"q": "La capacità di agire si acquista con la maggiore età.", "a": true, "s": "§3 Soggetti del diritto", "f": "A 18 anni si possono compiere validamente da soli atti giuridici."},
+{"q": "Il minore emancipato può compiere da solo gli atti di ordinaria amministrazione.", "a": true, "s": "§3 Soggetti del diritto", "f": "Per quelli di straordinaria amministrazione serve l'assistenza di un curatore."},
+{"q": "L'inabilitato non può compiere alcun atto giuridico.", "a": false, "s": "§3 Soggetti del diritto", "f": "Compie da solo gli atti di ordinaria amministrazione; per quelli straordinari serve un curatore."},
+{"q": "I minori e gli interdetti giudiziali sono in condizione di incapacità legale assoluta.", "a": true, "s": "§3 Soggetti del diritto", "f": "Gli atti vengono compiuti in loro nome da un rappresentante legale (genitore o tutore)."},
+{"q": "Una S.p.A. è una persona giuridica.", "a": true, "s": "§3 Soggetti del diritto", "f": "Le società di capitali (S.p.A., S.r.l.) sono persone giuridiche."},
+{"q": "Con l'autonomia patrimoniale perfetta i soci pagano i debiti della società con i propri beni.", "a": false, "s": "§3 Soggetti del diritto", "f": "È il contrario: il patrimonio della società è distinto da quello personale dei soci."},
+{"q": "Gli elementi costitutivi dello Stato sono popolo, territorio e sovranità.", "a": true, "s": "§4 Lo Stato", "f": "Devono essere presenti tutti e tre perché si possa parlare di Stato."},
+{"q": "Popolo e popolazione sono la stessa cosa.", "a": false, "s": "§4 Lo Stato", "f": "Il popolo comprende i cittadini; la popolazione tutte le persone presenti sul territorio, anche stranieri e apolidi."},
+{"q": "Il territorio dello Stato comprende anche il mare territoriale e lo spazio aereo.", "a": true, "s": "§4 Lo Stato", "f": "Oltre alla terraferma e alle acque interne."},
+{"q": "Secondo l'art. 1 della Costituzione la sovranità appartiene al Parlamento.", "a": false, "s": "§4 Lo Stato", "f": "Appartiene al popolo, che la esercita nelle forme e nei limiti della Costituzione."},
+{"q": "Nello Stato assoluto il sovrano concentra su di sé tutti i poteri.", "a": true, "s": "§4 Lo Stato", "f": "Senza alcun limite giuridico."},
+{"q": "Lo Stato liberale dell'Ottocento garantiva il voto a tutti i cittadini.", "a": false, "s": "§4 Lo Stato", "f": "Il voto era riservato a una ristretta classe censitaria; il suffragio universale è tipico dello Stato democratico."},
+{"q": "L'Italia è una Repubblica parlamentare.", "a": true, "s": "§4 Lo Stato", "f": "Il Governo, per restare in carica, deve godere della fiducia del Parlamento."},
+{"q": "In Italia il Presidente della Repubblica è eletto direttamente dal popolo.", "a": false, "s": "§4 Lo Stato", "f": "È eletto dal Parlamento in seduta comune; l'elezione diretta è tipica delle repubbliche presidenziali e semipresidenziali."},
+{"q": "La Francia è un esempio di Repubblica semipresidenziale.", "a": true, "s": "§4 Lo Stato", "f": "Il Presidente eletto dal popolo condivide il potere esecutivo con un Primo ministro."},
+{"q": "Con il referendum del 2 giugno 1946 gli italiani scelsero la Repubblica.", "a": true, "s": "§5 Costituzione", "f": "Fu eletta anche l'Assemblea Costituente."},
+{"q": "La Costituzione è entrata in vigore il 22 dicembre 1947.", "a": false, "s": "§5 Costituzione", "f": "Il 22 dicembre 1947 fu approvata; entrò in vigore il 1° gennaio 1948."},
+{"q": "I principi fondamentali della Costituzione sono negli articoli 1-12.", "a": true, "s": "§5 Costituzione", "f": "Seguono la Parte I (artt. 13-54) e la Parte II (artt. 55-139)."},
+{"q": "La Parte II della Costituzione riguarda i diritti e doveri dei cittadini.", "a": false, "s": "§5 Costituzione", "f": "La Parte I (artt. 13-54) riguarda diritti e doveri; la Parte II (artt. 55-139) l'ordinamento della Repubblica."},
+{"q": "La Costituzione è definita 'lunga' perché enuncia anche molti principi e diritti.", "a": true, "s": "§5 Costituzione", "f": "Non si limita a organizzare i poteri pubblici."},
+{"q": "Nessuno può essere arrestato se non per atto motivato dell'autorità giudiziaria.", "a": true, "s": "§6 Libertà e uguaglianza", "f": "E solo nei casi previsti dalla legge (art. 13)."},
+{"q": "La libertà di circolazione può essere limitata per motivi politici.", "a": false, "s": "§6 Libertà e uguaglianza", "f": "L'art. 16 ammette limiti solo per motivi di sanità o di sicurezza stabiliti dalla legge."},
+{"q": "Il diritto alla privacy si ricava dagli artt. 14 e 15 della Costituzione.", "a": true, "s": "§6 Libertà e uguaglianza", "f": "Inviolabilità del domicilio e della corrispondenza."},
+{"q": "Per fondare un'associazione serve l'autorizzazione dello Stato.", "a": false, "s": "§6 Libertà e uguaglianza", "f": "L'art. 18 consente di associarsi senza autorizzazione; sono vietate solo le associazioni segrete e quelle paramilitari."},
+{"q": "La libertà religiosa non tutela i riti contrari al buon costume.", "a": true, "s": "§6 Libertà e uguaglianza", "f": "È l'unico limite posto dall'art. 19."},
+{"q": "L'uguaglianza sostanziale significa che tutti devono avere lo stesso reddito.", "a": false, "s": "§6 Libertà e uguaglianza", "f": "La Repubblica deve rimuovere gli ostacoli economici e sociali che limitano di fatto l'uguaglianza."},
+{"q": "L'istruzione inferiore, per almeno otto anni, è obbligatoria e gratuita.", "a": true, "s": "§6 Libertà e uguaglianza", "f": "Lo stabilisce l'art. 34."},
+{"q": "Per l'art. 4 il lavoro è insieme un diritto e un dovere.", "a": true, "s": "§6 Libertà e uguaglianza", "f": "Ognuno deve svolgere un'attività utile al progresso della società."},
+{"q": "L'economia studia come impiegare risorse scarse per bisogni potenzialmente illimitati.", "a": true, "s": "§7 Economia", "f": "La scarsità è il problema economico fondamentale."},
+{"q": "Il bisogno di nutrirsi è un bisogno secondario.", "a": false, "s": "§7 Economia", "f": "È primario, perché essenziale alla sopravvivenza."},
+{"q": "L'aria che respiriamo è un bene economico.", "a": false, "s": "§7 Economia", "f": "È un bene libero, disponibile in quantità illimitata."},
+{"q": "Un servizio è una prestazione immateriale, come una lezione o un trasporto.", "a": true, "s": "§7 Economia", "f": "Soddisfa un bisogno senza produrre un bene materiale."},
+{"q": "I soggetti del sistema economico sono solo famiglie e imprese.", "a": false, "s": "§7 Economia", "f": "C'è anche lo Stato, che preleva imposte, eroga servizi e redistribuisce il reddito."},
+{"q": "Le famiglie offrono lavoro alle imprese in cambio di reddito.", "a": true, "s": "§7 Economia", "f": "Le famiglie consumano e offrono lavoro e capitale."},
+{"q": "Se il prezzo di un bene aumenta, la quantità domandata aumenta.", "a": false, "s": "§7 Economia", "f": "È il contrario: prezzo e quantità domandata sono inversamente legati (legge della domanda)."},
+{"q": "La curva di offerta è crescente.", "a": true, "s": "§7 Economia", "f": "A prezzi più alti i produttori offrono quantità maggiori."},
+{"q": "La curva di domanda è crescente.", "a": false, "s": "§7 Economia", "f": "È decrescente: a prezzi più alti corrisponde una quantità domandata minore."},
+{"q": "Il prezzo di equilibrio si trova all'incontro tra curva di domanda e curva di offerta.", "a": true, "s": "§7 Economia", "f": "A quel prezzo quantità domandata e offerta coincidono."}
 ];
 
 const TIMER_S=8;
 let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,answered=false,timeLeft=TIMER_S,timerInterval=null,speedBonus=0;
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildProgress(){
   const w=document.getElementById('progWrap');w.innerHTML='';
   for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}
@@ -209,12 +221,13 @@ function startTimer(){
     if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}
   },100);
 }
+function perche(q){return q.f?`<span class="perche">💡 ${q.a?'Perché è vero':'Perché è falso'}: ${q.f}</span>`:'';}
 function autoTimeout(){
   if(answered)return;answered=true;streak=0;
   document.getElementById('btnVero').disabled=true;document.getElementById('btnFalso').disabled=true;
   const q=questions[qi];
   (q.a?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('correct');
-  document.getElementById('feedback').innerHTML=`<div class="feedback ko">⏰ Tempo scaduto! Era <strong>${q.a?'VERO':'FALSO'}</strong> <div class="ref">${q.s}</div></div>`;
+  document.getElementById('feedback').innerHTML=`<div class="feedback ko">⏰ Tempo scaduto! Era <strong>${q.a?'VERO':'FALSO'}</strong>${perche(q)}<div class="ref">${q.s}</div></div>`;
   document.getElementById('btnNext').disabled=false;
 }
 function loadQ(){
@@ -242,7 +255,7 @@ function answer(val){
     (val?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('wrong');
     (!val?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('correct');
     streak=0;
-    document.getElementById('feedback').innerHTML=`<div class="feedback ko">❌ Sbagliato! Era <strong>${q.a?'VERO':'FALSO'}</strong><div class="ref">${q.s}</div></div>`;
+    document.getElementById('feedback').innerHTML=`<div class="feedback ko">❌ Sbagliato! Era <strong>${q.a?'VERO':'FALSO'}</strong>${perche(q)}<div class="ref">${q.s}</div></div>`;
   }
   document.getElementById('btnNext').disabled=false;
 }

@@ -18,7 +18,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
 @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.04);}}
 .bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
-.wrap{position:relative;z-index:1;width:100%;max-width:580px;padding:0 16px 48px;display:flex;flex-direction:column;}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;}
 .topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
 .header{padding:22px 0 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 .logo-row{display:flex;flex-direction:column;gap:6px;}
@@ -89,6 +89,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -159,61 +164,77 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 </div>
 
 <script>
-const BANCO = [
-  // === NORMA GIURIDICA ===
-  {q:"Quale carattere della norma giuridica indica che si rivolge a una categoria indeterminata di soggetti e non a una persona specifica?",o:["Coattività","Generalità","Bilateralità","Astrattezza"],c:1,s:"§1 Norma giuridica"},
-  {q:"La norma giuridica è 'astratta' perché:",o:["È emanata dallo Stato","Disciplina un tipo di fatto, non un caso concreto","Può essere violata","Tutela interessi privati"],c:1,s:"§1 Norma giuridica"},
-  {q:"Il carattere della 'coattività' della norma giuridica significa che:",o:["Vale per tutti i cittadini","Può essere imposta con la forza dallo Stato","È scritta in leggi formali","Tutela solo diritti soggettivi"],c:1,s:"§1 Norma giuridica"},
-  {q:"La 'bilateralità' di una norma giuridica indica che:",o:["La norma si applica due volte","A ogni dovere corrisponde un diritto altrui","La norma è approvata da due organi","È valida in due Stati"],c:1,s:"§1 Norma giuridica"},
-  {q:"Cosa distingue una norma giuridica da una norma morale?",o:["La norma morale è scritta","La norma giuridica è sanzionata dallo Stato","La norma morale vale per tutti","La norma giuridica riguarda solo i reati"],c:1,s:"§1 Norma giuridica"},
-  // === FONTI DEL DIRITTO ===
-  {q:"In cima alla gerarchia delle fonti del diritto italiano si trova:",o:["La legge ordinaria","Il regolamento","La Costituzione","Il decreto legislativo"],c:2,s:"§2 Fonti del diritto"},
-  {q:"Quale principio regola il conflitto tra una legge ordinaria e la Costituzione?",o:["Principio di specialità","Principio di cronologia","Principio di gerarchia","Principio di competenza"],c:2,s:"§2 Fonti del diritto"},
-  {q:"Il decreto legislativo è emanato:",o:["Dal Parlamento direttamente","Dal Governo su delega del Parlamento","Dal Presidente della Repubblica","Dalla Corte Costituzionale"],c:1,s:"§2 Fonti del diritto"},
-  {q:"Il decreto-legge può essere adottato dal Governo:",o:["Sempre, senza limiti","Solo in caso di necessità e urgenza","Solo in materia fiscale","Su proposta della Corte Costituzionale"],c:1,s:"§2 Fonti del diritto"},
-  {q:"I regolamenti sono fonti del diritto di tipo:",o:["Primario","Secondario (sub-legislativo)","Costituzionale","Comunitario"],c:1,s:"§2 Fonti del diritto"},
-  {q:"Il referendum abrogativo serve a:",o:["Approvare nuove leggi","Eliminare una legge esistente","Modificare la Costituzione","Eleggere il Presidente"],c:1,s:"§2 Fonti del diritto"},
-  {q:"La consuetudine è una fonte del diritto italiano?",o:["No, mai","Sì, è fonte primaria","Sì, ma solo nei casi previsti dalla legge o in sua mancanza","Sì, prevale sulla Costituzione"],c:2,s:"§2 Fonti del diritto"},
-  // === SOGGETTI DI DIRITTO ===
-  {q:"La capacità giuridica si acquista:",o:["Al compimento dei 18 anni","Alla nascita","Con il matrimonio","Con la laurea"],c:1,s:"§3 Soggetti di diritto"},
-  {q:"La capacità d'agire si acquista ordinariamente:",o:["Alla nascita","A 14 anni","A 18 anni","A 21 anni"],c:2,s:"§3 Soggetti di diritto"},
-  {q:"Un minore emancipato acquista la capacità d'agire:",o:["Piena come un adulto","Limitata a certi atti","Solo per atti di ordinaria amministrazione","Nessuna"],c:1,s:"§3 Soggetti di diritto"},
-  {q:"Le persone giuridiche sono soggetti di diritto?",o:["No, solo le persone fisiche lo sono","Sì, hanno capacità giuridica","Sì, ma solo le fondazioni","Dipende dal tipo di contratto"],c:1,s:"§3 Soggetti di diritto"},
-  {q:"L'interdizione giudiziale colpisce chi:",o:["È minore di età","Non ha la cittadinanza italiana","Non può provvedere ai propri interessi per infermità mentale","Ha subito una condanna penale"],c:2,s:"§3 Soggetti di diritto"},
-  // === STATO E COSTITUZIONE ===
-  {q:"I tre elementi costitutivi dello Stato sono:",o:["Governo, Parlamento, Corte Costituzionale","Popolo, Territorio, Sovranità","Presidente, Senato, Camera","Comuni, Province, Regioni"],c:1,s:"§4 Stato e Costituzione"},
-  {q:"La Costituzione italiana è entrata in vigore il:",o:["25 aprile 1945","2 giugno 1946","1° gennaio 1948","12 febbraio 1948"],c:2,s:"§4 Stato e Costituzione"},
-  {q:"Quanti articoli conta la Costituzione italiana?",o:["100","139","150","200"],c:1,s:"§4 Stato e Costituzione"},
-  {q:"I principi fondamentali della Costituzione sono contenuti negli articoli:",o:["1-12","1-18","13-28","1-54"],c:0,s:"§4 Stato e Costituzione"},
-  {q:"L'art. 1 della Costituzione afferma che la sovranità:",o:["Appartiene al Re","Appartiene al Parlamento","Appartiene al popolo","Appartiene al Governo"],c:2,s:"§4 Stato e Costituzione"},
-  {q:"La Costituzione italiana è definita 'rigida' perché:",o:["È molto lunga","Non può essere modificata","Può essere modificata solo con procedura aggravata","È scritta in modo complicato"],c:2,s:"§4 Stato e Costituzione"},
-  // === LIBERTÀ E UGUAGLIANZA ===
-  {q:"Il principio di uguaglianza formale è sancito dall'art. 3, comma 1. Cosa significa?",o:["Tutti hanno lo stesso reddito","Tutti sono uguali davanti alla legge","Lo Stato redistribuisce la ricchezza","Tutti hanno diritto allo stesso lavoro"],c:1,s:"§5 Libertà e uguaglianza"},
-  {q:"Il principio di uguaglianza sostanziale (art. 3 c.2) impone allo Stato di:",o:["Vietare ogni differenza tra cittadini","Rimuovere gli ostacoli di ordine economico e sociale","Garantire lo stesso stipendio a tutti","Non intervenire nell'economia"],c:1,s:"§5 Libertà e uguaglianza"},
-  {q:"La libertà personale (art. 13 Cost.) è:",o:["Assoluta e senza limiti","Inviolabile","Limitabile con semplice decreto ministeriale","Garantita solo ai cittadini"],c:1,s:"§5 Libertà e uguaglianza"},
-  {q:"La libertà di manifestazione del pensiero è garantita dall'art.:",o:["Art. 13","Art. 15","Art. 21","Art. 27"],c:2,s:"§5 Libertà e uguaglianza"},
-  // === ECONOMIA CLASSE I ===
-  {q:"I bisogni economici sono caratterizzati da:",o:["Illimitatezza e saziabilità","Illimitatezza, universalità e risorgività","Limitatezza e specificità","Unicità e urgenza"],c:1,s:"§6 Bisogni economici"},
-  {q:"I beni economici sono scarsi perché:",o:["Non sono utili","Sono disponibili in quantità limitata rispetto ai bisogni","Sono prodotti dallo Stato","Non possono essere venduti"],c:1,s:"§6 Bisogni economici"},
-  {q:"La domanda di un bene aumenta quando:",o:["Il prezzo del bene aumenta","Il reddito dei consumatori diminuisce","Il prezzo del bene diminuisce","Il prezzo dei beni complementari aumenta"],c:2,s:"§7 Domanda e offerta"},
-  {q:"La curva di offerta ha normalmente pendenza:",o:["Negativa","Verticale","Positiva","Orizzontale"],c:2,s:"§7 Domanda e offerta"},
-  {q:"Il prezzo di equilibrio è quello in cui:",o:["L'offerta supera la domanda","La domanda supera l'offerta","Domanda e offerta si eguagliano","Il governo fissa il prezzo"],c:2,s:"§7 Domanda e offerta"},
-  {q:"I soggetti economici fondamentali sono:",o:["Famiglie, Imprese, Stato, Resto del mondo","Solo famiglie e imprese","Governo, Banca, Mercato","Produttori e consumatori"],c:0,s:"§8 Soggetti economici"},
-  {q:"Le famiglie nell'economia svolgono principalmente il ruolo di:",o:["Produttori di beni","Consumatori e offerenti di lavoro","Regolatori del mercato","Esportatori"],c:1,s:"§8 Soggetti economici"},
-  {q:"Un bene inferiore è un bene la cui domanda:",o:["Aumenta all'aumentare del reddito","Diminuisce all'aumentare del reddito","Rimane stabile al variare del reddito","Dipende solo dal prezzo"],c:1,s:"§7 Domanda e offerta"},
-  {q:"Il mercato di concorrenza perfetta si caratterizza per:",o:["Pochi venditori e molti acquirenti","Un solo venditore","Molti venditori e acquirenti con prodotto omogeneo","Barriere all'entrata elevate"],c:2,s:"§7 Domanda e offerta"},
-  {q:"Cosa si intende per 'elasticità della domanda'?",o:["La flessibilità fisica del bene","La sensibilità della domanda al variare del prezzo","La velocità di produzione","Il numero di consumatori"],c:1,s:"§7 Domanda e offerta"},
-  {q:"Un bene complementare è un bene che:",o:["Sostituisce un altro bene","Si usa insieme a un altro bene","Ha lo stesso prezzo di un altro bene","È prodotto nello stesso luogo"],c:1,s:"§7 Domanda e offerta"},
-  {q:"Il diritto soggettivo è:",o:["Un dovere imposto dalla legge","Il potere riconosciuto dall'ordinamento a un soggetto per soddisfare un suo interesse","Una norma generale","Un divieto giuridico"],c:1,s:"§1 Norma giuridica"},
-  {q:"Le norme di diritto pubblico regolano:",o:["I rapporti tra privati","I rapporti tra lo Stato e i cittadini","Solo il diritto penale","Solo il diritto tributario"],c:1,s:"§1 Norma giuridica"},
-  {q:"L'Italia è una Repubblica parlamentare: il Parlamento:",o:["Nomina il Presidente del Consiglio direttamente","Ha funzione legislativa e dà la fiducia al Governo","Governa il Paese","È eletto dal Presidente della Repubblica"],c:1,s:"§4 Stato e Costituzione"},
-  {q:"La cittadinanza italiana si acquista principalmente:",o:["Per nascita (ius sanguinis)","Solo per residenza","Per acquisto di beni immobili","Per decreto ministeriale"],c:0,s:"§4 Stato e Costituzione"},
-  {q:"Qual è la differenza tra diritto pubblico e diritto privato?",o:["Il diritto pubblico è scritto, il privato no","Il diritto pubblico regola rapporti con lo Stato, il privato tra privati","Non c'è differenza","Il diritto privato è più importante"],c:1,s:"§1 Norma giuridica"},
-  {q:"La sanzione giuridica serve a:",o:["Premiare chi rispetta la norma","Garantire l'osservanza della norma attraverso la coercizione","Interpretare la norma","Creare nuove norme"],c:1,s:"§1 Norma giuridica"},
-  {q:"L'art. 2 della Costituzione riconosce i diritti inviolabili:",o:["Solo dei cittadini italiani","Dell'uomo in quanto tale","Solo dei maggiorenni","Solo dei lavoratori"],c:1,s:"§5 Libertà e uguaglianza"},
-  {q:"Cosa si intende per 'pluralismo' nella Costituzione italiana?",o:["Un solo partito politico","La coesistenza di più partiti, associazioni e gruppi","L'elezione diretta del Presidente","La divisione in Regioni"],c:1,s:"§4 Stato e Costituzione"},
-  {q:"Il lavoro è tutelato dalla Costituzione italiana all'articolo:",o:["Art. 1","Art. 4","Art. 11","Art. 32"],c:1,s:"§5 Libertà e uguaglianza"},
-  {q:"Un'impresa in monopolio può:",o:["Fissare il prezzo a piacimento","Essere esposta alla concorrenza","Produrre qualsiasi bene","Non fissare prezzi"],c:0,s:"§7 Domanda e offerta"},
+const BANCO=[
+{"q": "Il diritto è:", "o": ["L'insieme delle regole che disciplinano la convivenza in una comunità organizzata", "L'insieme delle regole di buona educazione seguite nella vita quotidiana di tutti", "L'insieme dei precetti religiosi praticati in un Paese", "Il complesso delle sentenze pronunciate dai giudici"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "Quale carattere indica che la norma si rivolge a una categoria indeterminata di soggetti?", "o": ["Coattività", "Generalità", "Bilateralità", "Astrattezza"], "c": 1, "s": "§1 Norma giuridica"},
+{"q": "La norma giuridica è astratta perché:", "o": ["Disciplina un tipo di comportamento, non un fatto già avvenuto", "È scritta con un linguaggio tecnico comprensibile ai giuristi", "Vale solo per alcuni cittadini individuati per nome", "Non prevede alcuna sanzione per chi la viola"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "La bilateralità della norma significa che:", "o": ["A ogni soggetto obbligato corrisponde un titolare del diritto", "La norma deve essere approvata da entrambe le Camere del Parlamento", "La norma vale contemporaneamente in due Stati diversi", "La norma si applica sia ai cittadini sia agli stranieri"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "Cosa distingue le norme giuridiche da quelle morali e religiose?", "o": ["La coattività: il rispetto può essere imposto dallo Stato", "Il fatto di essere scritte e pubblicate ufficialmente in un codice", "Il fatto di riguardare soltanto le persone adulte", "Il fatto di valere solo all'interno della famiglia"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "La violazione di una norma giuridica comporta una sanzione:", "o": ["Civile, penale o amministrativa", "Soltanto penale, cioè il carcere", "Soltanto morale, cioè il rimorso", "Soltanto economica, cioè una multa"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "L'insieme organico e coerente delle norme vigenti in uno Stato si chiama:", "o": ["Codice civile", "Ordinamento giuridico", "Gazzetta Ufficiale", "Gerarchia delle fonti"], "c": 1, "s": "§1 Norma giuridica"},
+{"q": "Un ordinamento giuridico deve essere:", "o": ["Unitario, completo e coerente", "Breve, semplice e flessibile", "Antico, scritto e immutabile", "Locale, provvisorio e facoltativo"], "c": 0, "s": "§1 Norma giuridica"},
+{"q": "Le fonti del diritto sono:", "o": ["Gli atti e i fatti idonei a produrre norme giuridiche", "I manuali e i libri universitari su cui si studia il diritto", "Le sentenze pronunciate dalla Corte di Cassazione", "I giornali che pubblicano le notizie sulle leggi"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Al vertice della gerarchia delle fonti si trovano:", "o": ["Le leggi ordinarie del Parlamento", "La Costituzione e le leggi costituzionali", "I regolamenti del Governo e dei ministeri", "Le leggi approvate dai Consigli regionali"], "c": 1, "s": "§2 Fonti del diritto"},
+{"q": "In caso di contrasto tra due fonti di grado diverso prevale:", "o": ["Quella più recente", "Quella di grado superiore", "Quella più lunga", "Quella scelta dal giudice"], "c": 1, "s": "§2 Fonti del diritto"},
+{"q": "Il decreto legge è emanato dal Governo:", "o": ["Su delega del Parlamento, che ne fissa i criteri", "In casi straordinari di necessità e urgenza", "Solo in tempo di guerra, su richiesta dell'esercito", "Su richiesta di almeno cinque Regioni"], "c": 1, "s": "§2 Fonti del diritto"},
+{"q": "Entro quanti giorni il decreto legge deve essere convertito in legge?", "o": ["30 giorni", "60 giorni", "90 giorni", "120 giorni"], "c": 1, "s": "§2 Fonti del diritto"},
+{"q": "Il decreto legislativo è emanato dal Governo:", "o": ["Su delega del Parlamento, che ne fissa principi e criteri", "In casi straordinari di necessità e urgenza, senza alcuna delega", "Senza alcun controllo da parte del Parlamento", "Solo nelle materie di competenza delle Regioni"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Le leggi regionali sono approvate:", "o": ["Dai Consigli regionali", "Dai Sindaci dei capoluoghi", "Dal Senato della Repubblica", "Dai Prefetti di ogni Provincia"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Le leggi regionali hanno la stessa forza delle leggi statali, ma:", "o": ["Valgono solo nel territorio della Regione", "Possono modificare la Costituzione in quella Regione", "Valgono solo per un anno", "Non sono obbligatorie"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "I regolamenti governativi:", "o": ["Danno attuazione alle leggi senza poterle contraddire", "Prevalgono sulle leggi ordinarie del Parlamento", "Possono modificare la Costituzione in caso di urgenza", "Sono approvati dai cittadini con un referendum"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Gli usi e le consuetudini:", "o": ["Sono la fonte più bassa e operano solo dove la legge tace", "Prevalgono sulla legge scritta perché sono più antichi e radicati", "Non sono mai considerati fonte del diritto", "Sono approvati ogni anno dal Parlamento"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Nella consuetudine, l'opinio iuris ac necessitatis è:", "o": ["La convinzione che il comportamento sia giuridicamente obbligatorio", "La paura di ricevere una sanzione penale se non si rispetta l'abitudine", "Un'abitudine seguita da poche persone per pochi giorni", "L'approvazione del comportamento da parte del Sindaco"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Le leggi di revisione della Costituzione sono approvate:", "o": ["Con il procedimento aggravato dell'art. 138", "Con un decreto legge del Governo", "Con una legge approvata da una Regione", "Con un voto della sola Camera dei Deputati"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "L'interpretazione che ricerca la finalità (ratio) del legislatore si chiama:", "o": ["Letterale", "Logico-sistematica", "Teleologica", "Analogica"], "c": 2, "s": "§2 Fonti del diritto"},
+{"q": "L'interpretazione letterale si basa:", "o": ["Sul significato proprio delle parole usate", "Sulla volontà personale del giudice che decide", "Sulle sentenze emesse nei Paesi stranieri", "Sull'opinione pubblica espressa dai giornali"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "L'interpretazione logico-sistematica:", "o": ["Colloca la norma nel contesto delle altre norme", "Guarda soltanto al significato letterale di ogni singola parola", "Applica norme di casi simili", "Si basa sulle usanze locali"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "Quando un caso non è regolato da alcuna norma si ricorre:", "o": ["All'analogia, applicando la disciplina di casi simili", "Al voto popolare tramite un referendum indetto per quel caso", "Alla decisione discrezionale del Prefetto", "Al codice di un altro Stato europeo"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "L'applicazione analogica a sfavore NON è ammessa per:", "o": ["Le norme penali ed eccezionali", "Le norme civili sui contratti", "I contratti", "Le norme sulla famiglia"], "c": 0, "s": "§2 Fonti del diritto"},
+{"q": "La capacità giuridica si acquista:", "o": ["Con la nascita", "A 14 anni", "A 18 anni", "Con il matrimonio"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "La capacità di agire si acquista:", "o": ["Con la nascita, insieme a quella giuridica", "Al compimento dei 18 anni", "A 16 anni", "Con il primo lavoro"], "c": 1, "s": "§3 Soggetti del diritto"},
+{"q": "La capacità di agire è l'idoneità a:", "o": ["Compiere validamente da soli atti giuridici", "Essere titolari di diritti e doveri fin dalla nascita", "Votare alle elezioni regionali", "Lavorare nella Pubblica Amministrazione"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Si trovano in una condizione di incapacità legale assoluta:", "o": ["I minori e gli interdetti giudiziali", "Gli inabilitati e i minori emancipati", "Gli stranieri residenti", "I lavoratori dipendenti"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Il minore emancipato e l'inabilitato possono compiere da soli:", "o": ["Tutti gli atti giuridici", "Solo gli atti di ordinaria amministrazione", "Solo gli atti di straordinaria amministrazione", "Nessun atto giuridico"], "c": 1, "s": "§3 Soggetti del diritto"},
+{"q": "Per gli atti di straordinaria amministrazione l'inabilitato ha bisogno:", "o": ["Dell'assistenza di un curatore", "Dell'autorizzazione del Sindaco", "Di un voto del Consiglio comunale", "Di nessun aiuto"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "L'interdizione giudiziale riguarda chi:", "o": ["Per abituale infermità di mente non sa curare i propri interessi", "Ha meno di 18 anni e vive ancora con i propri genitori o i nonni", "Non è cittadino italiano ma risiede in Italia", "Ha perso il lavoro e non ha un reddito"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Gli atti dell'interdetto sono compiuti in suo nome:", "o": ["Da un tutore", "Da un curatore", "Dal Sindaco", "Dal giudice di pace"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "La persona giuridica è:", "o": ["Un'organizzazione riconosciuta come centro autonomo di diritti e doveri", "Un avvocato iscritto all'albo che rappresenta in giudizio i propri clienti", "Un cittadino maggiorenne con piena capacità di agire", "Un giudice che lavora presso un tribunale"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Autonomia patrimoniale perfetta significa che:", "o": ["Il patrimonio dell'ente è distinto da quello dei soci", "I soci rispondono sempre dei debiti con i propri beni", "L'ente non può mai avere debiti verso terzi", "Lo Stato paga i debiti dell'ente se fallisce"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Quale di questi è una persona giuridica?", "o": ["Una S.p.A.", "Un minorenne", "Un medico", "Un turista straniero"], "c": 0, "s": "§3 Soggetti del diritto"},
+{"q": "Gli elementi costitutivi dello Stato sono:", "o": ["Popolo, territorio e sovranità", "Governo, Parlamento e giudici", "Comuni, Province e Regioni", "Leggi, tributi ed esercito"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Rispetto al popolo, la popolazione comprende anche:", "o": ["Gli stranieri e gli apolidi presenti sul territorio", "Solo i cittadini maggiorenni residenti nel territorio nazionale", "Solo gli elettori iscritti nelle liste", "Solo i cittadini che vivono all'estero"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Il territorio dello Stato comprende:", "o": ["Terraferma, acque interne, mare territoriale e spazio aereo", "Solo la terraferma delimitata dai confini terrestri e dalle Alpi", "Solo le città e i centri abitati", "Solo i confini terrestri e le montagne"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "La sovranità è:", "o": ["Il potere originario e supremo dello Stato", "Il potere del Sindaco sul proprio Comune", "La ricchezza complessiva dello Stato", "Il numero di abitanti di un territorio"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Secondo l'art. 1 della Costituzione la sovranità appartiene:", "o": ["Al Governo", "Al Parlamento", "Al popolo", "Al Presidente della Repubblica"], "c": 2, "s": "§4 Lo Stato"},
+{"q": "Nello Stato assoluto:", "o": ["Il sovrano concentra tutti i poteri, senza limiti giuridici", "Il potere è diviso tra tre organi indipendenti che si controllano", "Votano tutti i cittadini, uomini e donne", "Il Governo dipende dalla fiducia del Parlamento"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Lo Stato liberale dell'Ottocento:", "o": ["Divide i poteri ma riserva il voto a pochi (censitario)", "Concede il voto a tutti i cittadini maggiorenni, uomini e donne", "Abolisce ogni diritto individuale dei cittadini", "Concentra tutti i poteri nelle mani del sovrano"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Lo Stato democratico contemporaneo si fonda su:", "o": ["Suffragio universale, pluralismo e garanzia dei diritti", "Potere assoluto del re, senza elezioni né Costituzione scritta", "Un partito unico che controlla lo Stato", "Voto riservato ai soli proprietari terrieri"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Qual è la forma di governo dell'Italia?", "o": ["Repubblica presidenziale", "Repubblica parlamentare", "Repubblica semipresidenziale", "Monarchia costituzionale"], "c": 1, "s": "§4 Lo Stato"},
+{"q": "Nella repubblica presidenziale (modello USA) il Presidente:", "o": ["È eletto dal popolo ed è capo dello Stato e del Governo", "È eletto dal Parlamento e ha solo poteri formali di rappresentanza", "Ha solo funzioni cerimoniali di rappresentanza", "Deve avere la fiducia del Parlamento per governare"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Il modello semipresidenziale è tipico:", "o": ["Della Francia", "Degli Stati Uniti", "Dell'Italia", "Del Regno Unito"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Nella repubblica parlamentare il Governo:", "o": ["Deve godere della fiducia del Parlamento", "È eletto direttamente dai cittadini", "Non può essere sfiduciato", "Coincide con il Capo dello Stato"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "Nella monarchia costituzionale:", "o": ["Il potere del re è limitato da una Costituzione", "Il re ha poteri illimitati, senza alcun controllo", "Non esiste alcun Parlamento eletto", "Il re è eletto dal popolo ogni cinque anni"], "c": 0, "s": "§4 Lo Stato"},
+{"q": "La Costituzione fu approvata dall'Assemblea Costituente il:", "o": ["2 giugno 1946", "22 dicembre 1947", "1° gennaio 1948", "25 aprile 1945"], "c": 1, "s": "§5 Costituzione"},
+{"q": "La Costituzione è entrata in vigore il:", "o": ["22 dicembre 1947", "1° gennaio 1948", "2 giugno 1946", "1° maggio 1948"], "c": 1, "s": "§5 Costituzione"},
+{"q": "Con il referendum del 2 giugno 1946 gli italiani scelsero:", "o": ["La Repubblica", "La Monarchia", "Lo Stato federale", "Lo Statuto Albertino"], "c": 0, "s": "§5 Costituzione"},
+{"q": "La Costituzione è rigida perché:", "o": ["Si modifica solo con il procedimento aggravato dell'art. 138", "Non si può mai modificare, in nessun caso e con nessuna procedura", "Si modifica con una semplice legge ordinaria", "Si modifica con un decreto del Governo"], "c": 0, "s": "§5 Costituzione"},
+{"q": "La Costituzione è detta 'lunga' perché:", "o": ["Oltre ai poteri pubblici enuncia molti principi e diritti", "Contiene più di mille articoli divisi in molti capitoli", "Fu scritta in molti anni di lavoro", "È divisa in dieci parti diverse"], "c": 0, "s": "§5 Costituzione"},
+{"q": "I principi fondamentali sono negli articoli:", "o": ["1-12", "13-54", "55-139", "1-54"], "c": 0, "s": "§5 Costituzione"},
+{"q": "La Parte I della Costituzione (artt. 13-54) riguarda:", "o": ["Diritti e doveri dei cittadini", "L'ordinamento della Repubblica", "I principi fondamentali", "Le disposizioni finali"], "c": 0, "s": "§5 Costituzione"},
+{"q": "La Parte II (artt. 55-139) disciplina:", "o": ["L'ordinamento della Repubblica", "I diritti e i doveri dei cittadini", "I principi fondamentali", "Il codice penale"], "c": 0, "s": "§5 Costituzione"},
+{"q": "Una persona può essere arrestata o perquisita solo:", "o": ["Per atto motivato dell'autorità giudiziaria, nei casi di legge", "Per ordine scritto e motivato del Sindaco del Comune di residenza", "Su richiesta motivata di un privato cittadino", "Per decisione del Governo in caso di urgenza"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "La libertà di circolazione (art. 16) può essere limitata per motivi di:", "o": ["Sanità o sicurezza", "Opinioni politiche", "Religione", "Reddito"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "Il diritto alla riservatezza (privacy) si ricava dagli articoli:", "o": ["14-15", "1-2", "29-31", "55-56"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "La libertà di manifestazione del pensiero è garantita dall'art.:", "o": ["13", "18", "21", "32"], "c": 2, "s": "§6 Libertà e uguaglianza"},
+{"q": "La libertà religiosa (art. 19) non tutela i riti:", "o": ["Contrari al buon costume", "Celebrati in pubblico", "Di religioni non cattoliche", "Svolti in gruppo"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "L'art. 18 vieta:", "o": ["Le associazioni segrete e quelle paramilitari con scopi politici", "Tutte le associazioni sportive e culturali non iscritte in un registro", "Le associazioni religiose di ogni confessione", "Le associazioni nate senza autorizzazione del Prefetto"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "La 'riserva di legge' significa che una libertà può essere limitata:", "o": ["Solo dalla legge", "Da qualsiasi regolamento", "Dal Sindaco", "Dalla polizia a sua discrezione"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "L'uguaglianza formale (art. 3, c. 1) significa che:", "o": ["Tutti sono uguali davanti alla legge", "Tutti hanno lo stesso reddito garantito", "Tutti fanno lo stesso lavoro", "Tutti hanno la stessa casa"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "L'uguaglianza sostanziale (art. 3, c. 2) impegna la Repubblica a:", "o": ["Rimuovere gli ostacoli economici e sociali all'uguaglianza", "Dare a tutti i cittadini lo stesso stipendio, qualunque lavoro facciano", "Abolire la proprietà privata dei beni", "Non intervenire mai nella vita economica del Paese"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "L'istruzione inferiore è obbligatoria e gratuita per almeno:", "o": ["5 anni", "8 anni", "10 anni", "13 anni"], "c": 1, "s": "§6 Libertà e uguaglianza"},
+{"q": "La Repubblica garantisce cure gratuite (art. 32):", "o": ["Agli indigenti", "Solo ai lavoratori", "Solo agli over 65", "A nessuno"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "Secondo l'art. 4 il lavoro è per il cittadino:", "o": ["Un diritto e un dovere", "Solo un diritto", "Solo un dovere", "Una scelta irrilevante per lo Stato"], "c": 0, "s": "§6 Libertà e uguaglianza"},
+{"q": "La Repubblica riconosce i diritti della famiglia come:", "o": ["Società naturale fondata sul matrimonio", "Ente pubblico controllato dal Comune", "Persona giuridica autonoma", "Associazione privata volontaria"], "c": 0, "s": "§6 Libertà e uguaglianza"}
 ];
 
 const RANKS=[
@@ -227,7 +248,7 @@ const CIRCUMFERENCE=69.1;
 
 let questions=[], qi=0, score=0, correct=0, streak=0, maxStreak=0, timers=[], answered=false, timeLeft=TIMER_S, timerInterval=null, totalTime=0;
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function getRank(s){let r=RANKS[0];RANKS.forEach(x=>{if(s>=x.min)r=x;});return r;}
 
 function buildProgress(){
@@ -296,7 +317,7 @@ function loadQ(){
   buildProgress();
   buildStreak();
 
-  currentShuffled=q.o.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);
+  currentShuffled=shuffle(q.o.map((t,i)=>({t,i})));
   const correctShuffled=currentShuffled.findIndex(x=>x.i===q.c);
   currentCorrectSi=correctShuffled;
   const keys=['A','B','C','D'];

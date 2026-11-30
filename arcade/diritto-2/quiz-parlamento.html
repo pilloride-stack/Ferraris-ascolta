@@ -87,6 +87,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -155,60 +160,77 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 </div>
 
 <script>
-const BANCO = [
-  // === PARLAMENTO ===
-  {q:"Il Parlamento italiano è composto da:",o:["Camera dei Deputati e Senato della Repubblica","Camera e Corte Costituzionale","Senato e Governo","Consiglio di Stato e Camera"],c:0,s:"§1 Parlamento"},
-  {q:"Quanti deputati compongono la Camera dei Deputati?",o:["315","400","630","945"],c:1,s:"§1 Parlamento"},
-  {q:"Quanti senatori compongono il Senato della Repubblica (eletti)?",o:["200","315","400","630"],c:0,s:"§1 Parlamento"},
-  {q:"La durata normale della legislatura è di:",o:["4 anni","5 anni","6 anni","7 anni"],c:1,s:"§1 Parlamento"},
-  {q:"Il Parlamento si riunisce in seduta comune principalmente per:",o:["Approvare le leggi ordinarie","Eleggere il Presidente della Repubblica","Approvare il bilancio","Nominare i ministri"],c:1,s:"§1 Parlamento"},
-  {q:"L'immunità parlamentare protegge i parlamentari da:",o:["Qualsiasi reato","Responsabilità per i voti e le opinioni espressi nell'esercizio delle funzioni","Tasse e imposte","Procedimenti penali in assoluto"],c:1,s:"§1 Parlamento"},
-  {q:"Il procedimento legislativo ordinario prevede che una legge sia approvata:",o:["Da entrambe le Camere con testo identico","Solo dalla Camera dei Deputati","Solo dal Senato","Dal Presidente della Repubblica"],c:0,s:"§1 Parlamento"},
-  {q:"Cosa si intende per 'navette' nel procedimento legislativo?",o:["Un mezzo di trasporto","Il passaggio di un testo di legge tra Camera e Senato fino all'approvazione identica","Una procedura d'urgenza","Un voto segreto"],c:1,s:"§1 Parlamento"},
-  {q:"Il Parlamento può sciogliersi anticipatamente per decisione di:",o:["Il Presidente del Consiglio","Il Parlamento stesso","Il Presidente della Repubblica su proposta motivata","La Corte Costituzionale"],c:2,s:"§1 Parlamento"},
-  {q:"I senatori a vita sono nominati dal:",o:["Parlamento","Governo","Presidente della Repubblica","Corte Costituzionale"],c:2,s:"§1 Parlamento"},
-  // === PRESIDENTE DELLA REPUBBLICA ===
-  {q:"Il Presidente della Repubblica è eletto da:",o:["I cittadini direttamente","Il Parlamento in seduta comune","Il Consiglio dei Ministri","La Corte Costituzionale"],c:1,s:"§2 Presidente della Repubblica"},
-  {q:"La durata del mandato del Presidente della Repubblica è di:",o:["5 anni","6 anni","7 anni","9 anni"],c:2,s:"§2 Presidente della Repubblica"},
-  {q:"Quale requisito d'età è richiesto per essere eletto Presidente della Repubblica?",o:["Almeno 35 anni","Almeno 40 anni","Almeno 50 anni","Almeno 65 anni"],c:2,s:"§2 Presidente della Repubblica"},
-  {q:"Il Presidente della Repubblica promulga le leggi entro:",o:["15 giorni","30 giorni","60 giorni","90 giorni"],c:1,s:"§2 Presidente della Repubblica"},
-  {q:"Il Presidente della Repubblica può rinviare una legge alle Camere:",o:["Sempre, senza limiti","Una sola volta, con messaggio motivato","Solo per leggi costituzionali","Mai"],c:1,s:"§2 Presidente della Repubblica"},
-  {q:"Il Presidente della Repubblica è il Comandante Supremo delle Forze Armate:",o:["Falso, lo è il Ministro della Difesa","Vero, secondo la Costituzione","Solo in tempo di guerra","Solo su delega del Parlamento"],c:1,s:"§2 Presidente della Repubblica"},
-  {q:"La controfirma ministeriale sugli atti del Presidente della Repubblica serve a:",o:["Renderli segreti","Trasferire la responsabilità politica al Governo","Annullarli","Renderli definitivi"],c:1,s:"§2 Presidente della Repubblica"},
-  // === GOVERNO ===
-  {q:"Il Governo è composto da:",o:["Presidente del Consiglio e ministri","Presidente della Repubblica e ministri","Parlamento e Governo","Solo i ministri"],c:0,s:"§3 Governo"},
-  {q:"Il Governo entra in carica dopo:",o:["Le elezioni politiche","La nomina presidenziale e il voto di fiducia delle Camere","L'approvazione del Parlamento in seduta comune","Il giuramento davanti alla Corte Costituzionale"],c:1,s:"§3 Governo"},
-  {q:"La mozione di sfiducia, se approvata dalle Camere, obbliga il Governo a:",o:["Sciogliere il Parlamento","Dimettersi","Indire nuove elezioni","Chiedere un referendum"],c:1,s:"§3 Governo"},
-  {q:"Il decreto-legge può essere adottato dal Governo in casi di:",o:["Necessità ordinaria","Necessità e urgenza","Proposta del Parlamento","Decisione della Corte Costituzionale"],c:1,s:"§3 Governo"},
-  {q:"Il decreto legislativo è emanato dal Governo:",o:["Autonomamente","Su delega del Parlamento con legge di delegazione","Su proposta del Presidente della Repubblica","In caso di urgenza"],c:1,s:"§3 Governo"},
-  // === MAGISTRATURA ===
-  {q:"Il principio di indipendenza della magistratura è garantito da:",o:["Il Ministro della Giustizia","Il Consiglio Superiore della Magistratura (CSM)","Il Presidente della Repubblica","Il Parlamento"],c:1,s:"§4 Magistratura"},
-  {q:"Il CSM (Consiglio Superiore della Magistratura) è presieduto da:",o:["Il Ministro della Giustizia","Il Presidente del Senato","Il Presidente della Repubblica","Il Presidente della Corte di Cassazione"],c:2,s:"§4 Magistratura"},
-  {q:"I magistrati sono soggetti soltanto:",o:["Alla legge","Al Ministro della Giustizia","Al Presidente della Repubblica","Al CSM"],c:0,s:"§4 Magistratura"},
-  {q:"La magistratura ordinaria comprende:",o:["Solo i giudici penali","Giudici civili e penali","Giudici amministrativi e civili","Giudici costituzionali"],c:1,s:"§4 Magistratura"},
-  {q:"Il giudice di pace è un giudice:",o:["Togato professionale","Onorario (non professionale)","Militare","Amministrativo"],c:1,s:"§4 Magistratura"},
-  // === CORTE COSTITUZIONALE ===
-  {q:"La Corte Costituzionale è composta da quanti giudici?",o:["9","12","15","21"],c:2,s:"§5 Corte Costituzionale"},
-  {q:"I giudici della Corte Costituzionale restano in carica:",o:["5 anni","7 anni","9 anni","12 anni"],c:2,s:"§5 Corte Costituzionale"},
-  {q:"La Corte Costituzionale giudica:",o:["I reati comuni","La legittimità costituzionale delle leggi","I conflitti tra privati","Le cause civili in appello"],c:1,s:"§5 Corte Costituzionale"},
-  {q:"Un terzo dei giudici della Corte Costituzionale è nominato da:",o:["Il Parlamento","Il Presidente della Repubblica","Le supreme magistrature","Il Governo"],c:1,s:"§5 Corte Costituzionale"},
-  {q:"Il giudizio di legittimità costituzionale in via incidentale inizia quando:",o:["Un cittadino lo chiede","Un giudice solleva la questione in un processo","Il Governo lo propone","Il Parlamento lo richiede"],c:1,s:"§5 Corte Costituzionale"},
-  // === ECONOMIA AVANZATA ===
-  {q:"Il PIL (Prodotto Interno Lordo) misura:",o:["Il risparmio delle famiglie","Il valore di tutti i beni e servizi prodotti in un Paese in un anno","Il debito pubblico totale","Le esportazioni nette"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"Il PIL nominale differisce dal PIL reale perché:",o:["Il nominale esclude i servizi","Il reale è corretto per l'inflazione","Il nominale include solo beni fisici","Il reale non include le esportazioni"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"La differenza tra PIL e PNL riguarda:",o:["I beni e i servizi","Il criterio territoriale vs il criterio di nazionalità","L'inflazione","Il settore pubblico"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"Il reddito nazionale è:",o:["Il PIL meno le imposte","Il PIL corretto per i redditi netti dall'estero e gli ammortamenti","Il totale delle esportazioni","Il solo reddito da lavoro"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"L'inflazione è definita come:",o:["La diminuzione del PIL","L'aumento generalizzato e persistente dei prezzi","La riduzione del potere d'acquisto delle esportazioni","L'aumento del tasso di interesse"],c:1,s:"§7 Inflazione e moneta"},
-  {q:"In un'economia di monopolio il produttore:",o:["Accetta il prezzo di mercato","Fissa il prezzo essendo price maker","Non può fare profitto","Non ha costi fissi"],c:1,s:"§8 Forme di mercato"},
-  {q:"L'oligopolio è un mercato caratterizzato da:",o:["Un solo venditore","Moltissimi venditori","Pochi grandi venditori","Nessuna barriera all'entrata"],c:2,s:"§8 Forme di mercato"},
-  {q:"La concorrenza monopolistica si distingue dal monopolio perché:",o:["Ha un solo produttore","Ci sono molti produttori con prodotti differenziati","Non ammette pubblicità","Ha prezzi fissi"],c:1,s:"§8 Forme di mercato"},
-  {q:"Il moltiplicatore keynesiano indica che:",o:["Un aumento degli investimenti riduce il PIL","Un aumento della spesa pubblica produce un aumento del PIL più che proporzionale","L'inflazione riduce il PIL","Le tasse aumentano il PIL"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"Il tasso di disoccupazione misura:",o:["I lavoratori in cassa integrazione","Il rapporto tra disoccupati e forza lavoro","Il numero di persone senza reddito","Il totale degli inattivi"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"La politica monetaria è gestita in Italia da:",o:["Il Ministero dell'Economia","La Banca d'Italia e la BCE","Il Parlamento","Il Governo"],c:1,s:"§7 Inflazione e moneta"},
-  {q:"La bilancia dei pagamenti registra:",o:["Solo le importazioni","Tutti i flussi economici tra un Paese e il resto del mondo","Solo il debito pubblico","Il PIL trimestrale"],c:1,s:"§6 PIL e macroeconomia"},
-  {q:"Un bene pubblico ha le caratteristiche di:",o:["Rivalità ed escludibilità","Non rivalità e non escludibilità","Rivalità e non escludibilità","Non rivalità ed escludibilità"],c:1,s:"§8 Forme di mercato"},
-  {q:"La curva di Laffer descrive la relazione tra:",o:["Inflazione e disoccupazione","Aliquota fiscale e gettito fiscale","Importazioni ed esportazioni","PIL e debito pubblico"],c:1,s:"§7 Inflazione e moneta"},
-  {q:"Il deficit pubblico è:",o:["La differenza tra entrate e uscite dello Stato (uscite > entrate)","Il totale del debito pubblico","La riduzione del PIL","La differenza tra esportazioni e importazioni"],c:0,s:"§7 Inflazione e moneta"},
+const BANCO=[
+{"q": "Il Parlamento italiano è composto da:", "o": ["Camera dei Deputati e Senato", "Camera e Governo", "Senato e Corte Costituzionale", "Camera e Consiglio di Stato"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Quanti deputati compongono la Camera dopo la riforma del 2020?", "o": ["315", "400", "630", "945"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Quanti sono i senatori elettivi?", "o": ["100", "200", "315", "400"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Il bicameralismo italiano è detto 'perfetto' perché:", "o": ["Le due Camere hanno le stesse funzioni e gli stessi poteri", "La Camera dei Deputati prevale sempre sul Senato della Repubblica", "Il Senato prevale sempre sulla Camera", "Le due Camere si riuniscono sempre insieme"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Per eleggere Camera e Senato bisogna aver compiuto:", "o": ["16 anni", "18 anni", "21 anni", "25 anni"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Quale di queste NON è una funzione del Parlamento?", "o": ["Funzione legislativa", "Indirizzo e controllo sul Governo", "Funzione elettorale", "Funzione giurisdizionale"], "c": 3, "s": "§8 Parlamento"},
+{"q": "Con interrogazioni e interpellanze il Parlamento esercita:", "o": ["Il controllo sul Governo", "La funzione giurisdizionale", "La funzione amministrativa", "La giustizia contabile"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Un 'disegno di legge' è presentato:", "o": ["Dal Governo", "Da un singolo parlamentare", "Dai cittadini", "Dal Presidente della Repubblica"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Quanti elettori servono per una proposta di legge di iniziativa popolare?", "o": ["5.000", "50.000", "500.000", "1 milione"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Hanno iniziativa legislativa anche:", "o": ["I Consigli regionali e il CNEL", "I Sindaci dei Comuni e i Prefetti", "La Corte dei Conti e i TAR", "I partiti politici"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Nella fase istruttoria il progetto di legge è esaminato:", "o": ["Dalla commissione parlamentare competente", "Dalla Corte Costituzionale in via preventiva", "Dal Presidente della Repubblica in persona", "Dai Consigli regionali interessati"], "c": 0, "s": "§8 Parlamento"},
+{"q": "La 'navetta' è:", "o": ["Il passaggio del testo tra le Camere fino all'approvazione identica", "Il voto con cui le due Camere concedono la fiducia al nuovo Governo", "Il rinvio della legge da parte del Presidente", "La pubblicazione della legge in Gazzetta Ufficiale"], "c": 0, "s": "§8 Parlamento"},
+{"q": "La promulgazione delle leggi spetta:", "o": ["Al Presidente della Repubblica", "Al Presidente del Consiglio dei ministri", "Al Presidente della Camera", "Alla Corte Costituzionale"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Il Presidente della Repubblica promulga la legge entro:", "o": ["15 giorni", "Un mese", "Due mesi", "Un anno"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Le leggi vengono pubblicate:", "o": ["Sulla Gazzetta Ufficiale", "Sul sito del Comune", "Nel Codice civile", "Sui quotidiani nazionali"], "c": 0, "s": "§8 Parlamento"},
+{"q": "La 'vacatio legis' dura di norma:", "o": ["5 giorni", "15 giorni", "30 giorni", "60 giorni"], "c": 1, "s": "§8 Parlamento"},
+{"q": "Qual è l'ordine corretto dell'iter legislativo?", "o": ["Iniziativa, esame e approvazione, promulgazione, pubblicazione", "Promulgazione, iniziativa, pubblicazione, esame e approvazione", "Pubblicazione, iniziativa, approvazione, promulgazione", "Approvazione, iniziativa, promulgazione, pubblicazione"], "c": 0, "s": "§8 Parlamento"},
+{"q": "Il Presidente della Repubblica è eletto da:", "o": ["I cittadini con voto diretto ogni sette anni, a suffragio universale", "Il Parlamento in seduta comune con i delegati regionali", "Il solo Senato della Repubblica", "Il Consiglio dei ministri riunito"], "c": 1, "s": "§9 Presidente della Repubblica"},
+{"q": "Quanto dura il mandato del Presidente della Repubblica?", "o": ["5 anni", "6 anni", "7 anni", "9 anni"], "c": 2, "s": "§9 Presidente della Repubblica"},
+{"q": "Nei primi tre scrutini, per eleggere il Presidente serve la maggioranza dei:", "o": ["Due terzi", "Metà più uno", "Tre quinti", "Un terzo"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Dal quarto scrutinio per eleggere il Presidente basta:", "o": ["La maggioranza assoluta", "La maggioranza dei due terzi", "L'unanimità", "Un terzo dei voti"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Il Presidente della Repubblica nomina:", "o": ["Il Presidente del Consiglio e, su sua proposta, i ministri", "Tutti i deputati e i senatori dopo le elezioni politiche", "I Sindaci dei capoluoghi di Regione", "I giudici della Corte di Cassazione"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Il Presidente della Repubblica presiede:", "o": ["Il CSM e il Consiglio Supremo di Difesa", "Il Consiglio dei ministri e la Camera dei Deputati", "La Camera dei Deputati", "La Corte dei Conti"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Con un messaggio motivato il Presidente può:", "o": ["Chiedere alle Camere una nuova deliberazione", "Abrogare da solo una legge già in vigore da anni", "Approvare una legge senza il Parlamento", "Sciogliere la Corte Costituzionale"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Il Presidente della Repubblica emana:", "o": ["Decreti legge, decreti legislativi e regolamenti", "Le sentenze dei tribunali penali e civili d'appello", "Le leggi approvate dalle Regioni", "I bilanci annuali dei Comuni"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Chi può sciogliere anticipatamente le Camere?", "o": ["Il Presidente della Repubblica", "Il Presidente del Consiglio dei ministri", "La Corte Costituzionale", "Il Presidente del Senato"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "La controfirma ministeriale serve a:", "o": ["Far assumere al ministro la responsabilità dell'atto", "Rendere segreto l'atto del Presidente fino alla pubblicazione", "Annullare l'atto del Presidente", "Pubblicare l'atto in Gazzetta Ufficiale"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Il Presidente della Repubblica è responsabile solo per:", "o": ["Alto tradimento e attentato alla Costituzione", "Qualsiasi reato, anche minore, compiuto durante il mandato", "Gli errori politici del Governo", "Le leggi che promulga ogni anno"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Chi giudica il Presidente accusato di alto tradimento?", "o": ["La Corte Costituzionale", "La Corte di Cassazione", "Il Senato", "Il Consiglio di Stato"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Chi dichiara lo stato di guerra deliberato dalle Camere?", "o": ["Il Presidente della Repubblica", "Il Ministro della Difesa, d'accordo con il Governo", "Il Presidente del Consiglio", "Il Capo di Stato Maggiore"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Ratificare i trattati internazionali spetta:", "o": ["Al Presidente della Repubblica", "Al Presidente della Camera", "Al Ministro degli Esteri da solo", "Alla Corte dei Conti"], "c": 0, "s": "§9 Presidente della Repubblica"},
+{"q": "Il Governo è titolare del potere:", "o": ["Esecutivo", "Legislativo", "Giudiziario", "Di garanzia costituzionale"], "c": 0, "s": "§10 Governo"},
+{"q": "Il Governo è composto da:", "o": ["Presidente del Consiglio, ministri e Consiglio dei ministri", "Presidente della Repubblica, ministri e sottosegretari di Stato", "Deputati e senatori della maggioranza", "Ministri e Presidenti di Regione"], "c": 0, "s": "§10 Governo"},
+{"q": "Un ministro 'senza portafoglio':", "o": ["Non è a capo di uno specifico ministero", "Non riceve alcuno stipendio dallo Stato", "Non ha diritto di voto in Consiglio", "È nominato dalle Regioni"], "c": 0, "s": "§10 Governo"},
+{"q": "Il Consiglio dei ministri è:", "o": ["L'organo collegiale che delibera la politica generale", "Un ufficio interno del Parlamento che controlla il Governo", "Un tribunale speciale per i ministri", "Un ente locale della capitale"], "c": 0, "s": "§10 Governo"},
+{"q": "Quale passaggio conclude la formazione del Governo?", "o": ["Il voto di fiducia delle Camere", "Il giuramento dei ministri davanti al Parlamento", "La nomina dei ministri", "Le consultazioni dei partiti"], "c": 0, "s": "§10 Governo"},
+{"q": "Prima di incaricare il Presidente del Consiglio, il Capo dello Stato svolge di norma:", "o": ["Le consultazioni con le forze politiche", "Un referendum consultivo tra i cittadini", "Elezioni primarie nei partiti", "Un concorso pubblico tra candidati"], "c": 0, "s": "§10 Governo"},
+{"q": "Il Presidente del Consiglio e i ministri giurano davanti:", "o": ["Al Presidente della Repubblica", "Al Parlamento riunito in seduta comune", "Alla Corte Costituzionale", "Al Presidente del Senato"], "c": 0, "s": "§10 Governo"},
+{"q": "Con quale strumento il Parlamento può revocare la fiducia al Governo?", "o": ["La mozione di sfiducia", "L'interrogazione parlamentare", "La promulgazione", "Il referendum"], "c": 0, "s": "§10 Governo"},
+{"q": "La funzione amministrativa del Governo consiste nel:", "o": ["Dirigere la Pubblica Amministrazione eseguendo le leggi", "Giudicare le controversie tra privati e tra cittadini e Stato", "Eleggere il Presidente della Repubblica", "Approvare le leggi costituzionali"], "c": 0, "s": "§10 Governo"},
+{"q": "La funzione giurisdizionale consiste nel:", "o": ["Applicare la legge al caso concreto", "Scrivere e approvare le leggi dello Stato", "Eseguire le leggi e amministrare", "Eleggere i giudici della Corte"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "I magistrati sono soggetti soltanto:", "o": ["Alla legge", "Al Governo", "Al Ministro della Giustizia", "Al Parlamento"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Nomine, trasferimenti e provvedimenti disciplinari dei magistrati spettano:", "o": ["Al CSM", "Al Ministro della Giustizia", "Al Parlamento", "Alla Corte Costituzionale"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Il CSM è presieduto da:", "o": ["Il Presidente della Repubblica", "Il Ministro della Giustizia", "Il Presidente del Consiglio", "Il Presidente della Cassazione"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "La giurisdizione ordinaria comprende:", "o": ["La giurisdizione civile e quella penale", "Soltanto la giurisdizione amministrativa", "La giurisdizione contabile e tributaria", "Soltanto la giurisdizione militare"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Le controversie tra cittadini e Pubblica Amministrazione spettano:", "o": ["Ai TAR e al Consiglio di Stato", "Al giudice penale del tribunale", "Alla Corte dei Conti", "Al Consiglio Superiore della Magistratura"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "La giurisdizione contabile spetta:", "o": ["Alla Corte dei Conti", "Ai TAR", "Al Consiglio di Stato", "Alla Corte Costituzionale"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Da quanti giudici è composta la Corte Costituzionale?", "o": ["9", "12", "15", "21"], "c": 2, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Come sono scelti i giudici della Corte Costituzionale?", "o": ["Un terzo dal Presidente, un terzo dal Parlamento, un terzo dalle supreme magistrature", "Tutti e 15 nominati dal Presidente della Repubblica su proposta del Governo", "Tutti e 15 eletti dal Parlamento in seduta comune", "Tutti e 15 eletti direttamente dai cittadini"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Quale di queste NON è una funzione della Corte Costituzionale?", "o": ["Giudicare la legittimità delle leggi", "Risolvere i conflitti tra poteri dello Stato", "Giudicare l'ammissibilità dei referendum", "Approvare il bilancio dello Stato"], "c": 3, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Se una legge contrasta con la Costituzione, la Corte:", "o": ["La elimina dall'ordinamento", "La rinvia al Presidente della Repubblica", "La riscrive", "La trasforma in decreto"], "c": 0, "s": "§11 Magistratura e Corte Cost."},
+{"q": "Secondo l'art. 97 l'azione amministrativa si basa su:", "o": ["Legalità, imparzialità e buon andamento", "Rapidità, segretezza e rigida gerarchia", "Discrezionalità assoluta", "Profitto e concorrenza"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "Nella Pubblica Amministrazione 'imparzialità' significa:", "o": ["Parità di trattamento tra tutti i cittadini", "Agire sempre con la massima velocità possibile", "Agire liberamente anche senza leggi", "Favorire i cittadini che pagano di più"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "Quante sono le Regioni a statuto speciale?", "o": ["3", "5", "10", "20"], "c": 1, "s": "§12 PA e autonomie"},
+{"q": "Qual è l'ente territoriale più vicino al cittadino?", "o": ["Il Comune", "La Provincia", "La Regione", "La Città metropolitana"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "Anagrafe e polizia locale sono funzioni:", "o": ["Del Comune", "Della Regione", "Dello Stato centrale", "Della Provincia"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "La sanità è una competenza principalmente:", "o": ["Regionale", "Comunale", "Provinciale", "Europea"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "Il CNEL è:", "o": ["Un organo di consulenza su economia e lavoro", "Un tribunale amministrativo regionale di primo grado", "Una banca pubblica per le imprese", "Un ministero dedicato al lavoro"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "La difesa in giudizio dello Stato è affidata:", "o": ["All'Avvocatura dello Stato", "Al Consiglio Superiore della Magistratura", "Alla Corte dei Conti", "Al CNEL"], "c": 0, "s": "§12 PA e autonomie"},
+{"q": "L'ONU è stata fondata nel:", "o": ["1919", "1945", "1955", "1957"], "c": 1, "s": "§13 Diritto internazionale"},
+{"q": "L'Italia è stata ammessa all'ONU nel:", "o": ["1945", "1948", "1955", "1993"], "c": 2, "s": "§13 Diritto internazionale"},
+{"q": "Quanti sono i membri permanenti del Consiglio di Sicurezza con diritto di veto?", "o": ["3", "5", "10", "15"], "c": 1, "s": "§13 Diritto internazionale"},
+{"q": "Nell'Assemblea Generale dell'ONU siedono:", "o": ["Tutti gli Stati membri", "Solo i membri permanenti", "Solo gli Stati europei", "Solo i Paesi più ricchi"], "c": 0, "s": "§13 Diritto internazionale"},
+{"q": "La Carta dei diritti fondamentali UE fu proclamata a Nizza nel:", "o": ["1993", "2000", "2007", "2009"], "c": 1, "s": "§13 Diritto internazionale"},
+{"q": "Con quale trattato la Carta dei diritti UE è diventata vincolante?", "o": ["Trattato di Lisbona (2009)", "Trattati di Roma (1957)", "Trattato di Maastricht (1993)", "Trattato di Nizza (2001)"], "c": 0, "s": "§13 Diritto internazionale"},
+{"q": "Il Trattato di Maastricht (1993) ha fatto nascere:", "o": ["L'Unione Europea", "L'ONU", "La CEE", "Il Consiglio d'Europa"], "c": 0, "s": "§13 Diritto internazionale"},
+{"q": "In quale anno la pena di morte è stata abolita anche per i reati militari di guerra?", "o": ["1889", "1948", "2007", "2017"], "c": 2, "s": "§13 Diritto internazionale"},
+{"q": "Dal 2017 il codice penale italiano prevede come reato autonomo:", "o": ["La tortura", "La schiavitù", "Il furto", "La diffamazione"], "c": 0, "s": "§13 Diritto internazionale"},
+{"q": "Il primo e più fondamentale diritto dell'uomo è:", "o": ["Il diritto alla vita", "Il diritto di voto", "Il diritto di proprietà", "Il diritto allo studio"], "c": 0, "s": "§13 Diritto internazionale"},
+{"q": "La Dichiarazione Universale dei diritti umani è del:", "o": ["1945", "1948", "1957", "2000"], "c": 1, "s": "§13 Diritto internazionale"}
 ];
 
 const RANKS=[
@@ -223,7 +245,7 @@ const CIRCUMFERENCE=69.1;
 let questions=[], qi=0, score=0, correct=0, streak=0, maxStreak=0, answered=false, timeLeft=TIMER_S, timerInterval=null, totalTime=0;
 let currentCorrectSi=0, currentShuffled=[];
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function getRank(s){let r=RANKS[0];RANKS.forEach(x=>{if(s>=x.min)r=x;});return r;}
 
 function buildProgress(){
@@ -289,7 +311,7 @@ function loadQ(){
   buildProgress();
   buildStreak();
 
-  currentShuffled=q.o.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);
+  currentShuffled=shuffle(q.o.map((t,i)=>({t,i})));
   const correctSi=currentShuffled.findIndex(x=>x.i===q.c);
   currentCorrectSi=correctSi;
   const keys=['A','B','C','D'];

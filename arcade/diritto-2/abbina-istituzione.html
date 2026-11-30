@@ -68,6 +68,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -117,31 +122,43 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 
 <script>
 const BANCO=[
-  {f:"Parlamento",d:"Organo legislativo bicamerale composto da Camera dei Deputati e Senato."},
-  {f:"Camera dei Deputati",d:"Ramo del Parlamento con 400 eletti, sede a Montecitorio."},
-  {f:"Senato della Repubblica",d:"Ramo del Parlamento con 200 eletti più senatori a vita, sede a Palazzo Madama."},
-  {f:"Presidente della Repubblica",d:"Capo dello Stato, eletto dal Parlamento in seduta comune, dura 7 anni."},
-  {f:"Governo",d:"Organo esecutivo composto dal Presidente del Consiglio e dai ministri."},
-  {f:"Consiglio dei Ministri",d:"Organo collegiale del Governo che delibera le decisioni politiche fondamentali."},
-  {f:"Corte Costituzionale",d:"Organo di garanzia che giudica la legittimità delle leggi rispetto alla Costituzione."},
-  {f:"CSM",d:"Organo di autogoverno della magistratura, presieduto dal Presidente della Repubblica."},
-  {f:"Magistratura",d:"Potere giudiziario indipendente, soggetto soltanto alla legge."},
-  {f:"Consiglio di Stato",d:"Organo di consulenza giuridico-amministrativa e giurisdizione amministrativa."},
-  {f:"Corte dei Conti",d:"Organo che esercita il controllo di legittimità sugli atti del Governo e giurisdizione contabile."},
-  {f:"Presidente del Consiglio",d:"Capo del Governo, dirige la politica generale del Governo e mantiene l'unità d'indirizzo."},
-  {f:"Commissione parlamentare",d:"Organo interno delle Camere che esamina i disegni di legge e svolge funzioni istruttorie."},
-  {f:"Referendum abrogativo",d:"Strumento di democrazia diretta con cui i cittadini possono abrogare leggi ordinarie."},
-  {f:"Decreto legislativo",d:"Atto normativo con forza di legge emanato dal Governo su delega del Parlamento."},
-  {f:"Decreto-legge",d:"Atto normativo urgente del Governo, da convertire in legge entro 60 giorni."},
-  {f:"Regolamento parlamentare",d:"Atto interno delle Camere che disciplina la propria organizzazione e il procedimento legislativo."},
-  {f:"Fiducia parlamentare",d:"Rapporto politico tra Parlamento e Governo, necessario per l'azione dell'esecutivo."},
-  {f:"Promulgazione",d:"Atto con cui il Presidente della Repubblica attesta l'esistenza della legge e ne ordina la pubblicazione."},
-  {f:"Controfirma ministeriale",d:"Firma del Ministro che trasferisce la responsabilità degli atti presidenziali al Governo."},
+{"f": "Parlamento", "d": "Organo legislativo formato da Camera e Senato"},
+{"f": "Camera dei Deputati", "d": "400 deputati eletti a suffragio universale"},
+{"f": "Senato della Repubblica", "d": "200 senatori elettivi, più i senatori a vita"},
+{"f": "Bicameralismo perfetto", "d": "Le due Camere hanno stesse funzioni e poteri"},
+{"f": "Commissione parlamentare", "d": "Esamina il progetto di legge articolo per articolo"},
+{"f": "Navetta", "d": "Il testo passa tra le Camere fino all'approvazione identica"},
+{"f": "Promulgazione", "d": "Il Presidente attesta l'esistenza della legge, entro un mese"},
+{"f": "Vacatio legis", "d": "Periodo, di norma 15 giorni, prima dell'entrata in vigore"},
+{"f": "Iniziativa popolare", "d": "Proposta di legge di almeno 50.000 elettori"},
+{"f": "Presidente della Repubblica", "d": "Capo dello Stato, eletto dal Parlamento per 7 anni"},
+{"f": "Controfirma ministeriale", "d": "Il ministro si assume la responsabilità dell'atto presidenziale"},
+{"f": "Alto tradimento", "d": "Reato per cui il Presidente può essere messo in stato d'accusa"},
+{"f": "Governo", "d": "Organo titolare del potere esecutivo"},
+{"f": "Presidente del Consiglio", "d": "Dirige la politica generale del Governo"},
+{"f": "Consiglio dei ministri", "d": "Organo collegiale che delibera la politica generale"},
+{"f": "Ministro senza portafoglio", "d": "Ministro non a capo di un dicastero"},
+{"f": "Fiducia parlamentare", "d": "Consenso delle Camere necessario al Governo"},
+{"f": "Magistratura", "d": "Organi che esercitano la funzione giurisdizionale"},
+{"f": "CSM", "d": "Autogoverno della magistratura, presieduto dal Capo dello Stato"},
+{"f": "Giurisdizione ordinaria", "d": "Comprende la giustizia civile e quella penale"},
+{"f": "TAR", "d": "Primo grado nelle liti tra cittadini e Pubblica Amministrazione"},
+{"f": "Consiglio di Stato", "d": "Consulenza al Governo e giustizia amministrativa di secondo grado"},
+{"f": "Corte dei Conti", "d": "Controlla la legittimità degli atti del Governo e il bilancio"},
+{"f": "Corte Costituzionale", "d": "15 giudici che giudicano la legittimità delle leggi"},
+{"f": "Avvocatura dello Stato", "d": "Difende in giudizio lo Stato e le amministrazioni"},
+{"f": "CNEL", "d": "Consulenza su economia e lavoro, con iniziativa legislativa"},
+{"f": "Comune", "d": "Ente più vicino al cittadino: anagrafe, polizia locale"},
+{"f": "Regione", "d": "Ente con potestà legislativa: sanità, territorio, trasporti"},
+{"f": "Città metropolitana", "d": "Ente delle grandi aree urbane: mobilità e pianificazione"},
+{"f": "ONU", "d": "Organizzazione fondata nel 1945 per mantenere la pace"},
+{"f": "Consiglio di Sicurezza", "d": "Organo ONU con 5 membri permanenti con diritto di veto"},
+{"f": "Carta dei diritti UE", "d": "Proclamata a Nizza nel 2000, vincolante dal 2009"}
 ];
 
 // === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
-const N_ROUNDS=5, PER_ROUND=4, PTS=15;
-const CONFLITTI=[["Governo", "Consiglio dei Ministri", "Presidente del Consiglio"], ["Parlamento", "Camera dei Deputati", "Senato della Repubblica"], ["Decreto legislativo", "Decreto-legge"], ["Fiducia parlamentare", "Governo"]]; // concetti troppo simili: mai nello stesso round
+const N_ROUNDS=8, PER_ROUND=4, PTS=15;
+const CONFLITTI=[["Governo", "Consiglio dei ministri", "Presidente del Consiglio"], ["Magistratura", "Giurisdizione ordinaria"], ["TAR", "Consiglio di Stato"], ["ONU", "Consiglio di Sicurezza"], ["Parlamento", "Bicameralismo perfetto"], ["Presidente della Repubblica", "Alto tradimento"]]; // concetti troppo simili: mai nello stesso round
 let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildRounds(){

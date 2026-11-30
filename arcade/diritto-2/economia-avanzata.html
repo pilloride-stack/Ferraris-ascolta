@@ -47,7 +47,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .opt.correct .key{border-color:var(--ok);color:var(--ok);}
 .opt.wrong{border-color:var(--ko);background:rgba(239,68,68,.08);opacity:.7;}
 .opt.wrong .key{border-color:var(--ko);color:var(--ko);}
-.opt:disabled{cursor:default;}
+.opt:disabled{cursor:default;color:#ffffff;}
 .streak-row{display:flex;gap:5px;margin-bottom:14px;}
 .s-dot{width:28px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);transition:all .3s;}
 .s-dot.on{background:var(--gold);box-shadow:0 0 8px rgba(200,212,0,.5);}
@@ -72,6 +72,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -82,7 +87,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
     <div class="logo-row">
       <div class="pill-tag">📊 Scenario</div>
       <div class="game-name">Economia<em>Avanzata</em></div>
-      <div class="subtitle">★ · Classe II · PIL · Mercati</div>
+      <div class="subtitle">★ · Classe II · PIL · Mercato</div>
     </div>
     <div class="score-block">
       <div class="score-num" id="scoreNum">0</div>
@@ -122,32 +127,42 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 
 <script>
 const BANCO=[
-  {sc:"Il governo annuncia che il PIL reale è cresciuto del 2% nell'ultimo anno.",q:"Cosa misura esattamente il PIL reale?",o:["Il valore di beni e servizi a prezzi correnti","Il valore di beni e servizi corretto per l'inflazione","Solo le esportazioni nette","Il reddito delle famiglie al lordo delle tasse"],c:1,s:"§6 PIL"},
-  {sc:"Un paese registra PIL nominale di 1.000 mld e deflatore del PIL pari a 125.",q:"Qual è il PIL reale (base 100)?",o:["1.250 mld","800 mld","875 mld","750 mld"],c:1,s:"§6 PIL"},
-  {sc:"L'ISTAT pubblica che il tasso di disoccupazione è salito al 9%.",q:"Come si calcola il tasso di disoccupazione?",o:["Disoccupati / Popolazione totale","Disoccupati / Forza lavoro","Disoccupati / Occupati","Inattivi / Popolazione in età lavorativa"],c:1,s:"§6 PIL"},
-  {sc:"La BCE aumenta il tasso di interesse di riferimento dall'1% al 2%.",q:"Quale effetto principale produce questo rialzo?",o:["Aumenta il credito alle famiglie","Riduce i prezzi all'importazione","Riduce l'inflazione frenando domanda e credito","Aumenta il PIL nominale automaticamente"],c:2,s:"§7 Moneta"},
-  {sc:"Il governo spende 10 mld in infrastrutture. L'analista prevede un incremento del PIL di 20 mld.",q:"Quale concetto spiega questo effetto moltiplicato?",o:["Effetto Pigou","Moltiplicatore keynesiano","Paradosso del risparmio","Curva di Phillips"],c:1,s:"§6 PIL"},
-  {sc:"Un'azienda produce beni che non vengono venduti e restano in magazzino.",q:"Come vengono trattati questi beni nel calcolo del PIL?",o:["Non vengono conteggiati","Vengono conteggiati come investimento (variazione scorte)","Vengono sottratti al PIL","Vengono inclusi solo se esportati"],c:1,s:"§6 PIL"},
-  {sc:"Il CPI (indice dei prezzi al consumo) è aumentato del 4% in un anno.",q:"Questo fenomeno si chiama:",o:["Deflazione","Stagflazione","Inflazione","Disinflazione"],c:2,s:"§7 Moneta"},
-  {sc:"In un mercato ci sono 3 grandi produttori che si spartiscono quasi tutto il mercato.",q:"Questa struttura di mercato si chiama:",o:["Monopolio","Concorrenza perfetta","Oligopolio","Monopsonio"],c:2,s:"§8 Mercati"},
-  {sc:"Un'impresa abbassa il prezzo sotto il costo per eliminare i concorrenti, poi lo rialzerà.",q:"Questa strategia si chiama:",o:["Discriminazione di prezzo","Prezzi predatori","Cartello","Differenziazione del prodotto"],c:1,s:"§8 Mercati"},
-  {sc:"In concorrenza perfetta, nel lungo periodo le imprese ottengono profitto economico nullo.",q:"Perché accade questo?",o:["La domanda è inelastica","Nuove imprese entrano fino ad azzerare il profitto","Lo Stato regola i prezzi","Le imprese accordano i prezzi tra loro"],c:1,s:"§8 Mercati"},
-  {sc:"Il governo registra entrate fiscali di 800 mld e spese di 950 mld.",q:"Come si chiama questa situazione?",o:["Surplus di bilancio","Pareggio di bilancio","Deficit pubblico","Debito pubblico"],c:2,s:"§7 Moneta"},
-  {sc:"Un bene viene prodotto interamente in Italia da un'azienda tedesca.",q:"Questo bene è incluso nel:",o:["PNL italiano ma non nel PIL italiano","PIL italiano ma non nel PNL italiano","Sia PIL che PNL italiano","Né PIL né PNL italiano"],c:1,s:"§6 PIL"},
-  {sc:"Un monopolista fissa il prezzo a 50€ mentre il costo marginale è 20€.",q:"Quale inefficienza si crea?",o:["Costo fisso troppo alto","Perdita secca: quantità prodotta inferiore a quella ottimale sociale","Profitto negativo","Nessuna inefficienza perché il monopolista massimizza il profitto"],c:1,s:"§8 Mercati"},
-  {sc:"La stazione ferroviaria è accessibile a tutti i cittadini e nessuno può essere escluso.",q:"Quale tipo di bene descrive questo scenario?",o:["Bene privato","Bene club","Bene pubblico puro","Bene comune (rivale)"],c:2,s:"§8 Mercati"},
-  {sc:"Il governo annuncia una riduzione delle tasse e un aumento della spesa pubblica.",q:"Questa è una politica:",o:["Monetaria espansiva","Fiscale espansiva","Fiscale restrittiva","Monetaria restrittiva"],c:1,s:"§7 Moneta"},
-  {sc:"Un'impresa vende lo stesso prodotto a prezzi diversi a segmenti di clientela diversi.",q:"Questa strategia si chiama:",o:["Dumping","Cartello","Discriminazione di prezzo","Integrazione verticale"],c:2,s:"§8 Mercati"},
-  {sc:"Il tasso di inflazione scende dal 5% al 3% (ma resta positivo).",q:"Questo fenomeno si chiama:",o:["Deflazione","Disinflazione","Stagflazione","Iperinflazione"],c:1,s:"§7 Moneta"},
-  {sc:"Il PIL pro capite di un Paese è cresciuto ma l'indice di Gini è peggiorato.",q:"Cosa indica l'indice di Gini peggiorato?",o:["Diminuzione del PIL","Aumento dell'inflazione","Aumento della disuguaglianza nella distribuzione del reddito","Riduzione della disoccupazione"],c:2,s:"§6 PIL"},
-  {sc:"In un mercato con molti venditori di prodotti simili ma differenziati (marca, design).",q:"Questa struttura si chiama:",o:["Oligopolio","Monopolio","Concorrenza monopolistica","Concorrenza perfetta"],c:2,s:"§8 Mercati"},
-  {sc:"La produzione nazionale cresce ma la disoccupazione rimane alta.",q:"Questo fenomeno ricorda la:",o:["Curva di Laffer","Curva di Phillips","Stagflazione","Paradosso della parsimonia"],c:1,s:"§6 PIL"},
+{"sc": "L'ISTAT calcola il valore di tutti i beni e servizi finali prodotti in Italia nell'anno.", "q": "Di quale indicatore si tratta?", "o": ["Il PIL", "Il Reddito Nazionale", "La ricchezza delle famiglie", "Il bilancio dello Stato"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un giornalista scrive che 'il PIL è cresciuto'.", "q": "Il PIL misura il valore dei beni e servizi:", "o": ["Finali prodotti entro i confini del Paese", "Prodotti dai cittadini ovunque nel mondo", "Solo esportati all'estero", "Solo consumati dalle famiglie"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un'azienda giapponese produce automobili in una fabbrica in Italia.", "q": "Questa produzione rientra:", "o": ["Nel PIL italiano", "Nel PIL giapponese", "In nessun PIL", "Solo nelle esportazioni giapponesi"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un tecnico residente in Italia lavora sei mesi in un cantiere in Germania.", "q": "Il suo compenso rientra nel:", "o": ["Reddito Nazionale italiano", "PIL italiano", "Reddito Nazionale tedesco", "In nessun aggregato"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Si confrontano PIL e Reddito Nazionale.", "q": "Il PIL segue il criterio:", "o": ["Territoriale", "Della residenza", "Della ricchezza", "Della popolazione"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Si confrontano PIL e Reddito Nazionale.", "q": "Il Reddito Nazionale segue il criterio:", "o": ["Della nazionalità/residenza", "Territoriale, cioè dei confini nazionali", "Dei confini regionali", "Delle esportazioni"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Salari, profitti, interessi e rendite dei residenti vengono sommati.", "q": "Si ottiene:", "o": ["Il Reddito Nazionale", "Il PIL", "Il debito pubblico", "La bilancia commerciale"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "PIL e Reddito Nazionale Lordo di un Paese non coincidono.", "q": "La differenza è data da:", "o": ["I redditi da fattori produttivi scambiati con l'estero", "L'inflazione registrata nell'anno sui prezzi al consumo", "Le imposte pagate dai residenti", "Il debito pubblico accumulato"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Due Paesi hanno lo stesso PIL, ma in uno la ricchezza è in mano a poche famiglie.", "q": "Quale limite del PIL emerge?", "o": ["Non misura la distribuzione della ricchezza", "Non misura la produzione delle imprese del Paese", "Non considera i servizi venduti", "Non si esprime in valore monetario"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un genitore cucina e accudisce i figli a casa, senza essere pagato.", "q": "Nel PIL questo lavoro:", "o": ["Non viene conteggiato", "Viene conteggiato per intero", "Viene sottratto", "Vale il doppio"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un idraulico lavora 'in nero', senza fattura.", "q": "Questa economia sommersa:", "o": ["Sfugge alla misura del PIL", "È la parte più grande del PIL", "Viene contata due volte", "Riduce il PIL"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un Paese cresce molto ma inquina gravemente fiumi e aria.", "q": "Quale limite del PIL mostra?", "o": ["Non tiene conto della sostenibilità ambientale", "Non misura la produzione dell'industria pesante", "Non conta i beni venduti all'estero", "Non si esprime in valore monetario"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Un Paese ha un PIL alto ma molte persone vivono male.", "q": "Cosa NON misura il PIL?", "o": ["Il benessere effettivo delle persone", "Il valore dei beni prodotti in un anno", "Il valore dei servizi venduti", "La produzione agricola"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"sc": "Concerto: 1.000 biglietti a 30€ e 1.000 persone disposte a comprarli.", "q": "30€ è:", "o": ["Il prezzo di equilibrio", "Un prezzo troppo alto", "Un prezzo troppo basso", "Un prezzo di monopolio"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Gelati a 5€: i gelatai ne offrono 300, i clienti ne vogliono 150.", "q": "Si crea:", "o": ["Un eccesso di offerta (surplus)", "Un eccesso di domanda (carenza)", "L'equilibrio di mercato", "Un prezzo fissato per legge"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Gelati a 5€: i gelatai ne offrono 300, i clienti ne vogliono 150.", "q": "Il prezzo tenderà a:", "o": ["Scendere", "Salire", "Restare fermo", "Raddoppiare"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Nuova console a 200€: i negozi ne hanno 50, i clienti ne vogliono 500.", "q": "Si crea:", "o": ["Un eccesso di domanda (carenza)", "Un eccesso di offerta (surplus)", "L'equilibrio di mercato", "Un prezzo fissato per legge"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Nuova console a 200€: i negozi ne hanno 50, i clienti ne vogliono 500.", "q": "Il prezzo tenderà a:", "o": ["Salire", "Scendere", "Azzerarsi", "Restare fermo"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Il prezzo di mercato è più alto di quello di equilibrio.", "q": "Allora:", "o": ["L'offerta supera la domanda", "La domanda supera l'offerta", "Domanda e offerta coincidono", "Il mercato chiude"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Il prezzo di mercato è più basso di quello di equilibrio.", "q": "Allora:", "o": ["La domanda supera l'offerta", "L'offerta supera la domanda", "Domanda e offerta coincidono", "I produttori aumentano i prezzi per legge"], "c": 0, "s": "§15 Mercato"},
+{"sc": "In un mercato di libera concorrenza il prezzo si è allontanato dall'equilibrio.", "q": "Il meccanismo di mercato tende a:", "o": ["Riportare il prezzo verso l'equilibrio", "Allontanarlo ancora di più dall'equilibrio", "Fissarlo definitivamente per legge", "Eliminare del tutto la domanda"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Migliaia di piccoli coltivatori vendono grano identico; nessuno può cambiarne il prezzo.", "q": "Che forma di mercato è?", "o": ["Concorrenza perfetta", "Monopolio", "Oligopolio", "Concorrenza monopolistica"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Un'unica impresa fornisce un bene per cui non esistono validi sostituti.", "q": "Che forma di mercato è?", "o": ["Monopolio", "Oligopolio", "Concorrenza perfetta", "Concorrenza monopolistica"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Tre grandi compagnie telefoniche si dividono il mercato e ognuna osserva le mosse delle altre.", "q": "Che forma di mercato è?", "o": ["Oligopolio", "Monopolio", "Concorrenza perfetta", "Concorrenza monopolistica"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Molte pizzerie offrono pizze simili, ognuna con il suo stile e la sua marca.", "q": "Che forma di mercato è?", "o": ["Concorrenza monopolistica", "Concorrenza perfetta tra pizzerie", "Monopolio", "Oligopolio"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Un'impresa in concorrenza perfetta vorrebbe alzare il prezzo.", "q": "Il suo potere sul prezzo è:", "o": ["Nessuno", "Massimo", "Elevato", "Assoluto"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Un monopolista decide il prezzo del suo prodotto.", "q": "Rispetto alla concorrenza perfetta, il prezzo sarà:", "o": ["Più alto", "Più basso", "Uguale", "Pari a zero"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Un'impresa abbassa il prezzo e le concorrenti la imitano subito.", "q": "Questa interdipendenza strategica è tipica:", "o": ["Dell'oligopolio", "Della concorrenza perfetta", "Del monopolio", "Dei beni liberi"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Due marche di scarpe da corsa si distinguono per design e servizi.", "q": "In concorrenza monopolistica le imprese differenziano:", "o": ["Marca, qualità percepita e servizi", "Solo il peso e le dimensioni del prodotto", "Solo il colore", "Nulla, i prodotti sono identici"], "c": 0, "s": "§15 Mercato"},
+{"sc": "Un economista classifica i mercati.", "q": "Le forme di mercato si distinguono per:", "o": ["Numero di imprese e potere sul prezzo", "Colore, forma e confezione dei prodotti", "Numero di negozi in città", "Tasse pagate dalle imprese"], "c": 0, "s": "§15 Mercato"}
 ];
 
 let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,bonusTotal=0,answered=false;
 const KEYS=['A','B','C','D'];
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildProgress(){
   const w=document.getElementById('progWrap');w.innerHTML='';
   for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}
@@ -196,12 +211,12 @@ function endGame(){
   document.getElementById('gameArea').style.display='none';
   const es=document.getElementById('endScreen');es.style.display='flex';
   document.getElementById('endScore').textContent=score;
-  document.getElementById('endRank').textContent=score>=85?'📊 Economista':score>=55?'💼 Analista':'📚 Stagista';
+  document.getElementById('endRank').textContent=score>=120?'🌟 Ministro dell\'Economia':score>=85?'📊 Economista':score>=55?'💼 Analista':'📚 Stagista';
   document.getElementById('statCorr').textContent=correct+'/10';
   document.getElementById('statStreak').textContent=maxStreak;
   document.getElementById('statBonus').textContent=bonusTotal;
   document.getElementById('statAcc').textContent=Math.round(correct*10)+'%';
-  document.getElementById('endTrophy').textContent=score>=85?'📊':score>=55?'💼':'📚';
+  document.getElementById('endTrophy').textContent=score>=120?'🌟':score>=85?'📊':score>=55?'💼':'📚';
 }
 function restart(){
   score=0;correct=0;streak=0;maxStreak=0;bonusTotal=0;qi=0;

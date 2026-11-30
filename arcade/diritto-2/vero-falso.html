@@ -50,7 +50,6 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .vf-btn.falso:hover:not(:disabled){background:rgba(239,68,68,.18);border-color:var(--ko);}
 .vf-btn.correct{background:rgba(16,185,129,.2);border-color:var(--ok);box-shadow:0 0 20px rgba(16,185,129,.3);}
 .vf-btn.wrong{background:rgba(239,68,68,.2);border-color:var(--ko);box-shadow:0 0 20px rgba(239,68,68,.3);}
-.vf-btn.wrong{background:rgba(239,68,68,.1);border-color:var(--ko);opacity:.5;}
 .vf-btn:disabled{cursor:default;}
 .vf-label{font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
 .feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:.87rem;font-weight:600;line-height:1.5;text-align:left;}
@@ -79,6 +78,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -137,56 +141,67 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 // a = risposta corretta (true=VERO, false=FALSO)
 // f = spiegazione mostrata quando l'affermazione è FALSA (perché è falsa)
 const BANCO=[
-  // PARLAMENTO
-  {q:"Il Parlamento italiano è monocamerale: è composto solo dalla Camera dei Deputati.",a:false,s:"§1 Parlamento",f:"Il Parlamento italiano è bicamerale: comprende la Camera dei Deputati e il Senato della Repubblica."},
-  {q:"La Camera dei Deputati è composta da 400 deputati eletti.",a:true,s:"§1 Parlamento"},
-  {q:"La durata normale della legislatura è di 4 anni.",a:false,s:"§1 Parlamento",f:"La legislatura dura normalmente 5 anni, salvo scioglimento anticipato delle Camere."},
-  {q:"Il Parlamento si riunisce in seduta comune per eleggere il Presidente della Repubblica.",a:true,s:"§1 Parlamento"},
-  {q:"I parlamentari godono di immunità per qualsiasi reato commesso.",a:false,s:"§1 Parlamento",f:"L'immunità parlamentare protegge i parlamentari solo per le opinioni espresse e i voti dati nell'esercizio delle loro funzioni, non per reati comuni."},
-  {q:"Una legge ordinaria deve essere approvata con testo identico da entrambe le Camere.",a:true,s:"§1 Parlamento"},
-  {q:"Il Parlamento può essere sciolto in qualsiasi momento dal Presidente del Consiglio.",a:false,s:"§1 Parlamento",f:"Lo scioglimento anticipato delle Camere è una prerogativa del Presidente della Repubblica, non del Presidente del Consiglio."},
-  // PRESIDENTE DELLA REPUBBLICA
-  {q:"Il Presidente della Repubblica è eletto direttamente dai cittadini.",a:false,s:"§2 Presidente della Repubblica",f:"Il Presidente della Repubblica è eletto dal Parlamento in seduta comune, integrato dai delegati regionali, non dai cittadini direttamente."},
-  {q:"Il mandato del Presidente della Repubblica dura 7 anni.",a:true,s:"§2 Presidente della Repubblica"},
-  {q:"Per essere eletto Presidente della Repubblica occorre aver compiuto almeno 50 anni.",a:true,s:"§2 Presidente della Repubblica"},
-  {q:"Il Presidente della Repubblica può rinviare una legge alle Camere più volte.",a:false,s:"§2 Presidente della Repubblica",f:"Il Presidente della Repubblica può rinviare una legge alle Camere con messaggio motivato, ma se le Camere la riapprovano, è obbligato a promulgarla: il rinvio è possibile una sola volta."},
-  {q:"Il Presidente della Repubblica promulga le leggi entro 30 giorni dall'approvazione parlamentare.",a:true,s:"§2 Presidente della Repubblica"},
-  {q:"La controfirma ministeriale non ha alcun valore giuridico.",a:false,s:"§2 Presidente della Repubblica",f:"La controfirma ministeriale trasferisce la responsabilità politica dell'atto dal Presidente della Repubblica al Governo; senza di essa l'atto non è valido."},
-  // GOVERNO
-  {q:"Il Governo è composto dal solo Presidente del Consiglio.",a:false,s:"§3 Governo",f:"Il Governo è composto dal Presidente del Consiglio e dai ministri; l'insieme forma il Consiglio dei Ministri."},
-  {q:"Il Governo deve ottenere la fiducia delle Camere entro 10 giorni dalla formazione.",a:true,s:"§3 Governo"},
-  {q:"La mozione di sfiducia, se approvata, obbliga il Governo a dimettersi.",a:true,s:"§3 Governo"},
-  {q:"Il decreto-legge può essere adottato dal Governo in qualsiasi situazione.",a:false,s:"§3 Governo",f:"Il decreto-legge può essere adottato solo in casi straordinari di necessità e urgenza; deve essere convertito in legge dal Parlamento entro 60 giorni, altrimenti decade."},
-  {q:"Il decreto legislativo viene emanato dal Governo su delega del Parlamento.",a:true,s:"§3 Governo"},
-  // MAGISTRATURA
-  {q:"I magistrati sono soggetti al Ministro della Giustizia nella loro attività giurisdizionale.",a:false,s:"§4 Magistratura",f:"I magistrati sono soggetti soltanto alla legge (art. 101 Cost.); il Ministro della Giustizia ha solo funzioni amministrative, non può influenzare l'attività giurisdizionale."},
-  {q:"Il CSM è presieduto dal Presidente della Repubblica.",a:true,s:"§4 Magistratura"},
-  {q:"Il giudice di pace è un magistrato professionale e togato.",a:false,s:"§4 Magistratura",f:"Il giudice di pace è un magistrato onorario (non professionale), scelto tra laureati in legge con determinati requisiti, non appartenente alla magistratura togata."},
-  {q:"La magistratura ordinaria comprende sia giudici civili sia giudici penali.",a:true,s:"§4 Magistratura"},
-  // CORTE COSTITUZIONALE
-  {q:"La Corte Costituzionale è composta da 15 giudici.",a:true,s:"§5 Corte Costituzionale"},
-  {q:"I giudici della Corte Costituzionale restano in carica a vita.",a:false,s:"§5 Corte Costituzionale",f:"I giudici della Corte Costituzionale restano in carica 9 anni e non possono essere riconfermati."},
-  {q:"La Corte Costituzionale giudica la legittimità costituzionale delle leggi.",a:true,s:"§5 Corte Costituzionale"},
-  {q:"Tutti i giudici della Corte Costituzionale sono nominati dal Presidente della Repubblica.",a:false,s:"§5 Corte Costituzionale",f:"I 15 giudici si dividono in tre gruppi: 5 nominati dal Presidente della Repubblica, 5 eletti dal Parlamento in seduta comune, 5 eletti dalle supreme magistrature."},
-  {q:"Il giudizio in via incidentale inizia quando un cittadino fa ricorso diretto alla Corte.",a:false,s:"§5 Corte Costituzionale",f:"Nel giudizio in via incidentale non è il cittadino a ricorrere direttamente: è il giudice del processo principale che solleva la questione di legittimità costituzionale sospendendo il processo."},
-  // ECONOMIA
-  {q:"Il PIL misura il valore di tutti i beni e servizi prodotti in un Paese in un anno.",a:true,s:"§6 PIL e macroeconomia"},
-  {q:"Il PIL reale e il PIL nominale sono sempre identici.",a:false,s:"§6 PIL e macroeconomia",f:"Il PIL nominale è espresso a prezzi correnti; il PIL reale è corretto per l'inflazione. Differiscono ogni volta che i prezzi variano."},
-  {q:"In un oligopolio vi è un solo venditore che domina il mercato.",a:false,s:"§8 Forme di mercato",f:"L'oligopolio è caratterizzato da pochi grandi venditori (non uno solo). Un solo venditore caratterizza il monopolio."},
-  {q:"La politica monetaria in Italia è gestita dalla BCE e dalla Banca d'Italia.",a:true,s:"§7 Inflazione e moneta"},
-  {q:"L'inflazione è una diminuzione generalizzata dei prezzi.",a:false,s:"§7 Inflazione e moneta",f:"L'inflazione è un aumento generalizzato e persistente dei prezzi (non una diminuzione). La diminuzione generalizzata dei prezzi si chiama deflazione."},
-  {q:"Un bene pubblico è caratterizzato da non rivalità e non escludibilità.",a:true,s:"§8 Forme di mercato"},
-  {q:"Il deficit pubblico indica che le entrate dello Stato superano le uscite.",a:false,s:"§7 Inflazione e moneta",f:"Il deficit pubblico è la situazione opposta: le uscite (spese) dello Stato superano le entrate (entrate fiscali). È il disavanzo di bilancio pubblico."},
-  {q:"Il moltiplicatore keynesiano indica che un aumento della spesa pubblica produce un aumento del PIL.",a:true,s:"§6 PIL e macroeconomia"},
-  {q:"In concorrenza monopolistica i prodotti sono omogenei e identici.",a:false,s:"§8 Forme di mercato",f:"La concorrenza monopolistica si distingue proprio per la differenziazione del prodotto: molti produttori offrono prodotti simili ma differenziati (design, marca, qualità), non omogenei."},
-  {q:"Il tasso di disoccupazione è il rapporto tra i disoccupati e la forza lavoro.",a:true,s:"§6 PIL e macroeconomia"},
-  {q:"Il PNL e il PIL coincidono sempre.",a:false,s:"§6 PIL e macroeconomia",f:"Il PIL misura la produzione nel territorio nazionale (criterio territoriale); il PNL misura la produzione dei residenti nazionali ovunque si trovino (criterio di nazionalità). Differiscono per i redditi netti dall'estero."},
+{"q": "Il Parlamento italiano è monocamerale.", "a": false, "s": "§8 Parlamento", "f": "È bicamerale: Camera dei Deputati e Senato della Repubblica."},
+{"q": "La Camera dei Deputati è composta da 400 deputati.", "a": true, "s": "§8 Parlamento", "f": "È il numero fissato dalla riforma costituzionale del 2020."},
+{"q": "Il Senato è composto da 315 senatori elettivi.", "a": false, "s": "§8 Parlamento", "f": "Dopo la riforma del 2020 i senatori elettivi sono 200, più i senatori a vita."},
+{"q": "Nel bicameralismo perfetto le due Camere hanno le stesse funzioni e gli stessi poteri.", "a": true, "s": "§8 Parlamento", "f": "Nessuna delle due Camere prevale sull'altra."},
+{"q": "Una legge può entrare in vigore anche se approvata da una sola Camera.", "a": false, "s": "§8 Parlamento", "f": "Ogni legge deve essere approvata da entrambe le Camere nel medesimo testo."},
+{"q": "50.000 elettori possono presentare una proposta di legge.", "a": true, "s": "§8 Parlamento", "f": "È l'iniziativa legislativa popolare."},
+{"q": "Il CNEL non ha iniziativa legislativa.", "a": false, "s": "§8 Parlamento", "f": "Il CNEL, come i Consigli regionali, ha iniziativa legislativa."},
+{"q": "Il passaggio del testo tra le Camere fino all'approvazione identica si chiama 'navetta'.", "a": true, "s": "§8 Parlamento", "f": "Il testo può passare più volte dall'una all'altra Camera."},
+{"q": "La legge è promulgata dal Presidente del Consiglio.", "a": false, "s": "§8 Parlamento", "f": "La promulgazione spetta al Presidente della Repubblica, entro un mese dall'approvazione."},
+{"q": "Di norma la legge entra in vigore 15 giorni dopo la pubblicazione.", "a": true, "s": "§8 Parlamento", "f": "È la vacatio legis, dopo la pubblicazione in Gazzetta Ufficiale."},
+{"q": "Il Presidente della Repubblica è eletto direttamente dai cittadini.", "a": false, "s": "§9 Presidente della Repubblica", "f": "È eletto dal Parlamento in seduta comune, integrato dai rappresentanti delle Regioni."},
+{"q": "Il mandato del Presidente della Repubblica dura sette anni.", "a": true, "s": "§9 Presidente della Repubblica", "f": "Più a lungo della legislatura, che dura cinque anni."},
+{"q": "Nei primi tre scrutini il Presidente deve ottenere i due terzi dei voti.", "a": true, "s": "§9 Presidente della Repubblica", "f": "Dal quarto scrutinio basta la maggioranza assoluta."},
+{"q": "Dal quarto scrutinio per eleggere il Presidente serve l'unanimità.", "a": false, "s": "§9 Presidente della Repubblica", "f": "Dal quarto scrutinio basta la maggioranza assoluta."},
+{"q": "Il Presidente della Repubblica presiede il CSM.", "a": true, "s": "§9 Presidente della Repubblica", "f": "Presiede anche il Consiglio Supremo di Difesa."},
+{"q": "Il Presidente può rifiutarsi per sempre di promulgare una legge.", "a": false, "s": "§9 Presidente della Repubblica", "f": "Può solo chiedere alle Camere, con messaggio motivato, una nuova deliberazione."},
+{"q": "Gli atti del Presidente richiedono la controfirma del ministro proponente.", "a": true, "s": "§9 Presidente della Repubblica", "f": "Il ministro se ne assume la responsabilità."},
+{"q": "Il Presidente è politicamente responsabile di tutti i suoi atti.", "a": false, "s": "§9 Presidente della Repubblica", "f": "Non è responsabile, salvo per alto tradimento e attentato alla Costituzione."},
+{"q": "Il Presidente della Repubblica può sciogliere anticipatamente le Camere.", "a": true, "s": "§9 Presidente della Repubblica", "f": "È una delle sue funzioni di garanzia."},
+{"q": "Il Presidente dichiara lo stato di guerra deliberato dalle Camere.", "a": true, "s": "§9 Presidente della Repubblica", "f": "Rientra nelle sue funzioni di rappresentanza dello Stato."},
+{"q": "Il Governo è titolare del potere legislativo.", "a": false, "s": "§10 Governo", "f": "Il Governo ha il potere esecutivo; quello legislativo spetta al Parlamento."},
+{"q": "Il Presidente del Consiglio è nominato dal Presidente della Repubblica.", "a": true, "s": "§10 Governo", "f": "Di norma dopo le consultazioni con le forze politiche."},
+{"q": "I ministri sono nominati dal Parlamento.", "a": false, "s": "§10 Governo", "f": "Sono nominati dal Presidente della Repubblica su proposta del Presidente del Consiglio."},
+{"q": "Un ministro senza portafoglio non è a capo di uno specifico ministero.", "a": true, "s": "§10 Governo", "f": "I ministri con portafoglio guidano invece un dicastero."},
+{"q": "Il Governo può restare in carica anche senza la fiducia delle Camere.", "a": false, "s": "§10 Governo", "f": "La fiducia è indispensabile perché il Governo resti in carica."},
+{"q": "Il Governo dirige e coordina la Pubblica Amministrazione.", "a": true, "s": "§10 Governo", "f": "È la sua funzione amministrativa."},
+{"q": "I magistrati devono obbedire al Ministro della Giustizia.", "a": false, "s": "§11 Magistratura e Corte Cost.", "f": "I magistrati sono soggetti soltanto alla legge; nomine e trasferimenti spettano al CSM."},
+{"q": "La giurisdizione ordinaria comprende quella civile e quella penale.", "a": true, "s": "§11 Magistratura e Corte Cost.", "f": "Le altre sono giurisdizioni speciali."},
+{"q": "Le controversie tra cittadini e Pubblica Amministrazione spettano al giudice penale.", "a": false, "s": "§11 Magistratura e Corte Cost.", "f": "Spettano alla giustizia amministrativa: TAR e Consiglio di Stato."},
+{"q": "La Corte dei Conti esercita la giurisdizione in materia di contabilità pubblica.", "a": true, "s": "§11 Magistratura e Corte Cost.", "f": "Controlla anche la legittimità degli atti del Governo e il bilancio."},
+{"q": "La Corte Costituzionale è composta da 15 giudici.", "a": true, "s": "§11 Magistratura e Corte Cost.", "f": "Un terzo scelto dal Presidente, un terzo dal Parlamento, un terzo dalle supreme magistrature."},
+{"q": "Tutti i giudici costituzionali sono nominati dal Presidente della Repubblica.", "a": false, "s": "§11 Magistratura e Corte Cost.", "f": "Solo un terzo; un terzo è eletto dal Parlamento e un terzo dalle supreme magistrature."},
+{"q": "La Corte Costituzionale giudica sull'ammissibilità dei referendum abrogativi.", "a": true, "s": "§11 Magistratura e Corte Cost.", "f": "È una delle sue funzioni, insieme al giudizio sulle leggi e sui conflitti tra poteri."},
+{"q": "Una legge dichiarata incostituzionale resta in vigore.", "a": false, "s": "§11 Magistratura e Corte Cost.", "f": "La norma incostituzionale viene eliminata dall'ordinamento."},
+{"q": "L'azione amministrativa si fonda su legalità, imparzialità e buon andamento.", "a": true, "s": "§12 PA e autonomie", "f": "Lo stabilisce l'art. 97 della Costituzione."},
+{"q": "Le Regioni a statuto speciale sono 10.", "a": false, "s": "§12 PA e autonomie", "f": "Sono 5, sulle 20 Regioni italiane."},
+{"q": "Il Comune è l'ente territoriale più vicino al cittadino.", "a": true, "s": "§12 PA e autonomie", "f": "Si occupa di anagrafe, servizi sociali, polizia locale, urbanistica."},
+{"q": "Le Regioni non hanno potestà legislativa.", "a": false, "s": "§12 PA e autonomie", "f": "Le Regioni fanno leggi nelle materie concorrenti ed esclusive, ad esempio la sanità."},
+{"q": "L'Avvocatura dello Stato difende in giudizio lo Stato.", "a": true, "s": "§12 PA e autonomie", "f": "E fornisce consulenza legale alle amministrazioni pubbliche."},
+{"q": "L'ONU è stata fondata nel 1945 a San Francisco.", "a": true, "s": "§13 Diritto internazionale", "f": "Al termine della seconda guerra mondiale, per mantenere la pace."},
+{"q": "L'Italia è entrata nell'ONU nel 1945.", "a": false, "s": "§13 Diritto internazionale", "f": "L'Italia è stata ammessa nel 1955."},
+{"q": "Nel Consiglio di Sicurezza ci sono cinque membri permanenti con diritto di veto.", "a": true, "s": "§13 Diritto internazionale", "f": "Il Consiglio ha la responsabilità primaria del mantenimento della pace."},
+{"q": "La Carta dei diritti fondamentali UE non ha valore vincolante.", "a": false, "s": "§13 Diritto internazionale", "f": "Dal Trattato di Lisbona (2009) ha lo stesso valore giuridico dei trattati europei."},
+{"q": "In Italia la tortura è un reato autonomo dal 2017.", "a": true, "s": "§13 Diritto internazionale", "f": "È vietata in modo assoluto anche dal diritto internazionale."},
+{"q": "In Italia la pena di morte è ancora prevista per i reati militari di guerra.", "a": false, "s": "§13 Diritto internazionale", "f": "È stata abolita anche in quei casi dalla legge costituzionale n. 1 del 2007."},
+{"q": "Il PIL misura i beni e servizi finali prodotti entro i confini del Paese.", "a": true, "s": "§14 PIL e Reddito Nazionale", "f": "Di norma in un anno, secondo il criterio territoriale."},
+{"q": "Il PIL misura bene come la ricchezza è distribuita tra i cittadini.", "a": false, "s": "§14 PIL e Reddito Nazionale", "f": "È uno dei suoi limiti: il PIL non dice come la ricchezza è distribuita."},
+{"q": "Il lavoro domestico non retribuito è incluso nel PIL.", "a": false, "s": "§14 PIL e Reddito Nazionale", "f": "Non è conteggiato, come l'economia sommersa."},
+{"q": "Il Reddito Nazionale segue il criterio della residenza.", "a": true, "s": "§14 PIL e Reddito Nazionale", "f": "Conta i redditi dei residenti ovunque siano prodotti."},
+{"q": "Se il prezzo è sopra l'equilibrio si crea un eccesso di domanda.", "a": false, "s": "§15 Mercato", "f": "Si crea un eccesso di offerta (surplus), che spinge il prezzo verso il basso."},
+{"q": "Un eccesso di domanda spinge i prezzi verso l'alto.", "a": true, "s": "§15 Mercato", "f": "Si verifica quando il prezzo è inferiore a quello di equilibrio."},
+{"q": "Nell'oligopolio opera una sola impresa.", "a": false, "s": "§15 Mercato", "f": "Operano poche grandi imprese; una sola impresa caratterizza il monopolio."},
+{"q": "In concorrenza perfetta nessuna impresa può influenzare da sola il prezzo.", "a": true, "s": "§15 Mercato", "f": "Il prezzo è determinato dall'incontro tra domanda e offerta complessive."},
+{"q": "In concorrenza monopolistica i prodotti sono tutti identici.", "a": false, "s": "§15 Mercato", "f": "Sono simili ma differenziati per marca, qualità percepita e servizi."},
+{"q": "La separazione dei poteri è stata teorizzata da Montesquieu.", "a": true, "s": "Sintesi: i poteri dello Stato", "f": "Potere legislativo, esecutivo e giudiziario affidati a organi diversi."}
 ];
 
 const TIMER_S=16;
 let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,answered=false,timeLeft=TIMER_S,timerInterval=null,speedBonus=0;
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildProgress(){
   const w=document.getElementById('progWrap');w.innerHTML='';
   for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}

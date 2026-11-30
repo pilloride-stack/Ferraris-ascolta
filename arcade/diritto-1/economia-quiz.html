@@ -18,7 +18,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
 @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.04);}}
 .bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
-.wrap{position:relative;z-index:1;width:100%;max-width:580px;padding:0 16px 48px;display:flex;flex-direction:column;}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;}
 .topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
 .header{padding:22px 0 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 .logo-row{display:flex;flex-direction:column;gap:6px;}
@@ -83,6 +83,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -93,7 +98,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
     <div class="logo-row">
       <div class="pill-tag">📈 Economia</div>
       <div class="game-name">Economia<em>Quiz</em></div>
-      <div class="subtitle">★ · Classe I · Domanda & Offerta</div>
+      <div class="subtitle">★ · Classe I · Bisogni, beni, mercato</div>
     </div>
     <div class="score-block">
       <div class="score-num" id="scoreNum">0</div>
@@ -142,62 +147,50 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 </div>
 <script>
 const BANCO=[
-  {cat:"📈 Domanda",sc:"Il prezzo della pizza aumenta da 5€ a 8€.",q:"Cosa succede alla quantità domandata di pizza (a parità di altri fattori)?",o:["Aumenta","Diminuisce","Rimane invariata","Raddoppia"],c:1,s:"§7 Domanda"},
-  {cat:"📉 Offerta",sc:null,q:"La curva di offerta ha normalmente pendenza positiva perché:",o:["All'aumentare del prezzo i produttori offrono di più","All'aumentare del prezzo i consumatori comprano di più","I costi diminuiscono con la produzione","Il Governo impone un prezzo minimo"],c:0,s:"§7 Offerta"},
-  {cat:"⚖️ Equilibrio",sc:"Mercato delle mele: la domanda è 100 kg/settimana, l'offerta è 100 kg/settimana al prezzo di 2€/kg.",q:"Questo prezzo è:",o:["Troppo alto","Il prezzo di equilibrio","Troppo basso","Un prezzo di monopolio"],c:1,s:"§7 Equilibrio"},
-  {cat:"🏠 Beni",sc:null,q:"Un bene inferiore è un bene la cui domanda:",o:["Aumenta all'aumentare del reddito","Diminuisce all'aumentare del reddito","Non varia mai","Dipende solo dal prezzo del bene stesso"],c:1,s:"§7 Tipi di beni"},
-  {cat:"🤝 Beni complementari",sc:"Quando il prezzo della benzina aumenta molto.",q:"Cosa succede in genere alla domanda di automobili?",o:["Aumenta","Diminuisce","Rimane uguale","Dipende dalla stagione"],c:1,s:"§7 Beni complementari"},
-  {cat:"🔄 Beni sostituti",sc:"Il prezzo del caffè al bar aumenta sensibilmente.",q:"Probabilmente la domanda di tè:",o:["Diminuisce","Aumenta","Rimane invariata","Dipende dall'orario"],c:1,s:"§7 Beni sostituti"},
-  {cat:"👥 Soggetti economici",sc:null,q:"Quale soggetto economico svolge principalmente il ruolo di consumatore e offerente di lavoro?",o:["L'impresa","La famiglia","Lo Stato","La banca centrale"],c:1,s:"§8 Soggetti economici"},
-  {cat:"🏭 Soggetti economici",sc:null,q:"Le imprese nell'economia svolgono principalmente il ruolo di:",o:["Consumatori finali","Produttori di beni e servizi","Regolatori del mercato","Risparmiatori"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💰 Reddito e domanda",sc:null,q:"Quando il reddito delle famiglie aumenta, la domanda di beni normali:",o:["Diminuisce","Aumenta","Rimane invariata","Diventa zero"],c:1,s:"§7 Domanda"},
-  {cat:"🌍 Mercato",sc:null,q:"In un mercato di concorrenza perfetta:",o:["Un solo produttore fissa il prezzo","Molti produttori vendono prodotti omogenei","Pochi produttori si accordano sui prezzi","Lo Stato fissa i prezzi"],c:1,s:"§7 Mercati"},
-  {cat:"📊 Elasticità",sc:null,q:"Un bene con domanda rigida (inelastica) è caratterizzato da:",o:["Grande variazione della domanda al variare del prezzo","Piccola variazione della domanda al variare del prezzo","Domanda sempre zero","Prezzo fisso"],c:1,s:"§7 Elasticità"},
-  {cat:"🏢 Monopolio",sc:null,q:"In un mercato monopolistico il produttore può:",o:["Fissare il prezzo a piacimento","Essere esposto alla libera concorrenza","Non determinare la quantità prodotta","Non avere profitti"],c:0,s:"§7 Monopolio"},
-  {cat:"📦 Beni",sc:null,q:"I beni economici sono scarsi perché:",o:["Non sono utili","Sono disponibili in quantità limitata rispetto ai bisogni","Sono prodotti dallo Stato","Non possono essere trasportati"],c:1,s:"§6 Beni"},
-  {cat:"🤔 Bisogni",sc:null,q:"I bisogni economici sono caratterizzati da:",o:["Limitatezza nel numero","Illimitatezza, universalità e risorgività","Solo urgenza","Solo specificità"],c:1,s:"§6 Bisogni"},
-  {cat:"📉 Domanda",sc:"La moda dei jeans a zampa d'elefante torna di tendenza.",q:"Cosa succede alla domanda di jeans a zampa d'elefante?",o:["Diminuisce","Aumenta","Rimane invariata","Diventa negativa"],c:1,s:"§7 Domanda"},
-  {cat:"🌐 Resto del mondo",sc:null,q:"Il 'Resto del mondo' come soggetto economico comprende:",o:["Solo i Paesi poveri","Gli altri Paesi con cui si hanno scambi economici","Solo i Paesi dell'UE","Le ONG internazionali"],c:1,s:"§8 Soggetti economici"},
-  {cat:"⚖️ Equilibrio",sc:"In un mercato, l'offerta supera la domanda al prezzo corrente.",q:"Ci sarà tendenzialmente:",o:["Aumento del prezzo","Diminuzione del prezzo","Nessuna variazione del prezzo","Intervento dello Stato"],c:1,s:"§7 Equilibrio"},
-  {cat:"📈 Offerta",sc:null,q:"Quando il costo delle materie prime aumenta, l'offerta del prodotto finale tende a:",o:["Aumentare","Diminuire","Restare uguale","Raddoppiare"],c:1,s:"§7 Offerta"},
-  {cat:"💡 Elasticità",sc:null,q:"Un bene con domanda molto elastica è un bene:",o:["Essenziale come il sale","Facilmente sostituibile, come una marca di yogurt","Sempre richiesto","Prodotto dallo Stato"],c:1,s:"§7 Elasticità"},
-  {cat:"🔗 Complementari",sc:null,q:"Stampanti e cartucce sono un esempio di beni:",o:["Sostituti","Complementari","Inferiori","Normali indipendenti"],c:1,s:"§7 Beni complementari"},
-  {cat:"🏠 Beni normali",sc:null,q:"Un bene normale è un bene la cui domanda:",o:["Diminuisce al crescere del reddito","Aumenta al crescere del reddito","Non varia mai","Dipende solo dal clima"],c:1,s:"§7 Tipi di beni"},
-  {cat:"📦 Scorte",sc:"I negozi hanno troppe scorte di ombrelli a fine estate.",q:"Per ridurre le scorte, il negoziante probabilmente:",o:["Aumenta il prezzo","Abbassa il prezzo","Smette di vendere ombrelli","Aspetta l'anno prossimo"],c:1,s:"§7 Equilibrio"},
-  {cat:"👥 Famiglie",sc:null,q:"Le famiglie offrono sul mercato principalmente:",o:["Beni di consumo","Lavoro e risparmio","Servizi pubblici","Materie prime"],c:1,s:"§8 Soggetti economici"},
-  {cat:"🏭 Imprese",sc:null,q:"Un'impresa acquista materie prime e le trasforma in prodotti finiti. Questo processo si chiama:",o:["Consumo","Produzione","Distribuzione","Importazione"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💰 Prezzi",sc:null,q:"Quando domanda e offerta sono in equilibrio, eventuali eccessi di domanda portano:",o:["I prezzi a scendere","I prezzi a salire","Nessuna variazione","L'uscita delle imprese dal mercato"],c:1,s:"§7 Equilibrio"},
-  {cat:"📊 Mercato",sc:null,q:"Un mercato oligopolistico è caratterizzato da:",o:["Un solo produttore","Molti piccoli produttori","Pochi grandi produttori","Nessun produttore locale"],c:2,s:"§7 Mercati"},
-  {cat:"🌍 Importazioni",sc:null,q:"Quando l'Italia acquista beni dall'estero, si parla di:",o:["Esportazioni","Importazioni","Investimenti","Consumi interni"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💡 Bisogni",sc:null,q:"Un bisogno 'risorgivo' significa che:",o:["Nasce una sola volta","Si ripresenta periodicamente nel tempo","Non può essere soddisfatto","È urgente e immediato"],c:1,s:"§6 Bisogni"},
-  {cat:"🤝 Scambio",sc:null,q:"Il mercato è il luogo (fisico o virtuale) dove avviene:",o:["Solo la produzione di beni","L'incontro tra domanda e offerta","Solo l'intervento dello Stato","La distribuzione gratuita di beni"],c:1,s:"§7 Mercato"},
-  {cat:"📈 Curva",sc:null,q:"Muovendosi lungo la curva di domanda verso destra-basso, il prezzo:",o:["Aumenta","Diminuisce","Rimane costante","Diventa negativo"],c:1,s:"§7 Domanda"},
-  {cat:"🏢 Stato",sc:null,q:"Quando lo Stato fornisce istruzione pubblica, agisce come:",o:["Consumatore finale","Produttore di servizi pubblici","Importatore","Speculatore"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💹 Reddito",sc:null,q:"I mezzi di pagamento (reddito) che le famiglie ricevono in cambio del lavoro si chiamano:",o:["Profitti","Salari/stipendi","Rendite","Interessi"],c:1,s:"§8 Soggetti economici"},
-  {cat:"🔄 Circuito",sc:null,q:"Nel circuito economico, le famiglie forniscono lavoro alle imprese e in cambio ricevono:",o:["Beni di consumo","Redditi (salari)","Sussidi statali","Materie prime"],c:1,s:"§8 Soggetti economici"},
-  {cat:"📉 Surplus",sc:null,q:"Quando il prezzo di mercato è superiore al prezzo di equilibrio, si crea:",o:["Eccesso di domanda","Eccesso di offerta (surplus)","Equilibrio perfetto","Inflazione"],c:1,s:"§7 Equilibrio"},
-  {cat:"📊 Elasticità",sc:null,q:"Quale prodotto ha probabilmente la domanda più rigida (inelastica)?",o:["Viaggi di lusso","Pane e sale","Abbigliamento di moda","Console videogiochi"],c:1,s:"§7 Elasticità"},
-  {cat:"🌐 Globalizzazione",sc:null,q:"La globalizzazione ha portato un aumento degli scambi tra il soggetto economico 'Resto del mondo' e i Paesi. Questo ha in genere:",o:["Ridotto la concorrenza","Aumentato la varietà di beni disponibili","Eliminato le imprese locali","Bloccato i consumi"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💰 Prezzo",sc:null,q:"Il prezzo di equilibrio è determinato da:",o:["Il Governo","L'incontro tra domanda e offerta","Solo dai produttori","Solo dai consumatori"],c:1,s:"§7 Equilibrio"},
-  {cat:"🤔 Scarsità",sc:null,q:"La scarsità dei beni economici rispetto ai bisogni umani è il fondamento della:",o:["Sociologia","Scienza economica","Storia","Geografia"],c:1,s:"§6 Economia"},
-  {cat:"🔗 Interdipendenza",sc:"Il prezzo della benzina aumenta del 50%.",q:"Cosa succede alla domanda di automobili (bene complementare)?",o:["Aumenta","Diminuisce","Rimane identica","Dipende dalla stagione"],c:1,s:"§7 Beni complementari"},
-  {cat:"🏭 Produzione",sc:null,q:"I fattori della produzione classici sono:",o:["Domanda, offerta, prezzo","Terra, lavoro, capitale","Famiglie, imprese, Stato","Export, import, PIL"],c:1,s:"§8 Produzione"},
-  {cat:"📈 Mercato",sc:null,q:"Un mercato è 'contendibile' quando:",o:["Ci sono barriere all'entrata altissime","Nuove imprese possono entrare facilmente","Solo lo Stato può operarvi","I prezzi sono fissi"],c:1,s:"§7 Mercati"},
-  {cat:"💡 Utilità",sc:null,q:"L'utilità marginale di un bene tende a diminuire perché:",o:["Il bene diventa più costoso","Ogni unità aggiuntiva soddisfa sempre meno il bisogno","Il reddito aumenta","L'offerta aumenta"],c:1,s:"§7 Domanda"},
-  {cat:"🔄 Flusso",sc:null,q:"Il flusso reale nell'economia comprende:",o:["Flussi di denaro","Flussi di beni, servizi e fattori produttivi","Solo le esportazioni","Solo i consumi familiari"],c:1,s:"§8 Circuito economico"},
-  {cat:"📦 Beni pubblici",sc:null,q:"Un bene pubblico come una strada è caratterizzato da:",o:["Rivalità nel consumo e escludibilità","Non rivalità e non escludibilità","Prezzo di mercato elevato","Offerta privata"],c:1,s:"§8 Soggetti economici"},
-  {cat:"💰 Potere d'acquisto",sc:null,q:"Quando l'inflazione aumenta, il potere d'acquisto delle famiglie:",o:["Aumenta","Diminuisce","Rimane invariato","Raddoppia"],c:1,s:"§7 Prezzi"},
-  {cat:"🌍 Commercio",sc:null,q:"Un Paese esporta beni che produce con vantaggio comparato. Questo porta a:",o:["Riduzione del commercio","Specializzazione e benefici per entrambi i Paesi","Dazi elevati","Protezionismo"],c:1,s:"§8 Resto del mondo"},
-  {cat:"🏢 Intervento statale",sc:null,q:"Il Governo può intervenire nel mercato per:",o:["Solo raccogliere tasse","Correggere fallimenti del mercato e redistribuire reddito","Solo regolamentare le banche","Solo stabilire i prezzi"],c:1,s:"§8 Stato"},
-  {cat:"📊 Concorrenza",sc:null,q:"In un mercato di libera concorrenza, il prezzo tende verso:",o:["Il prezzo di monopolio","Il costo di produzione (minimo economico)","Il prezzo fisso dello Stato","Il prezzo massimo possibile"],c:1,s:"§7 Mercati"},
-  {cat:"🤝 Specializzazione",sc:null,q:"La specializzazione produttiva porta le imprese a:",o:["Produrre di tutto","Concentrarsi su ciò che fanno meglio, aumentando l'efficienza","Ridurre i profitti","Aumentare i costi"],c:1,s:"§8 Produzione"},
-  {cat:"🌐 Economia aperta",sc:null,q:"In un'economia aperta, il PIL include anche:",o:["Solo i consumi interni","Esportazioni nette (export - import)","Solo gli investimenti","Solo la spesa pubblica"],c:1,s:"§8 Resto del mondo"},
+{"cat": "📚 Economia", "sc": null, "q": "L'economia studia il modo in cui le persone:", "o": ["Impiegano risorse scarse per soddisfare bisogni illimitati", "Scrivono le leggi che regolano il commercio tra i diversi Paesi", "Studiano la storia delle monete antiche", "Calcolano le tasse da pagare allo Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "📚 Scarsità", "sc": null, "q": "Il problema economico fondamentale nasce da:", "o": ["La scarsità delle risorse rispetto ai bisogni", "L'eccesso di beni disponibili sul mercato mondiale", "La mancanza di leggi sul commercio", "Il numero troppo alto di imprese"], "c": 0, "s": "§7 Economia"},
+{"cat": "🤔 Bisogni", "sc": null, "q": "In economia il bisogno è:", "o": ["Una sensazione di mancanza con il desiderio di soddisfarla", "Un obbligo imposto dalla legge a tutti i cittadini maggiorenni", "Un bene prodotto dalle imprese per il mercato", "Una tassa che le famiglie pagano allo Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "🤔 Bisogni", "sc": "Marco ha fame e va a mangiare.", "q": "Il bisogno di nutrirsi è:", "o": ["Primario", "Secondario", "Voluttuario", "Collettivo"], "c": 0, "s": "§7 Economia"},
+{"cat": "🤔 Bisogni", "sc": "Giulia desidera un nuovo videogioco.", "q": "Si tratta di un bisogno:", "o": ["Primario", "Secondario (voluttuario)", "Essenziale alla sopravvivenza", "Imposto dallo Stato"], "c": 1, "s": "§7 Economia"},
+{"cat": "🤔 Bisogni", "sc": null, "q": "Un bisogno secondario:", "o": ["Migliora la qualità della vita", "È essenziale per sopravvivere", "Non può mai essere soddisfatto", "Riguarda solo lo Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "📦 Beni", "sc": null, "q": "Un bene è economico quando:", "o": ["È utile e disponibile in quantità limitata", "È disponibile in quantità illimitata in natura", "Non soddisfa alcun bisogno", "È sempre regalato dallo Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "📦 Beni", "sc": "L'aria che respiriamo all'aperto.", "q": "Che tipo di bene è?", "o": ["Un bene libero", "Un bene economico", "Un servizio", "Una ricchezza"], "c": 0, "s": "§7 Economia"},
+{"cat": "📦 Beni", "sc": "Una bottiglia d'acqua comprata al supermercato.", "q": "Che tipo di bene è?", "o": ["Un bene libero, come l'aria", "Un bene economico", "Un servizio", "Un bisogno"], "c": 1, "s": "§7 Economia"},
+{"cat": "📦 Beni", "sc": "La luce del sole in una giornata d'estate.", "q": "Che tipo di bene è?", "o": ["Un bene libero", "Un bene economico", "Un servizio", "Un reddito"], "c": 0, "s": "§7 Economia"},
+{"cat": "📦 Beni", "sc": "Lo zaino che usi per andare a scuola.", "q": "Che tipo di bene è?", "o": ["Un bene economico", "Un bene libero, come l'aria", "Un servizio", "Un bisogno"], "c": 0, "s": "§7 Economia"},
+{"cat": "🛎 Servizi", "sc": "Un'ora di lezione di un insegnante.", "q": "In economia è:", "o": ["Un bene libero", "Un servizio", "Un bene materiale", "Un bisogno"], "c": 1, "s": "§7 Economia"},
+{"cat": "🛎 Servizi", "sc": "Un viaggio in autobus per andare in centro.", "q": "In economia è:", "o": ["Un servizio", "Un bene libero", "Un bene materiale", "Una ricchezza"], "c": 0, "s": "§7 Economia"},
+{"cat": "🛎 Servizi", "sc": null, "q": "Il servizio si distingue dal bene perché:", "o": ["È una prestazione immateriale", "Si può toccare", "È sempre gratuito", "È prodotto solo dallo Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "💰 Ricchezza", "sc": null, "q": "La ricchezza è:", "o": ["L'insieme dei beni economici e servizi di cui si dispone", "Solo il denaro contante e i soldi depositati sul conto corrente", "Solo le case e i terreni di proprietà", "Lo stipendio che si riceve ogni mese"], "c": 0, "s": "§7 Economia"},
+{"cat": "👥 Soggetti", "sc": null, "q": "I soggetti del sistema economico sono:", "o": ["Famiglie, imprese e Stato", "Solo le famiglie", "Solo banche e imprese", "Giudici, avvocati e notai"], "c": 0, "s": "§7 Economia"},
+{"cat": "👥 Famiglie", "sc": null, "q": "Le famiglie:", "o": ["Consumano beni e offrono lavoro e capitale", "Producono beni e servizi destinati al mercato", "Riscuotono le imposte dai cittadini", "Approvano le leggi sull'economia"], "c": 0, "s": "§7 Economia"},
+{"cat": "👥 Famiglie", "sc": "Anna lavora in fabbrica e riceve uno stipendio.", "q": "Anna, come famiglia, offre all'impresa:", "o": ["Lavoro, in cambio di reddito", "Imposte, in cambio di servizi", "Servizi pubblici gratuiti", "Beni di consumo da rivendere"], "c": 0, "s": "§7 Economia"},
+{"cat": "🏭 Imprese", "sc": null, "q": "Le imprese:", "o": ["Organizzano i fattori produttivi per produrre beni e servizi", "Consumano soltanto beni finali e servizi acquistati dalle famiglie", "Riscuotono le imposte dalle famiglie", "Approvano il bilancio annuale dello Stato"], "c": 0, "s": "§7 Economia"},
+{"cat": "🏭 Imprese", "sc": null, "q": "I fattori della produzione organizzati dall'impresa sono:", "o": ["Lavoro, capitale e risorse naturali", "Domanda, offerta e prezzo di mercato", "Famiglie, Stato e banche", "Imposte, tasse e contributi"], "c": 0, "s": "§7 Economia"},
+{"cat": "🏛 Stato", "sc": null, "q": "Nel sistema economico lo Stato:", "o": ["Preleva imposte, eroga servizi e redistribuisce il reddito", "Produce soltanto beni industriali, come automobili e macchinari", "Consuma beni senza pagarli alle imprese", "Fissa per legge il prezzo di tutti i beni"], "c": 0, "s": "§7 Economia"},
+{"cat": "🏛 Stato", "sc": "Il Comune gestisce un asilo pubblico pagato con le imposte.", "q": "Quale soggetto economico agisce?", "o": ["Lo Stato (settore pubblico)", "Una famiglia del quartiere", "Un'impresa privata", "Un singolo consumatore"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": null, "q": "La domanda di un bene è:", "o": ["La quantità che i consumatori vogliono acquistare a ogni prezzo", "La quantità prodotta dalle imprese in un anno di attività normale", "Il prezzo massimo fissato dallo Stato", "Il guadagno ottenuto dai venditori"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": "Il prezzo della pizza sale da 6€ a 9€.", "q": "A parità di altre condizioni, la quantità domandata:", "o": ["Diminuisce", "Aumenta", "Resta uguale", "Raddoppia"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": "Un cinema abbassa il biglietto da 10€ a 6€.", "q": "La quantità di biglietti domandata:", "o": ["Aumenta", "Diminuisce", "Resta uguale", "Si azzera"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": null, "q": "Il legame tra prezzo e quantità domandata è:", "o": ["Inverso", "Diretto", "Inesistente", "Casuale"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": null, "q": "La curva di domanda ha un andamento:", "o": ["Decrescente", "Crescente", "Orizzontale", "Verticale"], "c": 0, "s": "§7 Economia"},
+{"cat": "📈 Domanda", "sc": null, "q": "'A parità di altre condizioni' significa che restano fermi:", "o": ["Reddito, gusti e prezzi dei beni correlati", "Solo le tasse pagate allo Stato dalle famiglie", "Solo il numero di imprese sul mercato", "Le leggi approvate dal Parlamento"], "c": 0, "s": "§7 Economia"},
+{"cat": "📉 Offerta", "sc": null, "q": "L'offerta è:", "o": ["La quantità che i produttori vogliono vendere a ogni prezzo", "La quantità acquistata dalle famiglie in un anno a prezzi correnti", "Lo sconto che il negozio pratica ai clienti", "Il reddito guadagnato dalle famiglie"], "c": 0, "s": "§7 Economia"},
+{"cat": "📉 Offerta", "sc": "Il prezzo delle fragole sale molto.", "q": "I produttori di fragole tendono a:", "o": ["Offrirne di più", "Offrirne di meno", "Smettere di produrle", "Regalarle"], "c": 0, "s": "§7 Economia"},
+{"cat": "📉 Offerta", "sc": null, "q": "Il legame tra prezzo e quantità offerta è:", "o": ["Diretto", "Inverso", "Inesistente", "Casuale"], "c": 0, "s": "§7 Economia"},
+{"cat": "📉 Offerta", "sc": null, "q": "La curva di offerta è:", "o": ["Crescente", "Decrescente", "Orizzontale", "Circolare"], "c": 0, "s": "§7 Economia"},
+{"cat": "📉 Offerta", "sc": null, "q": "Se il prezzo sale, i produttori offrono di più perché:", "o": ["Produrre diventa più conveniente", "I consumatori ne comprano sempre di più", "I consumatori comprano di più", "I costi scompaiono"], "c": 0, "s": "§7 Economia"},
+{"cat": "⚖️ Equilibrio", "sc": null, "q": "Il prezzo di equilibrio è quello a cui:", "o": ["Quantità domandata e quantità offerta coincidono", "L'offerta supera la domanda di almeno il doppio", "La domanda supera di molto l'offerta", "Lo Stato fissa il prezzo per legge"], "c": 0, "s": "§7 Economia"},
+{"cat": "⚖️ Equilibrio", "sc": "A 2€/kg i clienti vogliono 100 kg di mele e i produttori ne vendono 100 kg.", "q": "2€/kg è:", "o": ["Il prezzo di equilibrio", "Un prezzo troppo alto", "Un prezzo troppo basso", "Un prezzo imposto"], "c": 0, "s": "§7 Economia"},
+{"cat": "⚖️ Equilibrio", "sc": null, "q": "Graficamente il prezzo di equilibrio si trova:", "o": ["Dove si incontrano curva di domanda e di offerta", "Dove la curva di domanda tocca l'asse delle quantità", "Nel punto più alto della curva di offerta", "Nel punto più basso della curva di domanda"], "c": 0, "s": "§7 Economia"},
+{"cat": "👥 Domanda", "sc": null, "q": "Chi esprime la domanda di beni di consumo?", "o": ["I consumatori (famiglie)", "Le imprese che vendono", "Lo Stato che legifera", "I giudici"], "c": 0, "s": "§7 Economia"},
+{"cat": "🏭 Offerta", "sc": null, "q": "Chi esprime l'offerta di beni sul mercato?", "o": ["I produttori (imprese)", "I consumatori (famiglie)", "I giudici dei tribunali", "Gli elettori"], "c": 0, "s": "§7 Economia"}
 ];
 
 const TIMER_S=15;const CIRCUMFERENCE=69.1;
 let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,answered=false,timeLeft=TIMER_S,timerInterval=null,totalTime=0;
 let currentCi=0,currentShuffled=[];
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildProgress(){const w=document.getElementById('progWrap');w.innerHTML='';for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}}
 function startTimer(){timeLeft=TIMER_S;updateTimerUI();timerInterval=setInterval(()=>{timeLeft--;updateTimerUI();if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}},1000);}
 function updateTimerUI(){const o=CIRCUMFERENCE*(1-timeLeft/TIMER_S);document.getElementById('timerArc').style.strokeDashoffset=o;document.getElementById('timerN').textContent=timeLeft;document.getElementById('timerLabel').textContent=timeLeft+'s';document.getElementById('timerArc').style.stroke=timeLeft>5?'var(--gold)':'#ef4444';}
@@ -211,7 +204,7 @@ function loadQ(){
   const sc=document.getElementById('scenario');
   if(q.sc){sc.innerHTML=`<div class="scenario"><div class="scenario-label">📋 Scenario</div>${q.sc}</div>`;}else{sc.innerHTML='';}
   buildProgress();
-  currentShuffled=q.o.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);
+  currentShuffled=shuffle(q.o.map((t,i)=>({t,i})));
   currentCi=currentShuffled.findIndex(x=>x.i===q.c);
   const keys=['A','B','C','D'];
   const container=document.getElementById('options');container.innerHTML='';

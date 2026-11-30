@@ -50,7 +50,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .opt.correct .key{border-color:var(--ok);color:var(--ok);}
 .opt.wrong{border-color:var(--ko);background:rgba(239,68,68,.08);opacity:.7;}
 .opt.wrong .key{border-color:var(--ko);color:var(--ko);}
-.opt:disabled{cursor:default;}
+.opt:disabled{cursor:default;color:#ffffff;}
 .bottom{display:flex;align-items:center;justify-content:space-between;}
 .flags{display:flex;align-items:center;gap:8px;}
 .flags span{font-size:1.3rem;}
@@ -72,6 +72,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -82,7 +87,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
     <div class="logo-row">
       <div class="pill-tag">⚔️ Battle</div>
       <div class="game-name">Battle<em>Equilibrio</em></div>
-      <div class="subtitle">★ · Classe II · Economia · HP</div>
+      <div class="subtitle">★ · Classe II · Economia e poteri · HP</div>
     </div>
     <div class="score-block">
       <div class="score-num" id="scoreNum">0</div>
@@ -129,28 +134,34 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 
 <script>
 const BANCO=[
-  {art:"PIL",label:"Prodotto Interno Lordo",q:"Il PIL viene calcolato usando quale approccio?",o:["Solo dal lato della spesa","Solo dal lato del reddito","Lato spesa, reddito o produzione — danno lo stesso risultato","Solo dal lato della produzione"],c:2,s:"§6 PIL"},
-  {art:"PNL",label:"Prodotto Nazionale Lordo",q:"Rispetto al PIL, il PNL include anche:",o:["I beni prodotti dagli stranieri in Italia","I redditi dei residenti nazionali prodotti all'estero","Solo le esportazioni","Il consumo pubblico"],c:1,s:"§6 PIL"},
-  {art:"Domanda AD",label:"Domanda Aggregata",q:"La domanda aggregata è composta da:",o:["Consumi + Investimenti + Spesa pubblica + Esportazioni nette","Solo consumi e investimenti","PIL + Inflazione","Consumi + Tasse"],c:0,s:"§6 PIL"},
-  {art:"Inflazione",label:"Aumento generale dei prezzi",q:"L'inflazione da domanda si verifica quando:",o:["I costi di produzione aumentano","La domanda aggregata supera l'offerta aggregata","La BCE abbassa i tassi di interesse","La moneta in circolazione diminuisce"],c:1,s:"§7 Moneta"},
-  {art:"Stagflazione",label:"Stagnazione + Inflazione",q:"La stagflazione è caratterizzata da:",o:["Alta crescita e alta inflazione","Bassa crescita (o recessione) e alta inflazione","Alta crescita e bassa inflazione","Deflazione e disoccupazione bassa"],c:1,s:"§7 Moneta"},
-  {art:"Curva IS",label:"Investimento = Risparmio",q:"La curva IS descrive:",o:["La relazione tra PIL e tasso di interesse nel mercato reale","La politica monetaria della BCE","Il livello dei prezzi e la produzione","Il rapporto tra esportazioni e importazioni"],c:0,s:"§6 PIL"},
-  {art:"Concorrenza perfetta",label:"Molti venditori, prodotto omogeneo",q:"In concorrenza perfetta il prezzo di equilibrio è uguale a:",o:["Il costo medio totale","Il costo fisso","Il costo marginale (nel lungo periodo)","Il profitto normale"],c:2,s:"§8 Mercati"},
-  {art:"Monopolio",label:"Un solo venditore",q:"Un monopolista maximizza il profitto dove:",o:["Prezzo = Costo marginale","Ricavo marginale = Costo marginale","Domanda = Offerta","Prezzo = Costo medio"],c:1,s:"§8 Mercati"},
-  {art:"Elasticità",label:"Sensibilità della domanda",q:"Se l'elasticità della domanda al prezzo è maggiore di 1 (in valore assoluto):",o:["La domanda è rigida (anelastica)","La domanda è elastica: un aumento del prezzo riduce il fatturato","Il bene è un bene Giffen","La domanda è perfettamente inelastica"],c:1,s:"§8 Mercati"},
-  {art:"Effetto moltiplicatore",label:"Keynes: spesa → PIL",q:"Il moltiplicatore keynesiano è tanto più grande quanto:",o:["Maggiore è l'aliquota fiscale marginale","Maggiore è la propensione marginale al consumo","Minore è la propensione marginale al consumo","Maggiore è il tasso di interesse"],c:1,s:"§6 PIL"},
-  {art:"Politica fiscale",label:"Spesa pubblica e tasse",q:"Una politica fiscale restrittiva prevede:",o:["Aumento della spesa pubblica e riduzione delle tasse","Riduzione della spesa pubblica e/o aumento delle tasse","Abbassamento del tasso di interesse","Acquisto di titoli di Stato da parte della banca centrale"],c:1,s:"§7 Moneta"},
-  {art:"Politica monetaria",label:"BCE e tassi di interesse",q:"Quale strumento usa la BCE per controllare l'inflazione?",o:["La spesa pubblica","I tassi di interesse di riferimento","L'aliquota IRPEF","Il dazio doganale"],c:1,s:"§7 Moneta"},
-  {art:"Curva di Phillips",label:"Disoccupazione vs Inflazione",q:"La curva di Phillips tradizionale mostra una relazione:",o:["Positiva tra inflazione e disoccupazione","Negativa tra inflazione e disoccupazione","Neutrale: i due fenomeni sono indipendenti","Positiva tra PIL e disoccupazione"],c:1,s:"§6 PIL"},
-  {art:"Esternalità",label:"Costi/benefici su terzi",q:"Un'esternalità negativa porta il mercato a produrre:",o:["Meno del livello ottimale sociale","Più del livello ottimale sociale","Esattamente il livello ottimale","Nessuna quantità positiva"],c:1,s:"§8 Mercati"},
-  {art:"Bene pubblico",label:"Non rivale + Non escludibile",q:"Il problema del free rider si manifesta principalmente nei:",o:["Beni privati","Beni di lusso","Beni pubblici","Beni club"],c:2,s:"§8 Mercati"},
+{"art": "PIL", "label": "Prodotto Interno Lordo", "q": "Il PIL misura:", "o": ["Il valore dei beni e servizi finali prodotti nel Paese", "I redditi dei residenti, ovunque nel mondo siano prodotti", "Il debito accumulato dallo Stato", "Le imposte riscosse in un anno"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Reddito Nazionale", "label": "Redditi dei residenti", "q": "Il Reddito Nazionale comprende:", "o": ["Salari, profitti, interessi e rendite", "Solo i salari dei lavoratori dipendenti", "Solo le pensioni pagate", "Solo le imposte riscosse"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Criterio territoriale", "label": "Il criterio del PIL", "q": "Il criterio territoriale considera:", "o": ["Ciò che è prodotto entro i confini", "Ciò che i cittadini guadagnano all'estero", "Solo le esportazioni", "Solo il settore pubblico"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Criterio di residenza", "label": "Il criterio del Reddito Nazionale", "q": "Il criterio della residenza considera:", "o": ["I redditi dei residenti, ovunque prodotti", "Solo la produzione realizzata in Italia", "Solo i redditi degli stranieri", "Solo i profitti delle imprese"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Limiti del PIL", "label": "Ciò che il PIL non vede", "q": "Quale di questi il PIL NON misura?", "o": ["Il lavoro domestico non retribuito", "Le automobili prodotte e vendute", "I servizi venduti dai professionisti", "La produzione agricola dell'anno"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Economia sommersa", "label": "Lavoro in nero", "q": "L'economia sommersa:", "o": ["Sfugge alla misura del PIL", "È sempre inclusa nel PIL", "È solo quella pubblica", "Coincide con l'export"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Sostenibilità", "label": "PIL e ambiente", "q": "Il PIL tiene conto dei danni all'ambiente?", "o": ["No, è uno dei suoi limiti", "Sì, li sottrae sempre dal totale", "Sì, li somma", "Solo per le fabbriche"], "c": 0, "s": "§14 PIL e Reddito Nazionale"},
+{"art": "Equilibrio", "label": "Domanda = Offerta", "q": "Al prezzo di equilibrio:", "o": ["Quantità domandata e offerta coincidono", "La domanda supera sempre l'offerta disponibile", "L'offerta supera la domanda", "Il prezzo scende a zero"], "c": 0, "s": "§15 Mercato"},
+{"art": "Surplus", "label": "Eccesso di offerta", "q": "Un surplus si crea quando il prezzo è:", "o": ["Superiore a quello di equilibrio", "Inferiore a quello di equilibrio", "Uguale a quello di equilibrio", "Fissato a zero"], "c": 0, "s": "§15 Mercato"},
+{"art": "Surplus", "label": "Eccesso di offerta", "q": "Con un eccesso di offerta il prezzo tende a:", "o": ["Scendere", "Salire", "Restare fermo", "Raddoppiare"], "c": 0, "s": "§15 Mercato"},
+{"art": "Carenza", "label": "Eccesso di domanda", "q": "Con un eccesso di domanda il prezzo tende a:", "o": ["Salire", "Scendere", "Restare fermo", "Azzerarsi"], "c": 0, "s": "§15 Mercato"},
+{"art": "Concorrenza perfetta", "label": "Moltissime piccole imprese", "q": "In concorrenza perfetta una singola impresa:", "o": ["Non può influenzare il prezzo", "Fissa il prezzo che vuole", "Decide la quantità di tutti", "Riceve il prezzo dallo Stato"], "c": 0, "s": "§15 Mercato"},
+{"art": "Monopolio", "label": "Un solo venditore", "q": "Il monopolio si ha quando:", "o": ["Un'unica impresa offre un bene senza sostituti", "Poche grandi imprese si dividono tutto il mercato", "Molte imprese vendono prodotti uguali", "Molte imprese vendono prodotti diversi"], "c": 0, "s": "§15 Mercato"},
+{"art": "Oligopolio", "label": "Poche grandi imprese", "q": "Nell'oligopolio il potere sul prezzo è:", "o": ["Elevato, ma condizionato dai concorrenti", "Nullo, perché il prezzo è dato dal mercato", "Assoluto e senza alcuna condizione", "Deciso ogni anno dallo Stato"], "c": 0, "s": "§15 Mercato"},
+{"art": "Concorrenza monopolistica", "label": "Prodotti differenziati", "q": "In concorrenza monopolistica il potere sul prezzo è:", "o": ["Limitato", "Nullo", "Massimo", "Fissato per legge"], "c": 0, "s": "§15 Mercato"},
+{"art": "Separazione dei poteri", "label": "Montesquieu", "q": "La separazione dei poteri è stata teorizzata da:", "o": ["Montesquieu", "Keynes", "Marx", "Adam Smith"], "c": 0, "s": "Sintesi: i poteri dello Stato"},
+{"art": "Potere legislativo", "label": "Parlamento", "q": "Il potere legislativo spetta:", "o": ["Al Parlamento", "Al Governo", "Alla Magistratura", "Al Presidente della Repubblica"], "c": 0, "s": "Sintesi: i poteri dello Stato"},
+{"art": "Potere esecutivo", "label": "Governo", "q": "Il potere esecutivo consiste nel:", "o": ["Dare attuazione alle leggi e amministrare", "Approvare le leggi del Paese", "Giudicare le controversie tra privati", "Eleggere il Presidente della Repubblica"], "c": 0, "s": "Sintesi: i poteri dello Stato"},
+{"art": "Potere giudiziario", "label": "Magistratura", "q": "Il potere giudiziario:", "o": ["Applica la legge al caso concreto", "Approva il bilancio dello Stato", "Nomina i ministri del Governo", "Promulga le leggi del Parlamento"], "c": 0, "s": "Sintesi: i poteri dello Stato"},
+{"art": "Pesi e contrappesi", "label": "Controlli incrociati", "q": "Il sistema dei pesi e contrappesi serve a:", "o": ["Evitare una concentrazione autoritaria del potere", "Aumentare le entrate fiscali dello Stato ogni anno", "Ridurre il numero di leggi in vigore", "Far eleggere i giudici dai cittadini"], "c": 0, "s": "Sintesi: i poteri dello Stato"},
+{"art": "Garanzia costituzionale", "label": "Presidente e Corte", "q": "La funzione di garanzia costituzionale è esercitata da:", "o": ["Presidente della Repubblica e Corte Costituzionale", "Governo della Repubblica e Consigli regionali", "Camera dei Deputati e Senato", "Comuni, Province e Città metropolitane"], "c": 0, "s": "Sintesi: i poteri dello Stato"}
 ];
 
 const MAX_HP=100;const HP_LOSS=50;const MAX_LIVES=3;
 let questions=[],qi=0,score=0,correct=0,hp=MAX_HP,lives=MAX_LIVES,answered=false;
 const KEYS=['A','B','C','D'];
 
-function shuffle(a){return a.sort(()=>Math.random()-.5);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function renderLives(){
   const r=document.getElementById('livesRow');r.innerHTML='';
   for(let i=0;i<MAX_LIVES;i++){const s=document.createElement('span');s.className='life'+(i>=lives?' lost':'');s.textContent='🛡';r.appendChild(s);}

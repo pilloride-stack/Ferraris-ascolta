@@ -18,7 +18,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
 @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.04);}}
 .bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
-.wrap{position:relative;z-index:1;width:100%;max-width:620px;padding:0 16px 48px;display:flex;flex-direction:column;}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;}
 .topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
 .header{padding:22px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
 .logo-row{display:flex;flex-direction:column;gap:6px;}
@@ -74,6 +74,11 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
 .btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
 .btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
 </style>
 </head>
 <body>
@@ -129,61 +134,65 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 
 <script>
 const BANCO=[
-  {f:"Costituzione",d:"Legge fondamentale dello Stato, al vertice della gerarchia delle fonti"},
-  {f:"Legge ordinaria",d:"Approvata dal Parlamento con procedura normale"},
-  {f:"Decreto legislativo",d:"Emanato dal Governo su delega del Parlamento"},
-  {f:"Decreto-legge",d:"Adottato dal Governo in casi di necessità e urgenza"},
-  {f:"Regolamento",d:"Fonte secondaria, atto normativo dell'esecutivo"},
-  {f:"Consuetudine",d:"Comportamento ripetuto nel tempo con convinzione di obbligatorietà"},
-  {f:"Referendum abrogativo",d:"Strumento popolare per eliminare una legge esistente"},
-  {f:"Capacità giuridica",d:"Idoneità a essere titolari di diritti e doveri, acquisita alla nascita"},
-  {f:"Capacità d'agire",d:"Idoneità a compiere atti giuridici validi, acquisita a 18 anni"},
-  {f:"Norma giuridica",d:"Regola di condotta generale, astratta, coattiva e bilaterale"},
-  {f:"Coattività",d:"La norma può essere imposta con la forza dallo Stato"},
-  {f:"Generalità",d:"La norma si rivolge a categorie indeterminate di soggetti"},
-  {f:"Astrattezza",d:"La norma disciplina tipi di fatti, non casi concreti singoli"},
-  {f:"Bilateralità",d:"A ogni dovere corrisponde un diritto di un altro soggetto"},
-  {f:"Diritto pubblico",d:"Disciplina i rapporti tra lo Stato e i cittadini"},
-  {f:"Diritto privato",d:"Disciplina i rapporti tra soggetti privati"},
-  {f:"Persona giuridica",d:"Soggetto di diritto che non è una persona fisica (es. società)"},
-  {f:"Interdizione giudiziale",d:"Privazione della capacità d'agire per infermità mentale"},
-  {f:"Uguaglianza formale",d:"Tutti i cittadini sono uguali davanti alla legge"},
-  {f:"Uguaglianza sostanziale",d:"Lo Stato rimuove ostacoli economici e sociali all'uguaglianza reale"},
-  {f:"Domanda",d:"Quantità di beni che i consumatori sono disposti ad acquistare a vari prezzi"},
-  {f:"Offerta",d:"Quantità di beni che i produttori sono disposti a vendere a vari prezzi"},
-  {f:"Prezzo di equilibrio",d:"Prezzo in cui domanda e offerta si eguagliano"},
-  {f:"Bene inferiore",d:"Bene la cui domanda diminuisce all'aumentare del reddito"},
-  {f:"Bene complementare",d:"Bene che viene usato insieme ad un altro bene"},
-  {f:"Bene sostituto",d:"Bene che può rimpiazzare un altro nel soddisfare lo stesso bisogno"},
-  {f:"Monopolio",d:"Forma di mercato con un unico venditore"},
-  {f:"Concorrenza perfetta",d:"Molti venditori e acquirenti con prodotto omogeneo"},
-  {f:"Elasticità della domanda",d:"Sensibilità della domanda al variare del prezzo"},
-  {f:"Soggetti economici",d:"Famiglie, imprese, Stato e resto del mondo"},
-  {f:"Sanzione giuridica",d:"Conseguenza negativa per chi viola una norma giuridica"},
-  {f:"Diritto soggettivo",d:"Potere riconosciuto dall'ordinamento a un soggetto per tutelare un interesse"},
-  {f:"Fonti del diritto",d:"Atti o fatti da cui traggono origine le norme giuridiche"},
-  {f:"Principio gerarchico",d:"Le fonti inferiori non possono contraddire quelle superiori"},
-  {f:"Bisogno economico",d:"Sensazione di mancanza che spinge ad azioni per soddisfarla"},
-  {f:"Bene economico",d:"Bene scarso, utile e trasferibile con un valore economico"},
-  {f:"Famiglie",d:"Soggetti economici che consumano beni e offrono lavoro"},
-  {f:"Imprese",d:"Soggetti economici che producono beni e servizi"},
-  {f:"Art. 1 Costituzione",d:"L'Italia è una Repubblica fondata sul lavoro; la sovranità appartiene al popolo"},
-  {f:"Art. 3 Costituzione",d:"Principio di uguaglianza formale e sostanziale tra i cittadini"},
-  {f:"Art. 2 Costituzione",d:"Riconosce i diritti inviolabili dell'uomo"},
-  {f:"Art. 21 Costituzione",d:"Garantisce la libertà di manifestazione del pensiero"},
-  {f:"Art. 13 Costituzione",d:"La libertà personale è inviolabile"},
-  {f:"Art. 4 Costituzione",d:"La Repubblica riconosce a tutti i cittadini il diritto al lavoro"},
-  {f:"Minore emancipato",d:"Minore con capacità d'agire limitata per determinati atti"},
-  {f:"Costituzione rigida",d:"Costituzione modificabile solo con procedura aggravata rispetto alle leggi ordinarie"},
-  {f:"Popolo",d:"Elemento costitutivo dello Stato: l'insieme dei cittadini"},
-  {f:"Territorio",d:"Elemento costitutivo dello Stato: spazio fisico su cui esercita sovranità"},
-  {f:"Sovranità",d:"Elemento costitutivo dello Stato: potere supremo di darsi proprie leggi"},
-  {f:"Riserva di legge",d:"Materia che può essere regolata solo dalla legge, non da atti secondari"},
+{"f": "Costituzione", "d": "Legge fondamentale, al vertice della gerarchia delle fonti"},
+{"f": "Legge ordinaria", "d": "Approvata dal Parlamento con il procedimento ordinario"},
+{"f": "Decreto legge", "d": "Atto del Governo per necessità e urgenza, da convertire entro 60 giorni"},
+{"f": "Decreto legislativo", "d": "Atto del Governo su delega del Parlamento"},
+{"f": "Legge regionale", "d": "Approvata dal Consiglio regionale, vale solo nella Regione"},
+{"f": "Regolamento governativo", "d": "Dà attuazione alle leggi senza poterle contraddire"},
+{"f": "Consuetudine", "d": "Comportamento ripetuto con la convinzione che sia obbligatorio"},
+{"f": "Gerarchia delle fonti", "d": "La fonte di grado superiore prevale su quella inferiore"},
+{"f": "Fonti del diritto", "d": "Atti e fatti idonei a produrre norme giuridiche"},
+{"f": "Ordinamento giuridico", "d": "Insieme organico e coerente delle norme di uno Stato"},
+{"f": "Generalità", "d": "La norma si rivolge a una categoria indeterminata di soggetti"},
+{"f": "Astrattezza", "d": "La norma disciplina un tipo di comportamento, non un fatto concreto"},
+{"f": "Bilateralità", "d": "A ogni obbligato corrisponde un titolare del diritto"},
+{"f": "Coattività", "d": "Il rispetto della norma può essere imposto con la forza"},
+{"f": "Interpretazione letterale", "d": "Si basa sul significato proprio delle parole"},
+{"f": "Interpretazione teleologica", "d": "Ricerca la finalità (ratio) del legislatore"},
+{"f": "Interpretazione logico-sistematica", "d": "Colloca la norma nel contesto delle altre norme"},
+{"f": "Analogia", "d": "Applica a un caso non previsto la disciplina di casi simili"},
+{"f": "Capacità giuridica", "d": "Essere titolari di diritti e doveri, dalla nascita"},
+{"f": "Capacità di agire", "d": "Compiere validamente da soli atti giuridici, dai 18 anni"},
+{"f": "Interdetto giudiziale", "d": "Per grave infermità di mente agisce tramite un tutore"},
+{"f": "Inabilitato", "d": "Per gli atti straordinari ha bisogno di un curatore"},
+{"f": "Persona giuridica", "d": "Organizzazione riconosciuta come centro autonomo di diritti"},
+{"f": "Autonomia patrimoniale perfetta", "d": "Il patrimonio dell'ente è separato da quello dei soci"},
+{"f": "Popolo", "d": "I cittadini, legati allo Stato dalla cittadinanza"},
+{"f": "Popolazione", "d": "Tutte le persone presenti sul territorio, stranieri compresi"},
+{"f": "Territorio", "d": "Terraferma, acque interne, mare territoriale e spazio aereo"},
+{"f": "Sovranità", "d": "Potere originario e supremo, senza poteri superiori"},
+{"f": "Stato assoluto", "d": "Il sovrano concentra tutti i poteri senza limiti"},
+{"f": "Stato liberale", "d": "Divisione dei poteri, ma voto riservato a pochi"},
+{"f": "Stato democratico", "d": "Suffragio universale, pluralismo, garanzia dei diritti"},
+{"f": "Repubblica parlamentare", "d": "Il Governo deve avere la fiducia del Parlamento"},
+{"f": "Repubblica presidenziale", "d": "Il Presidente eletto dal popolo guida anche il Governo"},
+{"f": "Repubblica semipresidenziale", "d": "Presidente eletto dal popolo più un Primo ministro"},
+{"f": "Monarchia costituzionale", "d": "Il potere del re è limitato da una Costituzione"},
+{"f": "Costituzione rigida", "d": "Si modifica solo con procedimento aggravato (art. 138)"},
+{"f": "Principi fondamentali", "d": "Articoli 1-12 della Costituzione"},
+{"f": "Uguaglianza formale", "d": "Tutti sono uguali davanti alla legge"},
+{"f": "Uguaglianza sostanziale", "d": "La Repubblica rimuove gli ostacoli economici e sociali"},
+{"f": "Riserva di legge", "d": "Una libertà può essere limitata solo dalla legge"},
+{"f": "Libertà personale", "d": "Nessun arresto senza atto motivato del giudice"},
+{"f": "Libertà di circolazione", "d": "Limitabile solo per motivi di sanità o sicurezza"},
+{"f": "Libertà religiosa", "d": "Professare la propria fede, salvo riti contrari al buon costume"},
+{"f": "Libertà di associazione", "d": "Associarsi senza autorizzazione; vietate le segrete"},
+{"f": "Bisogno", "d": "Sensazione di mancanza con il desiderio di soddisfarla"},
+{"f": "Bene economico", "d": "Utile e disponibile in quantità limitata"},
+{"f": "Bene libero", "d": "Disponibile in quantità illimitata, come l'aria"},
+{"f": "Servizio", "d": "Prestazione immateriale che soddisfa un bisogno"},
+{"f": "Ricchezza", "d": "Insieme dei beni e servizi di cui si dispone"},
+{"f": "Domanda", "d": "Quantità che i consumatori vogliono acquistare a ogni prezzo"},
+{"f": "Offerta", "d": "Quantità che i produttori vogliono vendere a ogni prezzo"},
+{"f": "Prezzo di equilibrio", "d": "Prezzo a cui quantità domandata e offerta coincidono"},
+{"f": "Famiglie", "d": "Consumano beni e offrono lavoro e capitale"},
+{"f": "Imprese", "d": "Organizzano i fattori produttivi per produrre"}
 ];
 
 // === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
 const N_ROUNDS=8, PER_ROUND=4, PTS=10;
-const CONFLITTI=[["Uguaglianza formale", "Uguaglianza sostanziale", "Art. 3 Costituzione"], ["Capacità d'agire", "Minore emancipato", "Capacità giuridica"], ["Norma giuridica", "Coattività", "Generalità", "Astrattezza", "Bilateralità"], ["Soggetti economici", "Famiglie", "Imprese"], ["Costituzione", "Costituzione rigida", "Principio gerarchico"], ["Art. 13 Costituzione", "Art. 2 Costituzione"], ["Popolo", "Territorio", "Sovranità", "Art. 1 Costituzione"], ["Decreto-legge", "Decreto legislativo"], ["Bisogno economico", "Bene economico"], ["Diritto pubblico", "Diritto privato"]]; // concetti troppo simili: mai nello stesso round
+const CONFLITTI=[["Costituzione", "Costituzione rigida", "Gerarchia delle fonti"], ["Capacità di agire", "Inabilitato", "Interdetto giudiziale"], ["Libertà personale", "Riserva di legge"], ["Bene economico", "Ricchezza"], ["Popolo", "Sovranità"]]; // concetti troppo simili: mai nello stesso round
 let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildRounds(){
