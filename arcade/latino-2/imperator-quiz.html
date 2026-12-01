@@ -148,7 +148,7 @@ function loadQ(){
   });
   timeLeft=TIMER;
   document.getElementById('timer-bar').style.width='100%';
-  timerInterval=setInterval(()=>{
+  timerInterval=setInterval(()=>{if(document.hidden)return;
     timeLeft=Math.max(0,timeLeft-.1);
     document.getElementById('timer-bar').style.width=`${(timeLeft/TIMER)*100}%`;
     if(timeLeft===0){clearInterval(timerInterval);timeout(q)}

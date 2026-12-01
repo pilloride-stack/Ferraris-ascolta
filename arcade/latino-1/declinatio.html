@@ -288,7 +288,7 @@ function renderFaseNumero(){
 function startTimer(){
   timeLeft=TIMER_SEC;
   document.getElementById('timer-bar').style.width='100%';
-  timerInterval=setInterval(()=>{
+  timerInterval=setInterval(()=>{if(document.hidden)return;
     timeLeft=Math.max(0,timeLeft-0.1);
     document.getElementById('timer-bar').style.width=`${(timeLeft/TIMER_SEC)*100}%`;
     if(timeLeft===0){clearInterval(timerInterval);timeoutAnswer();}

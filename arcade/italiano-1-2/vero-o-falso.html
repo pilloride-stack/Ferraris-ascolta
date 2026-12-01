@@ -130,10 +130,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const DATA=[{"r": 0, "t": "Il mito ha sempre un autore preciso e conosciuto.", "v": false, "c": "Nasce dalla tradizione orale, senza un autore singolo."}, {"r": 0, "t": "Gli aedi erano cantori che componevano poemi oralmente.", "v": true, "c": "I rapsodi invece li recitavano a memoria."}, {"r": 0, "t": "La funzione eziologica del mito spiega l'origine di riti e luoghi.", "v": true, "c": "Eziologia significa ricerca delle cause."}, {"r": 0, "t": "Iliade e Odissea sono attribuite a Virgilio.", "v": false, "c": "Sono attribuite a Omero; Virgilio scrisse l'Eneide."}, {"r": 0, "t": "Il passaggio dal mythos al logos segna la nascita della filosofia.", "v": true, "c": "Avviene in Grecia dal VI secolo a.C."}, {"r": 0, "t": "L'epica è un genere in prosa.", "v": false, "c": "È un genere narrativo in versi."}, {"r": 1, "t": "L'Iliade è composta da 24 libri.", "v": true, "c": "Come l'Odissea."}, {"r": 1, "t": "L'Iliade racconta tutti i dieci anni della guerra di Troia.", "v": false, "c": "Racconta solo un episodio dell'ultimo anno: l'ira di Achille."}, {"r": 1, "t": "Achille è figlio della dea Teti.", "v": true, "c": "E del mortale Peleo."}, {"r": 1, "t": "Ettore uccide Patroclo.", "v": true, "c": "Patroclo indossava le armi di Achille."}, {"r": 1, "t": "Agamennone toglie ad Achille la schiava Criseide.", "v": false, "c": "Gli toglie Briseide, per compensare la perdita di Criseide."}, {"r": 1, "t": "La moglie di Ettore è Andromaca.", "v": true, "c": "Il loro figlio è Astianatte."}, {"r": 2, "t": "Il tema centrale dell'Odissea è il ritorno (nostos).", "v": true, "c": "Il ritorno di Ulisse a Itaca."}, {"r": 2, "t": "Polifemo è figlio di Zeus.", "v": false, "c": "È figlio di Poseidone."}, {"r": 2, "t": "Calipso trattiene Ulisse per sette anni.", "v": true, "c": "Sull'isola di Ogigia."}, {"r": 2, "t": "Circe trasforma i compagni di Ulisse in porci.", "v": true, "c": "Ulisse resiste grazie a un'erba di Hermes."}, {"r": 2, "t": "Davanti alle Sirene Ulisse si tappa le orecchie con la cera.", "v": false, "c": "La cera la usano i compagni; Ulisse si fa legare all'albero per ascoltare."}, {"r": 2, "t": "Il fedele porcaro di Ulisse si chiama Eumeo.", "v": true, "c": "Euriclea è invece la vecchia nutrice."}, {"r": 3, "t": "Virgilio nacque presso Mantova.", "v": true, "c": "Nel 70 a.C."}, {"r": 3, "t": "L'Eneide è composta da 24 libri.", "v": false, "c": "È composta da 12 libri."}, {"r": 3, "t": "La prima metà dell'Eneide richiama l'Odissea.", "v": true, "c": "La seconda metà, la guerra nel Lazio, richiama l'Iliade."}, {"r": 3, "t": "La virtù di Enea è la pietas.", "v": true, "c": "Rispetto per gli dèi, la famiglia e la patria."}, {"r": 3, "t": "Nel libro VI Enea scende nell'Ade con la Sibilla Cumana.", "v": true, "c": "Lì Anchise gli mostra la futura grandezza di Roma."}, {"r": 3, "t": "Priamo viene ucciso da Ettore.", "v": false, "c": "Viene ucciso da Pirro, figlio di Achille."}, {"r": 4, "t": "La novella è una narrazione breve.", "v": true, "c": "Il romanzo invece è più ampio e complesso."}, {"r": 4, "t": "Nel Decameron i giovani raccontano novelle per dieci giorni.", "v": true, "c": "Decameron in greco significa «dieci giorni»."}, {"r": 4, "t": "I narratori del Decameron sono dieci uomini.", "v": false, "c": "Sono sette donne e tre uomini."}, {"r": 4, "t": "Il grande Gatsby fu pubblicato nel 1925.", "v": true, "c": "È ambientato nell'estate del 1922."}, {"r": 4, "t": "Il narratore de Il grande Gatsby è Gatsby stesso.", "v": false, "c": "Il narratore è Nick Carraway."}, {"r": 4, "t": "La luce verde è il simbolo del sogno di Gatsby.", "v": true, "c": "Brilla sul molo di Daisy."}, {"r": 5, "t": "L'endecasillabo ha undici sillabe.", "v": true, "c": "È il verso principe della tradizione italiana."}, {"r": 5, "t": "La rima ABAB si chiama baciata.", "v": false, "c": "ABAB è alternata; la baciata è AABB."}, {"r": 5, "t": "La similitudine è un paragone esplicito introdotto da «come».", "v": true, "c": "La metafora invece è un paragone implicito."}, {"r": 5, "t": "L'ossimoro accosta due termini di significato opposto.", "v": true, "c": "Per esempio «ghiaccio bollente»."}, {"r": 5, "t": "Gli avverbi sono parti variabili del discorso.", "v": false, "c": "Sono invariabili, come preposizioni e congiunzioni."}, {"r": 5, "t": "L'enjambement spezza una frase a cavallo di due versi.", "v": true, "c": "È molto usato nella poesia moderna."}, {"r": 6, "t": "«L'infinito» è scritto in endecasillabi sciolti.", "v": true, "c": "Quindici versi senza rima."}, {"r": 6, "t": "Leopardi nacque a Firenze.", "v": false, "c": "Nacque a Recanati nel 1798."}, {"r": 6, "t": "Pascoli scrisse «X Agosto» in memoria del padre.", "v": true, "c": "Ucciso il 10 agosto 1867."}, {"r": 6, "t": "Ungaretti scrisse «Soldati» in trincea nel 1918.", "v": true, "c": "Nel bosco di Courton, in Francia."}, {"r": 6, "t": "Montale vinse il premio Nobel nel 1975.", "v": true, "c": "Era nato a Genova nel 1896."}, {"r": 6, "t": "Umberto Saba era il poeta di Venezia.", "v": false, "c": "Era il poeta di Trieste."}, {"r": 7, "t": "I promessi sposi è ambientato nella Lombardia del Seicento.", "v": true, "c": "Tra il 1628 e il 1630, sotto gli Spagnoli."}, {"r": 7, "t": "Il modello di Manzoni fu Walter Scott.", "v": true, "c": "Lo scozzese autore di romanzi storici."}, {"r": 7, "t": "Don Abbondio è un curato coraggioso.", "v": false, "c": "È pavido: per paura non celebra il matrimonio."}, {"r": 7, "t": "Fra Cristoforo era un nobile di nome Lodovico.", "v": true, "c": "Si fece frate dopo aver ucciso un uomo in duello."}, {"r": 7, "t": "La prima stesura del romanzo si chiamava Fermo e Lucia.", "v": true, "c": "Fu scritta tra il 1821 e il 1823."}, {"r": 7, "t": "Don Rodrigo si converte prima di morire.", "v": false, "c": "È l'Innominato a convertirsi; don Rodrigo muore di peste."}], ROUNDS=[["Il mito e l'epica", "Mito"], ["L'Iliade", "Iliade"], ["L'Odissea", "Odissea"], ["L'Eneide", "Eneide"], ["Novella e romanzo", "Novella"], ["Metrica e grammatica", "Metrica"], ["I poeti", "Poeti"], ["I promessi sposi", "Manzoni"]], VAL=[100,150,200,250,300,400,500,600], PER=5, T=15, LIVES=3, KEY='vf-tv-italiano12-I e II';
-let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,best=0;
+let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,pausedAt=null,failed=false,best=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 let ac=null;function tone(f,d,t='sine',g=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;o.connect(v);v.connect(ac.destination);const n=ac.currentTime;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
-function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
+function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;failed=false;pausedAt=null;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
  ['lSkip','lTime','lSave'].forEach(i=>$(i).disabled=false);round()}
 function round(){pool=shuffle(DATA.filter(x=>x.r===r));q=0;errsRound=0;
  $('era').textContent=ROUNDS[r][0];ladder();ask(pool.shift())}
@@ -147,23 +147,29 @@ function hud(){$('hP').textContent=fmt(score);$('hS').textContent=streak;$('hR')
  $('lamps').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="lamp ${i<lives?'':'off'}"></i>`).join('')+(shield?' 🛡':'')}
 function ladder(){$('ladder').innerHTML=ROUNDS.map((x,k)=>`<li class="${k===r?'cur':''} ${k<r?'done':''} ${perfect.includes(k)?'perf':''}"><span>${k+1} · ${esc(x[1])}</span><span>${fmt(VAL[k])}</span></li>`).join('');
  const c=$('ladder').querySelector('.cur');if(c&&matchMedia('(max-width:760px)').matches)c.scrollIntoView({inline:'center',block:'nearest'})}
-let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();const tick=now=>{const left=Math.max(0,T-(now-t0)/1000);
+let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();pausedAt=document.hidden?t0:null;const tick=now=>{if(document.hidden||pausedAt!==null){raf=requestAnimationFrame(tick);return}const left=Math.max(0,T-(now-t0)/1000);
  $('tb').style.width=(left/T*100)+'%';$('tb').className=left<4?'low':'';if(left<4&&!hurry){hurry=true;MUS.fast(true)}
  if(left<=0){answer(null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
-function answer(v){if(busy)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
+document.addEventListener('visibilitychange',()=>{
+ if(busy||$('game').hidden)return;
+ const now=performance.now();
+ if(document.hidden){if(pausedAt===null)pausedAt=now;MUS.stop()}
+ else if(pausedAt!==null){t0+=now-pausedAt;pausedAt=null;MUS.start(96+r*6)}
+});
+function answer(v){if(busy||document.hidden)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
  const left=Math.max(0,T-(performance.now()-t0)/1000),ok=v===cur.v;
  ['bV','bF'].forEach(i=>$(i).disabled=true);if(v!==null)$(v?'bV':'bF').classList.add('pick');
  let txt;
  if(ok){streak++;const g=VAL[r]+Math.round(left/T*VAL[r]/2)+Math.min(streak-1,5)*20;score+=g;$('scr').className='screen ok';
   txt=`Esatto, è ${cur.v?'vero':'falso'}! +${fmt(g)}`;say(txt,'ok');MUS.win()}
- else{streak=0;$('scr').className='screen ko';MUS.lose();
+ else{errsRound++;streak=0;$('scr').className='screen ko';MUS.lose();
   const why=v===null?'Tempo scaduto':'Sbagliato';
   if(shield){shield=false;say(`${why}, ma lo scudo ti ha protetto! Era ${cur.v?'vero':'falso'}.`,'ko')}
-  else{errsRound++;lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
+  else{lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
  log.push({x:cur,ok});
  $('corr').innerHTML=`<div class="corr"><b>${cur.v?'Vero':'Falso'}.</b> ${esc(cur.c)}</div>`;hud();
  q++;let lab,id='nx';
- if(lives<0){lives=0;hud();lab='Vedi il risultato';id='fin'}
+ if(lives<0){failed=true;lives=0;hud();lab='Vedi il risultato';id='fin'}
  else if(q>=PER){if(errsRound===0){const b=VAL[r]*2;score+=b;perfect.push(r);hud();say(($('msg').textContent)+` Puntata perfetta! Bonus ★ +${fmt(b)}`,'ok');setTimeout(()=>MUS.big(),700)}
   ladder();lab=r<7?'Prossima puntata':'Vedi il risultato';if(r>=7)id='fin'}
  else lab='Prossima domanda';
@@ -177,12 +183,12 @@ $('act').addEventListener('click',e=>{const id=e.target.id;
  if(id==='fin')finish()});
 $('lSkip').addEventListener('click',()=>{if(busy||!pool.length)return;$('lSkip').disabled=true;ask(pool.shift());say('Ecco un\'altra frase.')});
 $('lTime').addEventListener('click',()=>{if(busy)return;$('lTime').disabled=true;timer();MUS.fast(false);MUS.speed(96+r*6);say('Il cronometro riparte da 15 secondi.')});
-$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non conta.')});
+$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non toglie una vita.')});
 function finish(){MUS.stop();$('game').hidden=true;$('end').hidden=false;cancelAnimationFrame(raf);
  const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
  const right=log.filter(l=>l.ok).length;
  $('endT').textContent=fmt(score)+' punti';
- $('endP').textContent=`${r>=7&&q>=PER&&lives>=0&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
+ $('endP').textContent=`${r>=7&&q>=PER&&!failed&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
  const rows=log.filter(l=>!l.ok||!l.x.v);
  $('rev').innerHTML=rows.map(l=>`<li>${l.x.v?esc(l.x.t)+' <b>(vero)</b>':'<s>'+esc(l.x.t)+'</s>'} → <b>${esc(l.x.c)}</b>${l.ok?'':' <em style="color:#ff8a7a;font-style:normal">(sbagliata)</em>'}</li>`).join('')||'<li>Nessuna: tutte giuste!</li>';
  window.scrollTo({top:0,behavior:'smooth'})}

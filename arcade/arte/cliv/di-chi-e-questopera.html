@@ -179,6 +179,7 @@ const $=id=>document.getElementById(id);
 let qs, cur, pts, streak, errs, shield, timer, timerEl, started, timerStarted;
 let lifeUsed = {fifty:false, time:false, shield:false};
 let wrongs = [];
+const answered = new Map();
 let PRIZES = [];
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -206,6 +207,7 @@ function updateLadder(i){
 }
 
 function startGame(){
+  clearInterval(timer);answered.clear();
   qs = shuffle([...DATA]);
   cur = 0; pts = 0; streak = 0; errs = 0; shield = false;
   lifeUsed = {fifty:false,time:false,shield:false};
@@ -224,7 +226,7 @@ function startGame(){
 function updateScore(){
   $('hP').textContent = pts.toLocaleString('it');
   $('hS').textContent = streak;
-  $('hL').textContent = MAX_ERR - errs;
+  $('hL').textContent = Math.max(0,MAX_ERR - errs);
   $('hR').textContent = Math.max(pts, loadRecord()).toLocaleString('it');
 }
 
@@ -283,16 +285,18 @@ function showQ(){
   $('corr').innerHTML = '';
 
   // se già in cache il browser non scatena onload → gestisci subito
+  if(answered.has(cur)){disableAll();revealCorrect();revealInfo(!answered.get(cur));showNavBtns(false);$('msg').textContent='Opera già affrontata: puoi ripassarla senza modificare il punteggio.';}
   if(img.complete){ img.style.display='block'; frame.querySelector('.loading').hidden=true; if(!timerStarted){timerStarted=true;startTimer();} }
 }
 
 function startTimer(){
+  if(answered.has(cur))return;
   clearInterval(timer);
   let t = TIME;
   timerEl = $('tb');
   timerEl.className = '';
   timerEl.style.width = '100%';
-  timer = setInterval(()=>{
+  timer = setInterval(()=>{if(document.hidden)return;
     t--;
     timerEl.style.width = (t/TIME*100)+'%';
     if(t<=7) timerEl.className='low';
@@ -309,6 +313,8 @@ function showNavBtns(gameOver){
 }
 
 function timeUp(){
+  if(answered.has(cur))return;answered.set(cur,false);disableAll();
+  const timedOut=qs[cur];wrongs.push({opera:timedOut.opera,autore:timedOut.autore,chosen:'Tempo scaduto'});
   const msg = $('msg');
   msg.className = 'msg ko';
   msg.textContent = 'Tempo scaduto!';
@@ -318,11 +324,12 @@ function timeUp(){
   disableAll();
   revealCorrect();
   revealInfo(true);
-  if(errs>=MAX_ERR){ setTimeout(endGame,3000); return; }
+  if(errs>MAX_ERR){ setTimeout(endGame,3000); return; }
   showNavBtns(false);
 }
 
 function answer(i){
+  if(answered.has(cur))return;answered.set(cur,i===qs[cur].ci);disableAll();
   clearInterval(timer);
   const q = qs[cur];
   const btns = document.querySelectorAll('.ch');
@@ -334,7 +341,7 @@ function answer(i){
     streak++;
     const mult = 1 + Math.min(streak-1, 3)*0.5;
     const speedBonus = Math.round((+timerEl.style.width.replace('%','')/100)*150);
-    const base = +(PRIZES[cur]||'0').replace(/\s/g,'').replace('.','') || (cur+1)*500;
+    const base = +(PRIZES[cur]||'0').replace(/\s/g,'').replace(/\./g,'') || (cur+1)*500;
     pts += Math.round(base * mult) + speedBonus;
     updateScore();
     revealInfo(false);
@@ -342,16 +349,16 @@ function answer(i){
   } else {
     btns[i].className = 'ch wrong';
     msg.className = 'msg ko';
+    wrongs.push({opera:q.opera, autore:q.autore, chosen:q.choices[i]});
     if(shield){ msg.textContent = '🛡 Protetto dallo scudo!'; useShield(); return; }
     msg.textContent = '✗ Sbagliato';
     streak = 0;
     errs++;
     updateScore();
     disableAll();
-    wrongs.push({opera:q.opera, autore:q.autore, chosen:q.choices[i]});
     revealCorrect();
     revealInfo(true);
-    if(errs>=MAX_ERR){ setTimeout(endGame,3000); return; }
+    if(errs>MAX_ERR){ setTimeout(endGame,3000); return; }
     showNavBtns(false);
   }
 }
@@ -384,6 +391,7 @@ function nextQ(){
 }
 
 function useShield(){
+  streak=0;disableAll();revealCorrect();revealInfo(true);updateScore();
   shield = false;
   $('lShield').disabled = true;
   $('msg').textContent += ' — lo scudo è stato consumato';
@@ -406,6 +414,7 @@ $('btnBack').addEventListener('click', ()=>{
 
 // ── Aiuti ─────────────────────────────────────────
 $('lFifty').addEventListener('click', ()=>{
+  if(answered.has(cur))return;
   if(lifeUsed.fifty) return;
   lifeUsed.fifty = true;
   $('lFifty').disabled = true;
@@ -418,6 +427,7 @@ $('lFifty').addEventListener('click', ()=>{
 });
 
 $('lTime').addEventListener('click', ()=>{
+  if(answered.has(cur))return;
   if(lifeUsed.time) return;
   lifeUsed.time = true;
   $('lTime').disabled = true;
@@ -426,6 +436,7 @@ $('lTime').addEventListener('click', ()=>{
 });
 
 $('lShield').addEventListener('click', ()=>{
+  if(answered.has(cur))return;
   if(lifeUsed.shield||shield) return;
   lifeUsed.shield = true;
   shield = true;

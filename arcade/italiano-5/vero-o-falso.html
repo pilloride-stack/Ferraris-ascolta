@@ -130,10 +130,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const DATA=[{"r": 0, "t": "Il Romanticismo nasce in Germania e Inghilterra.", "v": true, "c": "Alla fine del Settecento."}, {"r": 0, "t": "I romantici italiani difendono la mitologia classica.", "v": false, "c": "La rifiutano; sono i classicisti a difenderla."}, {"r": 0, "t": "La Lettera semiseria di Grisostomo è di Giovanni Berchet.", "v": true, "c": "È il manifesto del Romanticismo italiano (1816)."}, {"r": 0, "t": "Manzoni si convertì al cattolicesimo tra il 1810 e il 1811.", "v": true, "c": "Insieme alla moglie Enrichetta Blondel."}, {"r": 0, "t": "Adelchi è un romanzo di Manzoni.", "v": false, "c": "È una tragedia storica (1822)."}, {"r": 0, "t": "La «quarantana» è l'edizione definitiva de I promessi sposi.", "v": true, "c": "Del 1840-1842."}, {"r": 1, "t": "Leopardi nacque a Recanati nel 1798.", "v": true, "c": "Da una famiglia nobile ma in difficoltà."}, {"r": 1, "t": "Nel pessimismo storico la natura è matrigna.", "v": false, "c": "Nel pessimismo storico la natura è benigna; diventa matrigna nel pessimismo cosmico."}, {"r": 1, "t": "A Silvia fu scritta a Pisa.", "v": true, "c": "È il primo dei grandi idilli (1828)."}, {"r": 1, "t": "La ginestra è considerata il testamento spirituale di Leopardi.", "v": true, "c": "Scritta nel 1836, ai piedi del Vesuvio."}, {"r": 1, "t": "Le Operette morali sono poesie in rima.", "v": false, "c": "Sono prose filosofiche in forma di dialoghi e racconti."}, {"r": 1, "t": "Lo Zibaldone è un enorme diario intellettuale.", "v": true, "c": "Di circa 4500 pagine."}, {"r": 2, "t": "Il Positivismo fu fondato da Auguste Comte.", "v": true, "c": "Con il Corso di filosofia positiva."}, {"r": 2, "t": "La Scapigliatura nacque a Napoli.", "v": false, "c": "Nacque a Milano, tra il 1860 e il 1880."}, {"r": 2, "t": "Carducci scrisse Pianto antico per il figlio Dante.", "v": true, "c": "Morto a tre anni."}, {"r": 2, "t": "Il Verismo racconta soprattutto le città industriali del Nord.", "v": false, "c": "Racconta soprattutto le campagne del Sud."}, {"r": 2, "t": "I Malavoglia vivono ad Aci Trezza.", "v": true, "c": "Vicino a Catania."}, {"r": 2, "t": "Rosso Malpelo è del 1878.", "v": true, "c": "Segna la svolta verista di Verga."}, {"r": 3, "t": "Il nome «decadenti» viene da una poesia di Verlaine.", "v": true, "c": "Languore, 1883."}, {"r": 3, "t": "I decadenti hanno fiducia nella scienza e nella ragione.", "v": false, "c": "Preferiscono l'intuizione, il sogno, l'irrazionale."}, {"r": 3, "t": "Pascoli fu allievo di Carducci.", "v": true, "c": "All'Università di Bologna."}, {"r": 3, "t": "Il fanciullino di Pascoli è un romanzo.", "v": false, "c": "È un saggio di poetica (1897)."}, {"r": 3, "t": "D'Annunzio nacque a Pescara.", "v": true, "c": "Nel 1863."}, {"r": 3, "t": "Il piacere di D'Annunzio è del 1889.", "v": true, "c": "È il romanzo dell'Estetismo."}, {"r": 4, "t": "Il Manifesto del Futurismo fu pubblicato nel 1909.", "v": true, "c": "Da Marinetti."}, {"r": 4, "t": "Il Futurismo esalta il passato e la tradizione.", "v": false, "c": "Esalta la velocità, la macchina, la modernità."}, {"r": 4, "t": "Italo Svevo è nato a Trieste.", "v": true, "c": "Nel 1861."}, {"r": 4, "t": "La coscienza di Zeno è del 1923.", "v": true, "c": "Si chiude con una profezia apocalittica."}, {"r": 4, "t": "Pirandello nacque a Palermo.", "v": false, "c": "Nacque ad Agrigento (Girgenti), in località Caos."}, {"r": 4, "t": "Sei personaggi in cerca d'autore è un esempio di metateatro.", "v": true, "c": "È del 1921."}, {"r": 5, "t": "Ungaretti nacque ad Alessandria d'Egitto.", "v": true, "c": "Nel 1888."}, {"r": 5, "t": "Il porto sepolto fu stampato in migliaia di copie.", "v": false, "c": "Fu stampato in sole 80 copie, nel 1916."}, {"r": 5, "t": "L'Ermetismo si sviluppa negli anni Trenta.", "v": true, "c": "Soprattutto a Firenze."}, {"r": 5, "t": "Quasimodo nacque a Modica.", "v": true, "c": "In Sicilia, nel 1901."}, {"r": 5, "t": "Il vero nome di Saba era Umberto Poli.", "v": true, "c": "Nato a Trieste nel 1883."}, {"r": 5, "t": "Il Canzoniere di Saba ebbe una sola edizione.", "v": false, "c": "Ebbe tre edizioni: 1921, 1945 e 1961."}, {"r": 6, "t": "Ossi di seppia fu pubblicato nel 1925.", "v": true, "c": "Dall'editore Piero Gobetti."}, {"r": 6, "t": "Montale aderì al fascismo.", "v": false, "c": "Firmò il Manifesto degli intellettuali antifascisti."}, {"r": 6, "t": "Le occasioni è del 1939.", "v": true, "c": "Con la figura della donna-angelo Clizia."}, {"r": 6, "t": "Montale nacque a Genova.", "v": true, "c": "Nel 1896."}, {"r": 6, "t": "Satura segna una svolta verso un tono colloquiale e ironico.", "v": true, "c": "È del 1971."}, {"r": 6, "t": "Montale studiò lettere all'università.", "v": false, "c": "Fece studi tecnici e si formò da autodidatta."}, {"r": 7, "t": "Roma città aperta è un film di Rossellini.", "v": true, "c": "Del 1945, simbolo del Neorealismo."}, {"r": 7, "t": "Primo Levi era un medico.", "v": false, "c": "Era un chimico."}, {"r": 7, "t": "La tregua racconta il ritorno da Auschwitz.", "v": true, "c": "È del 1963."}, {"r": 7, "t": "Calvino nacque in Liguria.", "v": false, "c": "Nacque a Cuba e crebbe a Sanremo."}, {"r": 7, "t": "Il sentiero dei nidi di ragno è del 1947.", "v": true, "c": "La Resistenza vista con gli occhi di un bambino."}, {"r": 7, "t": "Le Lezioni americane sono uscite dopo la morte di Calvino.", "v": true, "c": "Nel 1988."}], ROUNDS=[["Romanticismo e Manzoni", "Manzoni"], ["Leopardi", "Leopardi"], ["Positivismo e Verismo", "Verismo"], ["Decadentismo, Pascoli e D'Annunzio", "Decadentismo"], ["Futurismo, Svevo e Pirandello", "Pirandello"], ["Ungaretti, Quasimodo e Saba", "Ungaretti"], ["Montale", "Montale"], ["Neorealismo, Levi e Calvino", "Calvino"]], VAL=[100,150,200,250,300,400,500,600], PER=5, T=15, LIVES=3, KEY='vf-tv-italiano5-V';
-let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,best=0;
+let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,pausedAt=null,failed=false,best=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 let ac=null;function tone(f,d,t='sine',g=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;o.connect(v);v.connect(ac.destination);const n=ac.currentTime;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
-function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
+function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;failed=false;pausedAt=null;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
  ['lSkip','lTime','lSave'].forEach(i=>$(i).disabled=false);round()}
 function round(){pool=shuffle(DATA.filter(x=>x.r===r));q=0;errsRound=0;
  $('era').textContent=ROUNDS[r][0];ladder();ask(pool.shift())}
@@ -147,23 +147,29 @@ function hud(){$('hP').textContent=fmt(score);$('hS').textContent=streak;$('hR')
  $('lamps').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="lamp ${i<lives?'':'off'}"></i>`).join('')+(shield?' 🛡':'')}
 function ladder(){$('ladder').innerHTML=ROUNDS.map((x,k)=>`<li class="${k===r?'cur':''} ${k<r?'done':''} ${perfect.includes(k)?'perf':''}"><span>${k+1} · ${esc(x[1])}</span><span>${fmt(VAL[k])}</span></li>`).join('');
  const c=$('ladder').querySelector('.cur');if(c&&matchMedia('(max-width:760px)').matches)c.scrollIntoView({inline:'center',block:'nearest'})}
-let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();const tick=now=>{const left=Math.max(0,T-(now-t0)/1000);
+let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();pausedAt=document.hidden?t0:null;const tick=now=>{if(document.hidden||pausedAt!==null){raf=requestAnimationFrame(tick);return}const left=Math.max(0,T-(now-t0)/1000);
  $('tb').style.width=(left/T*100)+'%';$('tb').className=left<4?'low':'';if(left<4&&!hurry){hurry=true;MUS.fast(true)}
  if(left<=0){answer(null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
-function answer(v){if(busy)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
+document.addEventListener('visibilitychange',()=>{
+ if(busy||$('game').hidden)return;
+ const now=performance.now();
+ if(document.hidden){if(pausedAt===null)pausedAt=now;MUS.stop()}
+ else if(pausedAt!==null){t0+=now-pausedAt;pausedAt=null;MUS.start(96+r*6)}
+});
+function answer(v){if(busy||document.hidden)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
  const left=Math.max(0,T-(performance.now()-t0)/1000),ok=v===cur.v;
  ['bV','bF'].forEach(i=>$(i).disabled=true);if(v!==null)$(v?'bV':'bF').classList.add('pick');
  let txt;
  if(ok){streak++;const g=VAL[r]+Math.round(left/T*VAL[r]/2)+Math.min(streak-1,5)*20;score+=g;$('scr').className='screen ok';
   txt=`Esatto, è ${cur.v?'vero':'falso'}! +${fmt(g)}`;say(txt,'ok');MUS.win()}
- else{streak=0;$('scr').className='screen ko';MUS.lose();
+ else{errsRound++;streak=0;$('scr').className='screen ko';MUS.lose();
   const why=v===null?'Tempo scaduto':'Sbagliato';
   if(shield){shield=false;say(`${why}, ma lo scudo ti ha protetto! Era ${cur.v?'vero':'falso'}.`,'ko')}
-  else{errsRound++;lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
+  else{lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
  log.push({x:cur,ok});
  $('corr').innerHTML=`<div class="corr"><b>${cur.v?'Vero':'Falso'}.</b> ${esc(cur.c)}</div>`;hud();
  q++;let lab,id='nx';
- if(lives<0){lives=0;hud();lab='Vedi il risultato';id='fin'}
+ if(lives<0){failed=true;lives=0;hud();lab='Vedi il risultato';id='fin'}
  else if(q>=PER){if(errsRound===0){const b=VAL[r]*2;score+=b;perfect.push(r);hud();say(($('msg').textContent)+` Puntata perfetta! Bonus ★ +${fmt(b)}`,'ok');setTimeout(()=>MUS.big(),700)}
   ladder();lab=r<7?'Prossima puntata':'Vedi il risultato';if(r>=7)id='fin'}
  else lab='Prossima domanda';
@@ -177,12 +183,12 @@ $('act').addEventListener('click',e=>{const id=e.target.id;
  if(id==='fin')finish()});
 $('lSkip').addEventListener('click',()=>{if(busy||!pool.length)return;$('lSkip').disabled=true;ask(pool.shift());say('Ecco un\'altra frase.')});
 $('lTime').addEventListener('click',()=>{if(busy)return;$('lTime').disabled=true;timer();MUS.fast(false);MUS.speed(96+r*6);say('Il cronometro riparte da 15 secondi.')});
-$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non conta.')});
+$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non toglie una vita.')});
 function finish(){MUS.stop();$('game').hidden=true;$('end').hidden=false;cancelAnimationFrame(raf);
  const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
  const right=log.filter(l=>l.ok).length;
  $('endT').textContent=fmt(score)+' punti';
- $('endP').textContent=`${r>=7&&q>=PER&&lives>=0&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
+ $('endP').textContent=`${r>=7&&q>=PER&&!failed&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
  const rows=log.filter(l=>!l.ok||!l.x.v);
  $('rev').innerHTML=rows.map(l=>`<li>${l.x.v?esc(l.x.t)+' <b>(vero)</b>':'<s>'+esc(l.x.t)+'</s>'} → <b>${esc(l.x.c)}</b>${l.ok?'':' <em style="color:#ff8a7a;font-style:normal">(sbagliata)</em>'}</li>`).join('')||'<li>Nessuna: tutte giuste!</li>';
  window.scrollTo({top:0,behavior:'smooth'})}
