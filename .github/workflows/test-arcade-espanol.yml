@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Ricostruisce la banca spagnola
+        run: python3 tools/build_secret_bank_es.py
       - name: Test contenuti, localizzazione e meccaniche
         run: |
           node tools/test_arcade_espanol.cjs
