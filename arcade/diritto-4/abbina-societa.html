@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abbina la Società · Classe IV</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1f52;--c1:#1a3a7c;--c2:#1e4494;--c3:#2d5bbf;--gold:#c8d400;--gold2:#dfe840;--white:#ffffff;--muted:#7a9acb;--ok:#10b981;--ko:#ef4444;--glass:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.09);}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--bg);color:var(--white);display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+.bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.bg-layer::before{content:'';position:absolute;width:200vmax;height:200vmax;top:50%;left:50%;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0%,rgba(26,58,124,.14) 10%,transparent 20%,rgba(200,212,0,.05) 35%,transparent 45%,rgba(26,58,124,.12) 60%,transparent 70%,rgba(200,212,0,.04) 85%,transparent 100%);animation:spin 30s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:rgba(26,58,124,.7);top:-120px;left:-120px;}
+.orb2{width:380px;height:380px;background:rgba(200,212,0,.12);bottom:-80px;right:-80px;animation-delay:-3s;}
+.orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-24px);}}
+.bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;flex:1;}
+.topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
+.header{padding:22px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.logo-row{display:flex;flex-direction:column;gap:6px;}
+.pill-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(200,212,0,.12);border:1px solid rgba(200,212,0,.3);font-size:.68rem;font-weight:700;letter-spacing:1.5px;color:var(--gold2);text-transform:uppercase;}
+.game-name{font-family:Inter,sans-serif;font-weight:900;font-size:2.2rem;letter-spacing:-1.5px;line-height:.9;color:var(--white);}
+.game-name em{font-style:normal;color:var(--gold);}
+.subtitle{font-size:.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.score-block{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.score-num{font-family:Inter,sans-serif;font-size:2.6rem;font-weight:900;line-height:1;color:var(--gold);}
+.score-label{font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.prog-wrap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:14px;}
+.prog-dot{height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s;}
+.prog-dot.done{background:var(--c3);} .prog-dot.current{background:var(--gold);}
+.round-info{text-align:center;font-size:.75rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.card-col{display:flex;flex-direction:column;gap:8px;}
+.m-card{padding:13px 14px;border-radius:14px;border:2px solid;cursor:pointer;font-size:.82rem;font-weight:600;line-height:1.4;transition:all .15s;background:var(--glass);}
+.m-card.fonte{border-color:rgba(200,212,0,.2);color:#e8f080;}
+.m-card.defi{border-color:var(--glass-border);color:var(--muted);}
+.m-card.fonte:hover{border-color:rgba(200,212,0,.5);background:rgba(200,212,0,.07);}
+.m-card.defi:hover{border-color:rgba(255,255,255,.18);color:var(--white);}
+.m-card.selected{border-color:var(--gold);background:rgba(200,212,0,.12);color:var(--white);box-shadow:0 0 16px rgba(200,212,0,.2);}
+.m-card.matched-ok{border-color:var(--ok);background:rgba(16,185,129,.1);color:#6ee7b7;cursor:default;pointer-events:none;opacity:.7;}
+.m-card.matched-ko{border-color:var(--ko);background:rgba(239,68,68,.1);color:#fca5a5;animation:shake .3s;cursor:default;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.feedback-line{text-align:center;font-size:.82rem;font-weight:600;min-height:28px;padding:6px;border-radius:8px;margin-bottom:12px;}
+.feedback-line.ok{color:#6ee7b7;background:rgba(16,185,129,.08);}
+.feedback-line.ko{color:#fca5a5;background:rgba(239,68,68,.06);}
+.bottom{display:flex;align-items:center;justify-content:space-between;}
+.flags{display:flex;align-items:center;gap:8px;}
+.flags span{font-size:1.3rem;}
+.school{font-size:.68rem;color:rgba(100,130,160,.4);letter-spacing:.5px;display:block;margin-top:2px;}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;transition:all .15s;}
+.back-link:hover{background:rgba(255,255,255,.08);color:var(--white);}
+.btn-cta{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:12px 22px;font-family:Lexend,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.25);transition:all .15s;}
+.btn-cta:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px);}
+.btn-cta:disabled{opacity:.35;cursor:default;transform:none;}
+.end-screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:32px 0;}
+.end-trophy{font-size:4rem;animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.15);}100%{transform:scale(1);}}
+.end-title{font-family:Inter,sans-serif;font-weight:900;font-size:2rem;letter-spacing:-1.5px;}
+.end-score{font-family:Inter,sans-serif;font-size:3.5rem;font-weight:900;color:var(--gold);letter-spacing:-2px;}
+.end-rank{font-size:1rem;font-weight:600;color:var(--muted);margin-top:-8px;}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px;}
+.stat-box{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:16px;text-align:center;}
+.stat-n{font-family:Inter,sans-serif;font-size:1.8rem;font-weight:900;color:var(--gold);}
+.stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
+.btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
+.btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="topbar"></div>
+<div class="wrap">
+  <div class="header">
+    <div class="logo-row">
+      <div class="pill-tag">🔗 Abbinamento</div>
+      <div class="game-name">Abbina la <em>Società</em></div>
+      <div class="subtitle">★ · Classe IV · Impresa e società</div>
+    </div>
+    <div class="score-block">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">punti</div>
+    </div>
+  </div>
+
+  <div id="gameArea">
+    <div class="prog-wrap" id="progWrap"></div>
+    <div class="round-info" id="roundInfo">Round 1 di 10 — abbina concetto e definizione</div>
+    <div class="match-grid">
+      <div class="card-col" id="fontiCol"></div>
+      <div class="card-col" id="defiCol"></div>
+    </div>
+    <div class="feedback-line" id="fbLine"></div>
+    <div class="bottom">
+      <div class="flags"><a class="back-link" href="https://episodi.galileoferraris.com/arcade/diritto-2/index.html">← Menu</a><span>🇮🇹</span><span>🇪🇺</span><span class="school">Galileo Ferraris · Trieste</span></div>
+      <button class="btn-cta" id="btnNext" disabled onclick="nextRound()">Continua →</button>
+    </div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <div class="end-trophy" id="endTrophy">🏛</div>
+    <div class="end-title">Partita completata!</div>
+    <div class="end-score" id="endScore">0</div>
+    <div class="end-rank" id="endRank">Rango: Apprendista</div>
+    <div class="end-stats">
+      <div class="stat-box"><div class="stat-n" id="statCorr">0</div><div class="stat-l">✓ Corretti</div></div>
+      <div class="stat-box"><div class="stat-n" id="statErr">0</div><div class="stat-l">✗ Errori</div></div>
+      <div class="stat-box"><div class="stat-n" id="statRounds">10</div><div class="stat-l">🔗 Round</div></div>
+      <div class="stat-box"><div class="stat-n" id="statAcc">0%</div><div class="stat-l">🎯 Precisione</div></div>
+    </div>
+    <button class="btn-restart" onclick="restart()">🎮 Gioca ancora</button>
+  </div>
+</div>
+
+<script>
+const BANCO=[
+{"f": "Art. 41 Cost.", "d": "L'iniziativa economica privata è libera"},
+{"f": "Imprenditore", "d": "Esercita professionalmente un'attività economica organizzata"},
+{"f": "Professionalità", "d": "Esercizio abituale e non occasionale dell'attività"},
+{"f": "Economicità", "d": "Metodo che mira almeno a coprire i costi con i ricavi"},
+{"f": "Imprenditore agricolo", "d": "Coltiva il fondo, alleva animali, cura i boschi"},
+{"f": "Piccolo imprenditore", "d": "Lavora prevalentemente con il lavoro proprio e dei familiari"},
+{"f": "Imprenditore commerciale", "d": "Industria, intermediazione, trasporti, banche, assicurazioni"},
+{"f": "Registro delle imprese", "d": "Iscrizione obbligatoria per tutti gli imprenditori"},
+{"f": "Azienda", "d": "Complesso dei beni organizzati per l'esercizio dell'impresa"},
+{"f": "Avviamento", "d": "Bene immateriale dell'azienda"},
+{"f": "Ditta", "d": "Nome con cui l'imprenditore esercita l'attività"},
+{"f": "Insegna", "d": "Segno distintivo dei locali dell'impresa"},
+{"f": "Marchio", "d": "Segno distintivo dei prodotti o servizi"},
+{"f": "Concorrenza sleale", "d": "Atti contrari alla correttezza professionale (art. 2598)"},
+{"f": "Antitrust (AGCM)", "d": "Autorità indipendente che tutela la concorrenza dal 1990"},
+{"f": "Contratto di società", "d": "Conferimenti per un'attività comune, per dividere gli utili"},
+{"f": "Conferimenti", "d": "Beni o servizi che formano il patrimonio iniziale"},
+{"f": "Intuitus personae", "d": "Rapporto di fiducia tra i soci delle società di persone"},
+{"f": "Società semplice", "d": "Solo attività non commerciali, come quella agricola"},
+{"f": "S.n.c.", "d": "Tutti i soci rispondono illimitatamente e solidalmente"},
+{"f": "S.a.s.", "d": "Soci accomandatari e soci accomandanti"},
+{"f": "Socio accomandante", "d": "Risponde nei limiti della quota e non amministra"},
+{"f": "S.p.A.", "d": "Capitale diviso in azioni, adatta a raccogliere grandi capitali"},
+{"f": "S.r.l.", "d": "Capitale diviso in quote, struttura più snella"},
+{"f": "S.a.p.a.", "d": "Società di capitali con accomandatari, modello raro"},
+{"f": "Assemblea dei soci", "d": "Organo deliberativo della S.p.A."},
+{"f": "Collegio sindacale", "d": "Organo di controllo della S.p.A."},
+{"f": "Conto economico", "d": "Costi e ricavi, con l'utile o la perdita"},
+{"f": "Stato patrimoniale", "d": "Attività, passività e patrimonio netto"},
+{"f": "Nota integrativa", "d": "Illustra e commenta i dati del bilancio"},
+{"f": "Macroeconomia", "d": "Studia il sistema economico nel suo complesso"},
+{"f": "Keynes", "d": "Teoria generale (1936), dopo la Grande Depressione"},
+{"f": "Lavoro subordinato", "d": "Alle dipendenze e sotto la direzione dell'imprenditore"},
+{"f": "Lavoro autonomo", "d": "Organizza da sé mezzi e lavoro, assumendone il rischio"},
+{"f": "Legge Biagi", "d": "2003: più tipologie di contratti flessibili"},
+{"f": "Riforma Fornero", "d": "2012: licenziamenti e ammortizzatori sociali"},
+{"f": "Jobs Act", "d": "2014-2015: contratto a tutele crescenti"},
+{"f": "BCE", "d": "Decide la politica monetaria dell'area euro"},
+{"f": "Disoccupazione frizionale", "d": "Tempo fisiologico per trovare un nuovo impiego"},
+{"f": "Disoccupazione strutturale", "d": "Competenze richieste diverse da quelle possedute"},
+{"f": "Disoccupazione ciclica", "d": "Legata alle fasi di recessione"},
+{"f": "Inflazione da domanda", "d": "La domanda aggregata supera la capacità produttiva"},
+{"f": "Inflazione da costi", "d": "Aumenti di materie prime, energia e lavoro passano sui prezzi"}
+];
+
+// === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
+const N_ROUNDS=8, PER_ROUND=4, PTS=15;
+const CONFLITTI=[["Imprenditore", "Professionalità", "Economicità"], ["Ditta", "Insegna", "Marchio"], ["S.a.s.", "Socio accomandante", "S.a.p.a."], ["S.p.A.", "Assemblea dei soci", "Collegio sindacale"], ["Azienda", "Avviamento"], ["Concorrenza sleale", "Antitrust (AGCM)"], ["Lavoro subordinato", "Lavoro autonomo"], ["Contratto di società", "Conferimenti"], ["Imprenditore agricolo", "Società semplice"]]; // concetti troppo simili: mai nello stesso round
+let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildRounds(){
+  const pool=shuffle([...BANCO]);const out=[];
+  for(let r=0;r<N_ROUNDS;r++){
+    const set=[];
+    for(let k=0;k<pool.length&&set.length<PER_ROUND;k++){
+      const f=pool[k].f;
+      if(set.some(x=>CONFLITTI.some(g=>g.includes(x.f)&&g.includes(f))))continue;
+      set.push(pool.splice(k,1)[0]);k--;
+    }
+    while(set.length<PER_ROUND&&pool.length)set.push(pool.shift());
+    out.push(set);
+  }
+  return out;
+}
+function buildProgress(){
+  const w=document.getElementById('progWrap');w.innerHTML='';w.style.gridTemplateColumns=`repeat(${N_ROUNDS},1fr)`;
+  for(let i=0;i<N_ROUNDS;i++){const d=document.createElement('div');d.className='prog-dot'+(i<ri?' done':i===ri?' current':'');w.appendChild(d);}
+}
+function setMsg(cls,t){const m=document.getElementById('fbLine');m.className=(c=>'feedback-line'+(c?' '+c:''))(cls);m.textContent=t;}
+function loadRound(){
+  buildProgress();done=0;sel={L:null,R:null};busy=false;
+  const set=rounds[ri];
+  document.getElementById('roundInfo').textContent=`Round ${ri+1} di ${N_ROUNDS} — abbina tutte le ${set.length} coppie`;
+  document.getElementById('btnNext').disabled=true;setMsg('','');
+  const L=document.getElementById('fontiCol'),R=document.getElementById('defiCol');L.innerHTML='';R.innerHTML='';
+  shuffle(set.map((p,i)=>({t:'🏢 '+p.f,i}))).forEach(o=>L.appendChild(mk(o,'L')));
+  shuffle(set.map((p,i)=>({t:p.d,i}))).forEach(o=>R.appendChild(mk(o,'R')));
+}
+function mk(o,side){
+  const c=document.createElement('div');c.className=side==='L'?'m-card fonte':'m-card defi';c.textContent=o.t;c.dataset.i=o.i;
+  c.addEventListener('click',()=>pick(c,side));return c;
+}
+function pick(el,side){
+  if(busy||el.classList.contains('matched-ok'))return;
+  const col=el.parentElement;col.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');sel[side]=el;
+  if(sel.L&&sel.R)check();
+}
+function check(){
+  const a=sel.L,b=sel.R;sel={L:null,R:null};
+  if(a.dataset.i===b.dataset.i){
+    [a,b].forEach(x=>{x.classList.remove('selected');x.classList.add('matched-ok','disabled');});
+    correct++;done++;score+=PTS;document.getElementById('scoreNum').textContent=score;
+    const tot=rounds[ri].length;
+    if(done>=tot){setMsg('ok',`✅ Round completato! +${PTS*tot} punti`);document.getElementById('btnNext').disabled=false;}
+    else setMsg('ok',`✅ Giusto! +${PTS} — mancano ${tot-done} coppie`);
+  } else {
+    errors++;busy=true;
+    [a,b].forEach(x=>x.classList.add('matched-ko'));
+    setMsg('ko','❌ Non corrispondono — riprova!');
+    setTimeout(()=>{[a,b].forEach(x=>x.classList.remove('matched-ko','selected'));busy=false;setMsg('','');},700);
+  }
+}
+function nextRound(){ri++;if(ri>=N_ROUNDS){endGame();return;}loadRound();}
+function endGame(){
+  document.getElementById('gameArea').style.display='none';
+  const es=document.getElementById('endScreen');es.style.display='flex';
+  const acc=Math.round(correct/(correct+errors)*100||0);
+  const rank=acc>=90?['🌟','🌟 Notaio d’oro']:acc>=70?['🏛','🏛 Giurista']:['📚','📚 Apprendista'];
+  document.getElementById('endScore').textContent=score;
+  document.getElementById('endRank').textContent=rank[1];
+  document.getElementById('endTrophy').textContent=rank[0];
+  document.getElementById('statCorr').textContent=correct;
+  document.getElementById('statErr').textContent=errors;
+  document.getElementById('statRounds').textContent=N_ROUNDS;
+  document.getElementById('statAcc').textContent=acc+'%';
+}
+function restart(){
+  score=0;correct=0;errors=0;ri=0;
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('endScreen').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  rounds=buildRounds();loadRound();
+}
+rounds=buildRounds();loadRound();
+</script>
+</body>
+</html>

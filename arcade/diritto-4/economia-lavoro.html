@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economia e Lavoro · Classe IV</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1f52;--c1:#1a3a7c;--c2:#1e4494;--c3:#2d5bbf;--gold:#c8d400;--gold2:#dfe840;--white:#ffffff;--muted:#7a9acb;--ok:#10b981;--ko:#ef4444;--glass:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.09);}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--bg);color:var(--white);display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+.bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.bg-layer::before{content:'';position:absolute;width:200vmax;height:200vmax;top:50%;left:50%;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0%,rgba(26,58,124,.14) 10%,transparent 20%,rgba(200,212,0,.05) 35%,transparent 45%,rgba(26,58,124,.12) 60%,transparent 70%,rgba(200,212,0,.04) 85%,transparent 100%);animation:spin 30s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:rgba(26,58,124,.7);top:-120px;left:-120px;}
+.orb2{width:380px;height:380px;background:rgba(200,212,0,.12);bottom:-80px;right:-80px;animation-delay:-3s;}
+.orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-24px);}}
+.bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;flex:1;}
+.topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
+.header{padding:22px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.logo-row{display:flex;flex-direction:column;gap:6px;}
+.pill-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(200,212,0,.12);border:1px solid rgba(200,212,0,.3);font-size:.68rem;font-weight:700;letter-spacing:1.5px;color:var(--gold2);text-transform:uppercase;}
+.game-name{font-family:Inter,sans-serif;font-weight:900;font-size:2.2rem;letter-spacing:-1.5px;line-height:.9;color:var(--white);}
+.game-name em{font-style:normal;color:var(--gold);}
+.subtitle{font-size:.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.score-block{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.score-num{font-family:Inter,sans-serif;font-size:2.6rem;font-weight:900;line-height:1;color:var(--gold);}
+.score-label{font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.prog-wrap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:14px;}
+.prog-dot{height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s;}
+.prog-dot.done{background:var(--c3);} .prog-dot.current{background:var(--gold);}
+.scenario{position:relative;background:linear-gradient(135deg,rgba(45,91,191,.18),rgba(200,212,0,.07));border:1px solid rgba(200,212,0,.18);border-radius:18px;padding:16px 18px;margin-bottom:14px;overflow:hidden;}
+.scenario::after{content:'';position:absolute;top:0;left:18px;right:18px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.35;}
+.scenario-label{font-size:.68rem;font-weight:700;letter-spacing:2px;color:var(--gold2);text-transform:uppercase;margin-bottom:8px;}
+.scenario-text{font-size:.9rem;font-weight:600;line-height:1.6;color:#d0d8f8;}
+.qcard{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:22px 18px;margin-bottom:16px;}
+.q-num{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.q-text{font-size:1rem;font-weight:700;line-height:1.6;margin-bottom:18px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;font-size:.85rem;font-weight:600;line-height:1.45;transition:all .15s;text-align:left;}
+.opt:hover:not(:disabled){border-color:rgba(200,212,0,.3);background:rgba(200,212,0,.06);}
+.opt .key{flex-shrink:0;width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;font-size:.7rem;font-weight:900;color:var(--muted);background:rgba(255,255,255,.04);}
+.opt.correct{border-color:var(--ok);background:rgba(16,185,129,.12);}
+.opt.correct .key{border-color:var(--ok);color:var(--ok);}
+.opt.wrong{border-color:var(--ko);background:rgba(239,68,68,.08);opacity:.7;}
+.opt.wrong .key{border-color:var(--ko);color:var(--ko);}
+.opt:disabled{cursor:default;color:#ffffff;}
+.streak-row{display:flex;gap:5px;margin-bottom:14px;}
+.s-dot{width:28px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);transition:all .3s;}
+.s-dot.on{background:var(--gold);box-shadow:0 0 8px rgba(200,212,0,.5);}
+.bottom{display:flex;align-items:center;justify-content:space-between;}
+.flags{display:flex;align-items:center;gap:8px;}
+.flags span{font-size:1.3rem;}
+.school{font-size:.68rem;color:rgba(100,130,160,.4);letter-spacing:.5px;display:block;margin-top:2px;}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;transition:all .15s;}
+.back-link:hover{background:rgba(255,255,255,.08);color:var(--white);}
+.btn-cta{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:12px 22px;font-family:Lexend,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.25);transition:all .15s;}
+.btn-cta:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px);}
+.btn-cta:disabled{opacity:.35;cursor:default;transform:none;}
+.end-screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:32px 0;}
+.end-trophy{font-size:4rem;animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.15);}100%{transform:scale(1);}}
+.end-title{font-family:Inter,sans-serif;font-weight:900;font-size:2rem;letter-spacing:-1.5px;}
+.end-score{font-family:Inter,sans-serif;font-size:3.5rem;font-weight:900;color:var(--gold);letter-spacing:-2px;}
+.end-rank{font-size:1rem;font-weight:600;color:var(--muted);margin-top:-8px;}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px;}
+.stat-box{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:16px;text-align:center;}
+.stat-n{font-family:Inter,sans-serif;font-size:1.8rem;font-weight:900;color:var(--gold);}
+.stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
+.btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
+.btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="topbar"></div>
+<div class="wrap">
+  <div class="header">
+    <div class="logo-row">
+      <div class="pill-tag">📊 Scenario</div>
+      <div class="game-name">Economia<em>Lavoro</em></div>
+      <div class="subtitle">★ · Classe IV · Lavoro · Moneta · Inflazione</div>
+    </div>
+    <div class="score-block">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">punti</div>
+    </div>
+  </div>
+
+  <div id="gameArea">
+    <div class="prog-wrap" id="progWrap"></div>
+    <div class="streak-row" id="streakRow"></div>
+    <div class="scenario"><div class="scenario-label">📊 Scenario economico</div><div class="scenario-text" id="scenarioText"></div></div>
+    <div class="qcard">
+      <div class="q-num" id="qNum">Domanda 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="optsArea"></div>
+    </div>
+    <div class="bottom">
+      <div class="flags"><a class="back-link" href="https://episodi.galileoferraris.com/arcade/diritto-2/index.html">← Menu</a><span>🇮🇹</span><span>🇪🇺</span><span class="school">Galileo Ferraris · Trieste</span></div>
+      <button class="btn-cta" id="btnNext" disabled onclick="nextQ()">Continua →</button>
+    </div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <div class="end-trophy" id="endTrophy">📊</div>
+    <div class="end-title">Partita completata!</div>
+    <div class="end-score" id="endScore">0</div>
+    <div class="end-rank" id="endRank">Rango: Stagista</div>
+    <div class="end-stats">
+      <div class="stat-box"><div class="stat-n" id="statCorr">0</div><div class="stat-l">✓ Corrette</div></div>
+      <div class="stat-box"><div class="stat-n" id="statStreak">0</div><div class="stat-l">🔥 Max streak</div></div>
+      <div class="stat-box"><div class="stat-n" id="statBonus">0</div><div class="stat-l">⚡ Bonus streak</div></div>
+      <div class="stat-box"><div class="stat-n" id="statAcc">0%</div><div class="stat-l">🎯 Precisione</div></div>
+    </div>
+    <button class="btn-restart" onclick="restart()">🎮 Gioca ancora</button>
+  </div>
+</div>
+
+<script>
+const BANCO=[
+{"sc": "Un economista studia il comportamento di una singola gelateria e dei suoi clienti.", "q": "Si occupa di:", "o": ["Microeconomia", "Macroeconomia", "Diritto commerciale", "Contabilità pubblica"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "Un economista studia PIL, disoccupazione e inflazione di tutta l'Italia.", "q": "Si occupa di:", "o": ["Macroeconomia", "Microeconomia", "Diritto di famiglia", "Storia del pensiero"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "Negli anni Trenta la Grande Depressione fa crollare produzione e occupazione.", "q": "Quale economista scrisse in quel periodo la Teoria generale?", "o": ["John Maynard Keynes", "Adam Smith, il padre dei classici", "David Ricardo", "Karl Marx"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "Un'impresa cerca 10 nuovi magazzinieri.", "q": "L'impresa esprime:", "o": ["Domanda di lavoro", "Offerta di lavoro", "Offerta di moneta", "Domanda di beni"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "Giulia invia il curriculum a diverse aziende.", "q": "Giulia esprime:", "o": ["Offerta di lavoro", "Domanda di lavoro", "Domanda di moneta", "Offerta di beni"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "I salari di un settore sono fissati da un contratto collettivo nazionale.", "q": "È un esempio di:", "o": ["Rigidità del mercato del lavoro", "Concorrenza perfetta tra i lavoratori", "Inflazione da domanda", "Disoccupazione frizionale"], "c": 0, "s": "§19 Macroeconomia e lavoro"},
+{"sc": "Marco lavora in fabbrica con orari e mansioni decisi dal datore di lavoro.", "q": "Il suo è un lavoro:", "o": ["Subordinato", "Autonomo", "Occasionale", "Agricolo"], "c": 0, "s": "§20 Contratto di lavoro"},
+{"sc": "Un grafico freelance sceglie da solo orari, strumenti e clienti, assumendosi il rischio.", "q": "Il suo è un lavoro:", "o": ["Autonomo", "Subordinato", "Pubblico", "Dipendente"], "c": 0, "s": "§20 Contratto di lavoro"},
+{"sc": "Nel 2003 una legge introduce il lavoro a progetto e il lavoro intermittente.", "q": "Di quale intervento si tratta?", "o": ["Legge Biagi", "Riforma Fornero", "Jobs Act", "Legge 151/1975"], "c": 0, "s": "§20 Contratto di lavoro"},
+{"sc": "Nel 2012 vengono riviste le regole sui licenziamenti e sugli ammortizzatori sociali.", "q": "Di quale intervento si tratta?", "o": ["Riforma Fornero", "Legge Biagi", "Jobs Act", "Legge Antitrust"], "c": 0, "s": "§20 Contratto di lavoro"},
+{"sc": "Un neoassunto firma un contratto a tutele crescenti.", "q": "Questo contratto è stato introdotto da:", "o": ["Jobs Act", "Legge Biagi", "Riforma Fornero", "Codice civile del 1942"], "c": 0, "s": "§20 Contratto di lavoro"},
+{"sc": "Paghi un panino con una banconota da 5€.", "q": "Qui la moneta funziona come:", "o": ["Mezzo di pagamento", "Riserva di valore", "Unità di conto", "Bene di consumo"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Metti da parte 50€ al mese per comprare una bici l'anno prossimo.", "q": "Qui la moneta funziona come:", "o": ["Riserva di valore", "Mezzo di pagamento", "Unità di conto", "Fattore produttivo"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Confronti il prezzo di due telefoni espresso in euro.", "q": "Qui la moneta funziona come:", "o": ["Unità di conto", "Riserva di valore", "Mezzo di pagamento", "Bene strumentale"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "I prezzi nell'area euro salgono troppo.", "q": "Chi può decidere di alzare i tassi di interesse?", "o": ["La Banca Centrale Europea", "Il Parlamento italiano con una legge", "L'ISTAT", "L'Antitrust"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "La BCE modifica i tassi di interesse.", "q": "Lo scopo primario della politica monetaria è:", "o": ["La stabilità dei prezzi", "L'aumento delle imposte", "La riduzione dei salari", "Il finanziamento dei Comuni"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "In un Paese ci sono 20 milioni di occupati e 2 milioni di disoccupati.", "q": "Il tasso di disoccupazione è circa:", "o": ["9%", "10%", "2%", "20%"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Anna ha lasciato un lavoro e impiega due mesi per trovarne uno nuovo.", "q": "È disoccupazione:", "o": ["Frizionale", "Strutturale", "Ciclica", "Volontaria permanente"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Le imprese cercano programmatori, ma i disoccupati hanno competenze diverse.", "q": "È disoccupazione:", "o": ["Strutturale", "Frizionale", "Ciclica", "Stagionale"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Durante una recessione la domanda crolla e molte imprese licenziano.", "q": "È disoccupazione:", "o": ["Ciclica", "Frizionale", "Strutturale", "Volontaria"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Per tutto l'anno quasi tutti i prezzi aumentano in modo continuo.", "q": "Questo fenomeno si chiama:", "o": ["Inflazione", "Deflazione", "Disoccupazione", "Plusvalore"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "La domanda aggregata cresce più di quanto il sistema riesca a produrre.", "q": "Si genera inflazione:", "o": ["Da domanda", "Da costi", "Importata dalla BCE", "Da disoccupazione"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Il prezzo dell'energia raddoppia e le imprese aumentano i prezzi finali.", "q": "Si genera inflazione:", "o": ["Da costi", "Da domanda", "Da risparmio", "Da consumo"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Un pensionato riceve sempre la stessa pensione mentre i prezzi salgono.", "q": "L'inflazione per lui:", "o": ["Riduce il potere d'acquisto", "Aumenta il potere d'acquisto", "Non ha effetti", "Aumenta la pensione automaticamente"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "Luca ha un mutuo a tasso fisso e i prezzi salgono molto.", "q": "L'inflazione per Luca, che è debitore:", "o": ["È vantaggiosa: restituisce soldi che valgono meno", "È dannosa: deve restituire una somma maggiore", "Non ha alcun effetto sul valore reale del debito", "Cancella il debito"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"sc": "L'ISTAT pubblica l'andamento dei prezzi al consumo.", "q": "In Italia l'inflazione si misura con l'indice:", "o": ["NIC", "PIL", "IRPEF", "BCE"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"}
+];
+
+let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,bonusTotal=0,answered=false;
+const KEYS=['A','B','C','D'];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildProgress(){
+  const w=document.getElementById('progWrap');w.innerHTML='';
+  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}
+}
+function buildStreak(){
+  const r=document.getElementById('streakRow');r.innerHTML='';
+  for(let i=0;i<5;i++){const d=document.createElement('div');d.className='s-dot'+(i<streak?' on':'');r.appendChild(d);}
+}
+function loadQ(){
+  answered=false;
+  document.getElementById('btnNext').disabled=true;
+  const item=questions[qi];
+  document.getElementById('qNum').textContent=`Domanda ${String(qi+1).padStart(2,'0')} · ${item.s}`;
+  document.getElementById('scenarioText').textContent=item.sc;
+  document.getElementById('qText').textContent=item.q;
+  const opts=document.getElementById('optsArea');opts.innerHTML='';
+  // shuffle options keeping track of correct
+  const idxs=item.o.map((_,i)=>i);const shuffled=shuffle([...idxs]);
+  const correctPos=shuffled.indexOf(item.c);
+  shuffled.forEach((origIdx,pos)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';btn.disabled=false;
+    btn.innerHTML=`<span class="key">${KEYS[pos]}</span>${item.o[origIdx]}`;
+    btn.addEventListener('click',()=>answer(pos,correctPos,item));
+    opts.appendChild(btn);
+  });
+  buildProgress();buildStreak();
+}
+function answer(si,correctSi,item){
+  if(answered)return;answered=true;
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(b=>b.disabled=true);
+  const isOk=si===correctSi;
+  opts[si].classList.add(isOk?'correct':'wrong');
+  if(!isOk)opts[correctSi].classList.add('correct');
+  if(isOk){
+    streak++;maxStreak=Math.max(maxStreak,streak);correct++;
+    const bonus=streak>=2?3:0;bonusTotal+=bonus;score+=10+bonus;
+    document.getElementById('scoreNum').textContent=score;
+  } else {streak=0;}
+  buildStreak();
+  document.getElementById('btnNext').disabled=false;
+}
+function nextQ(){qi++;if(qi>=10){endGame();return;}loadQ();}
+function endGame(){
+  document.getElementById('gameArea').style.display='none';
+  const es=document.getElementById('endScreen');es.style.display='flex';
+  document.getElementById('endScore').textContent=score;
+  document.getElementById('endRank').textContent=score>=120?'🌟 Governatore BCE':score>=85?'📊 Economista':score>=55?'💼 Analista':'📚 Stagista';
+  document.getElementById('statCorr').textContent=correct+'/10';
+  document.getElementById('statStreak').textContent=maxStreak;
+  document.getElementById('statBonus').textContent=bonusTotal;
+  document.getElementById('statAcc').textContent=Math.round(correct*10)+'%';
+  document.getElementById('endTrophy').textContent=score>=120?'🌟':score>=85?'📊':score>=55?'💼':'📚';
+}
+function restart(){
+  score=0;correct=0;streak=0;maxStreak=0;bonusTotal=0;qi=0;
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('endScreen').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  questions=shuffle([...BANCO]).slice(0,10);loadQ();
+}
+questions=shuffle([...BANCO]).slice(0,10);loadQ();
+</script>
+</body>
+</html>

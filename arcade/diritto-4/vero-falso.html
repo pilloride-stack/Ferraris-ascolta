@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vero o Falso · Classe IV</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1f52;--c1:#1a3a7c;--c2:#1e4494;--c3:#2d5bbf;--gold:#c8d400;--gold2:#dfe840;--white:#ffffff;--muted:#7a9acb;--ok:#10b981;--ko:#ef4444;--glass:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.09);}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--bg);color:var(--white);display:flex;flex-direction:column;align-items:center;overflow-x:hidden;position:relative;}
+.bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.bg-layer::before{content:'';position:absolute;width:200vmax;height:200vmax;top:50%;left:50%;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0%,rgba(26,58,124,.14) 10%,transparent 20%,rgba(200,212,0,.05) 35%,transparent 45%,rgba(26,58,124,.12) 60%,transparent 70%,rgba(200,212,0,.04) 85%,transparent 100%);animation:spin 30s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:rgba(26,58,124,.7);top:-120px;left:-120px;}
+.orb2{width:380px;height:380px;background:rgba(200,212,0,.12);bottom:-80px;right:-80px;animation-delay:-3s;}
+.orb3{width:320px;height:320px;background:rgba(45,91,191,.4);top:35%;right:-100px;animation-delay:-5s;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.04);}}
+.bg-layer::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(200,212,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,212,0,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+.wrap{position:relative;z-index:1;width:100%;max-width:860px;padding:0 16px 48px;display:flex;flex-direction:column;flex:1;}
+.topbar{width:100%;height:3px;background:linear-gradient(90deg,#009246 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%);position:relative;z-index:10;}
+.header{padding:22px 0 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.logo-row{display:flex;flex-direction:column;gap:6px;}
+.pill-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:999px;background:rgba(200,212,0,.12);border:1px solid rgba(200,212,0,.3);font-size:.68rem;font-weight:700;letter-spacing:1.5px;color:var(--gold2);text-transform:uppercase;}
+.game-name{font-family:Inter,sans-serif;font-weight:900;font-size:2.4rem;letter-spacing:-2px;line-height:.9;color:var(--white);}
+.game-name em{font-style:normal;color:var(--gold);}
+.subtitle{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.score-block{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.score-num{font-family:Inter,sans-serif;font-size:2.8rem;font-weight:900;line-height:1;color:var(--gold);letter-spacing:-2px;}
+.score-label{font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.prog-wrap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:20px;}
+.prog-dot{height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s;}
+.prog-dot.done{background:var(--c3);} .prog-dot.current{background:var(--gold);}
+.timer-bar-wrap{margin-bottom:16px;}
+.timer-bar-track{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
+.timer-bar-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .1s linear,background .3s;}
+.timer-info{display:flex;justify-content:space-between;margin-top:5px;}
+.timer-info span{font-size:.7rem;color:var(--muted);}
+.qcard{position:relative;background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;padding:30px 24px 26px;overflow:hidden;margin-bottom:20px;text-align:center;}
+.qcard::after{content:'';position:absolute;top:0;left:24px;right:24px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4;}
+.q-num{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;}
+.q-text{font-size:1.15rem;font-weight:700;line-height:1.65;color:#fff;margin-bottom:28px;}
+.vf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:4px;}
+.vf-btn{padding:18px 12px;border-radius:16px;border:2px solid;font-family:Inter,sans-serif;font-size:1.3rem;font-weight:900;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.vf-btn.vero{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);color:#6ee7b7;}
+.vf-btn.falso{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#fca5a5;}
+.vf-btn:hover:not(:disabled){transform:scale(1.03);}
+.vf-btn.vero:hover:not(:disabled){background:rgba(16,185,129,.18);border-color:var(--ok);}
+.vf-btn.falso:hover:not(:disabled){background:rgba(239,68,68,.18);border-color:var(--ko);}
+.vf-btn.correct{background:rgba(16,185,129,.2);border-color:var(--ok);box-shadow:0 0 20px rgba(16,185,129,.3);}
+.vf-btn.wrong{background:rgba(239,68,68,.2);border-color:var(--ko);box-shadow:0 0 20px rgba(239,68,68,.3);}
+.vf-btn:disabled{cursor:default;}
+.vf-label{font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:.87rem;font-weight:600;line-height:1.5;text-align:left;}
+.feedback.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;}
+.feedback.ko{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#fca5a5;}
+.feedback .perche{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.05);color:var(--muted);font-size:.82rem;font-weight:400;line-height:1.5;border-left:3px solid rgba(239,68,68,.4);}
+.ref{font-size:.72rem;color:var(--muted);font-weight:400;font-style:italic;margin-top:6px;}
+.bottom{display:flex;align-items:center;justify-content:space-between;}
+.flags{display:flex;align-items:center;gap:8px;}
+.flags span{font-size:1.3rem;}
+.school{font-size:.68rem;color:rgba(100,130,160,.4);letter-spacing:.5px;display:block;margin-top:2px;}
+.btn-cta{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:12px 22px;font-family:Lexend,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.25);transition:all .15s;}
+.btn-cta:hover{background:var(--gold2);box-shadow:0 0 32px rgba(200,212,0,.45);transform:translateY(-1px);}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;transition:all .15s;}
+.back-link:hover{background:rgba(255,255,255,.08);color:var(--white);}
+.btn-cta:disabled{opacity:.4;cursor:default;transform:none;}
+.end-screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:32px 0;}
+.end-trophy{font-size:4rem;animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.15);}100%{transform:scale(1);}}
+.end-title{font-family:Inter,sans-serif;font-weight:900;font-size:2rem;letter-spacing:-1.5px;}
+.end-score{font-family:Inter,sans-serif;font-size:3.5rem;font-weight:900;color:var(--gold);letter-spacing:-2px;}
+.end-rank{font-size:1rem;font-weight:600;color:var(--muted);margin-top:-8px;}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px;}
+.stat-box{background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:16px;text-align:center;}
+.stat-n{font-family:Inter,sans-serif;font-size:1.8rem;font-weight:900;color:var(--gold);}
+.stat-l{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px;}
+.btn-restart{display:flex;align-items:center;gap:8px;background:var(--gold);color:#0d1f52;border:none;border-radius:12px;padding:14px 32px;font-family:Lexend,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 0 24px rgba(200,212,0,.3);transition:all .15s;margin-top:8px;}
+.btn-restart:hover{background:var(--gold2);transform:translateY(-2px);}
+
+/* fix layout telefono (nov 2026) */
+.flags{flex-wrap:wrap;row-gap:2px;}
+.flags .school{flex-basis:100%;white-space:nowrap;font-size:.68rem;}
+@media(max-width:420px){.game-name{font-size:1.85rem;letter-spacing:-1.2px;}.score-num{font-size:2.2rem;}.header{gap:8px;}}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="topbar"></div>
+<div class="wrap">
+  <div class="header">
+    <div class="logo-row">
+      <div class="pill-tag">⚡ Vero o Falso</div>
+      <div class="game-name">Impresa<em>Flash</em></div>
+      <div class="subtitle">★ · Classe IV · Rapidità</div>
+    </div>
+    <div class="score-block">
+      <div class="score-num" id="scoreNum">0</div>
+      <div class="score-label">punti</div>
+    </div>
+  </div>
+
+  <div id="gameArea">
+    <div class="prog-wrap" id="progWrap"></div>
+    <div class="timer-bar-wrap">
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="timerBar" style="width:100%"></div></div>
+      <div class="timer-info"><span id="timerLeft">16s</span><span id="timerLabel">⚡ Rispondi in fretta!</span></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div class="q-num" id="qNum">Affermazione 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="vf-row">
+        <button class="vf-btn vero" id="btnVero" onclick="answer(true)">✅<span class="vf-label">Vero</span></button>
+        <button class="vf-btn falso" id="btnFalso" onclick="answer(false)">❌<span class="vf-label">Falso</span></button>
+      </div>
+      <div id="feedback"></div>
+    </div>
+    <div class="bottom">
+      <div class="flags"><a class="back-link" href="index.html">← Menu</a><span>🇮🇹</span><span>🇪🇺</span><span class="school">Galileo Ferraris · Trieste</span></div>
+      <button class="btn-cta" id="btnNext" disabled onclick="nextQ()">Continua →</button>
+    </div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <div class="end-trophy" id="endTrophy">⚡</div>
+    <div class="end-title">Partita completata!</div>
+    <div class="end-score" id="endScore">0</div>
+    <div class="end-rank" id="endRank">Rango: Apprendista</div>
+    <div class="end-stats">
+      <div class="stat-box"><div class="stat-n" id="statCorr">0</div><div class="stat-l">✓ Corrette</div></div>
+      <div class="stat-box"><div class="stat-n" id="statStreak">0</div><div class="stat-l">🔥 Max streak</div></div>
+      <div class="stat-box"><div class="stat-n" id="statBonus">0</div><div class="stat-l">⚡ Bonus velocità</div></div>
+      <div class="stat-box"><div class="stat-n" id="statAcc">0%</div><div class="stat-l">🎯 Precisione</div></div>
+    </div>
+    <button class="btn-restart" onclick="restart()">🎮 Gioca ancora</button>
+  </div>
+</div>
+
+<script>
+// a = risposta corretta (true=VERO, false=FALSO)
+// f = spiegazione mostrata quando l'affermazione è FALSA (perché è falsa)
+const BANCO=[
+{"q": "Secondo l'art. 41 Cost. l'iniziativa economica privata è libera.", "a": true, "s": "§13 Iniziativa economica e impresa", "f": "Non può però svolgersi contro l'utilità sociale o danneggiare sicurezza, libertà e dignità umana."},
+{"q": "L'iniziativa economica privata non ha alcun limite.", "a": false, "s": "§13 Iniziativa economica e impresa", "f": "La legge può indirizzarla e coordinarla a fini sociali (art. 41 Cost.)."},
+{"q": "L'imprenditore è definito dall'art. 2082 del codice civile.", "a": true, "s": "§13 Iniziativa economica e impresa", "f": "Esercita professionalmente un'attività economica organizzata per produrre o scambiare beni o servizi."},
+{"q": "Chi vende una volta sola la propria auto usata è un imprenditore.", "a": false, "s": "§13 Iniziativa economica e impresa", "f": "Manca la professionalità: l'attività deve essere abituale, non occasionale."},
+{"q": "L'imprenditore agricolo non è soggetto al fallimento.", "a": true, "s": "§14 Figure imprenditoriali", "f": "Ha uno statuto più favorevole per la maggiore esposizione al rischio naturale."},
+{"q": "L'artigiano può essere un piccolo imprenditore.", "a": true, "s": "§14 Figure imprenditoriali", "f": "Lo è se l'attività è organizzata prevalentemente con il lavoro proprio e dei familiari."},
+{"q": "Il piccolo imprenditore è soggetto alle stesse regole dell'imprenditore commerciale non piccolo.", "a": false, "s": "§14 Figure imprenditoriali", "f": "Non è soggetto al fallimento e a molti obblighi dell'imprenditore commerciale."},
+{"q": "L'attività bancaria è un'attività commerciale.", "a": true, "s": "§14 Figure imprenditoriali", "f": "Rientra nell'art. 2195 c.c. con industria, intermediazione, trasporti e assicurazioni."},
+{"q": "L'allevamento di animali è attività dell'imprenditore commerciale.", "a": false, "s": "§14 Figure imprenditoriali", "f": "È attività agricola (art. 2135 c.c.), come la coltivazione e la selvicoltura."},
+{"q": "L'imprenditore commerciale deve tenere le scritture contabili.", "a": true, "s": "§14 Figure imprenditoriali", "f": "Fa parte del suo statuto, il più rigoroso."},
+{"q": "L'azienda è la persona che esercita l'impresa.", "a": false, "s": "§15 Azienda e concorrenza", "f": "L'azienda è il complesso dei beni organizzati; chi esercita l'impresa è l'imprenditore."},
+{"q": "L'azienda comprende anche beni immateriali come marchi e brevetti.", "a": true, "s": "§15 Azienda e concorrenza", "f": "Oltre a macchinari, merci e immobili."},
+{"q": "La ditta è il nome con cui l'imprenditore esercita l'attività.", "a": true, "s": "§15 Azienda e concorrenza", "f": "L'insegna distingue i locali, il marchio i prodotti."},
+{"q": "L'insegna distingue i prodotti dell'impresa.", "a": false, "s": "§15 Azienda e concorrenza", "f": "L'insegna distingue i locali; i prodotti sono distinti dal marchio."},
+{"q": "Il marchio può essere registrato presso l'Ufficio Italiano Brevetti e Marchi.", "a": true, "s": "§15 Azienda e concorrenza", "f": "Così ottiene una tutela rafforzata su tutto il territorio nazionale."},
+{"q": "Usare un nome che crea confusione con un concorrente è concorrenza sleale.", "a": true, "s": "§15 Azienda e concorrenza", "f": "È vietato dall'art. 2598 c.c."},
+{"q": "L'Antitrust è stata istituita con la legge n. 287 del 1990.", "a": true, "s": "§15 Azienda e concorrenza", "f": "È un'autorità amministrativa indipendente."},
+{"q": "Il contratto di società richiede almeno due persone.", "a": true, "s": "§16 Contratto di società", "f": "Due o più persone conferiscono beni o servizi per un'attività economica comune (art. 2247 c.c.)."},
+{"q": "Lo scopo di lucro della società consiste nel pagare meno imposte.", "a": false, "s": "§16 Contratto di società", "f": "Consiste nella divisione degli utili tra i soci."},
+{"q": "Nelle società di persone i soci rispondono di regola illimitatamente.", "a": true, "s": "§16 Contratto di società", "f": "In genere in modo solidale, salvo gli accomandanti della s.a.s."},
+{"q": "La S.r.l. è una società di persone.", "a": false, "s": "§16 Contratto di società", "f": "È una società di capitali, come la S.p.A. e la S.a.p.a."},
+{"q": "La società semplice può esercitare attività commerciale.", "a": false, "s": "§17 Società di persone", "f": "Può esercitare solo attività non commerciali, in particolare agricole."},
+{"q": "Nella s.n.c. tutti i soci rispondono illimitatamente e solidalmente.", "a": true, "s": "§17 Società di persone", "f": "Questa responsabilità non può essere limitata verso i terzi."},
+{"q": "Nella s.a.s. i soci accomandanti amministrano la società.", "a": false, "s": "§17 Società di persone", "f": "L'amministrazione spetta agli accomandatari; gli accomandanti rispondono solo nei limiti della quota."},
+{"q": "Nella s.a.s. ci sono due categorie di soci.", "a": true, "s": "§17 Società di persone", "f": "Accomandatari (responsabilità illimitata) e accomandanti (responsabilità limitata)."},
+{"q": "Nella S.p.A. il capitale è diviso in azioni.", "a": true, "s": "§18 Società di capitali e bilancio", "f": "Le azioni sono di regola liberamente trasferibili."},
+{"q": "Nella S.p.A. i soci rispondono con tutto il loro patrimonio personale.", "a": false, "s": "§18 Società di capitali e bilancio", "f": "Rispondono solo nei limiti del capitale conferito."},
+{"q": "Il collegio sindacale è l'organo di controllo della S.p.A.", "a": true, "s": "§18 Società di capitali e bilancio", "f": "L'assemblea delibera, gli amministratori gestiscono."},
+{"q": "Nella S.r.l. il capitale è diviso in azioni.", "a": false, "s": "§18 Società di capitali e bilancio", "f": "È diviso in quote, di regola non liberamente trasferibili come le azioni."},
+{"q": "La S.a.p.a. è un modello societario molto diffuso.", "a": false, "s": "§18 Società di capitali e bilancio", "f": "È un modello raro, usato per dare stabilità di comando agli accomandatari."},
+{"q": "Il conto economico determina l'utile o la perdita dell'esercizio.", "a": true, "s": "§18 Società di capitali e bilancio", "f": "Espone i costi e i ricavi dell'esercizio."},
+{"q": "La nota integrativa illustra e commenta i dati del bilancio.", "a": true, "s": "§18 Società di capitali e bilancio", "f": "È una delle parti del bilancio previste dall'art. 2423 c.c."},
+{"q": "Lo stato patrimoniale espone costi e ricavi.", "a": false, "s": "§18 Società di capitali e bilancio", "f": "Espone attività, passività e patrimonio netto; costi e ricavi stanno nel conto economico."},
+{"q": "La macroeconomia studia il sistema economico nel suo complesso.", "a": true, "s": "§19 Macroeconomia e lavoro", "f": "La microeconomia studia invece i singoli consumatori, imprese e mercati."},
+{"q": "La nascita della macroeconomia si fa risalire ad Adam Smith.", "a": false, "s": "§19 Macroeconomia e lavoro", "f": "Si fa risalire a Keynes e alla sua Teoria generale (1936)."},
+{"q": "Keynes scrisse la Teoria generale durante la Grande Depressione.", "a": true, "s": "§19 Macroeconomia e lavoro", "f": "Fu pubblicata nel 1936."},
+{"q": "Nel mercato del lavoro la domanda di lavoro viene dai lavoratori.", "a": false, "s": "§19 Macroeconomia e lavoro", "f": "La domanda di lavoro viene dalle imprese; l'offerta di lavoro dai lavoratori."},
+{"q": "Il mercato del lavoro presenta rigidità come contratti collettivi e sindacati.", "a": true, "s": "§19 Macroeconomia e lavoro", "f": "Per questo funziona diversamente da un mercato pienamente concorrenziale."},
+{"q": "Il vincolo di subordinazione distingue il lavoro subordinato da quello autonomo.", "a": true, "s": "§20 Contratto di lavoro", "f": "Il lavoratore subordinato lavora alle dipendenze e sotto la direzione dell'imprenditore (art. 2094 c.c.)."},
+{"q": "Il lavoratore autonomo è soggetto al potere disciplinare del committente.", "a": false, "s": "§20 Contratto di lavoro", "f": "Il lavoratore autonomo organizza da sé mezzi e lavoro e ne assume il rischio."},
+{"q": "La legge Biagi (2003) ha ampliato le tipologie contrattuali flessibili.", "a": true, "s": "§20 Contratto di lavoro", "f": "Ad esempio lavoro a progetto, somministrazione e lavoro intermittente."},
+{"q": "Il contratto a tutele crescenti è stato introdotto dalla riforma Fornero.", "a": false, "s": "§20 Contratto di lavoro", "f": "È stato introdotto dal Jobs Act (2014-2015); la Fornero (2012) riguarda licenziamenti e ammortizzatori."},
+{"q": "La moneta fa da unità di conto e da riserva di valore.", "a": true, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Ed è anche lo strumento per effettuare i pagamenti."},
+{"q": "Nell'area euro la politica monetaria è decisa dal Governo italiano.", "a": false, "s": "§21 Moneta, disoccupazione, inflazione", "f": "La decide la Banca Centrale Europea, con le banche centrali nazionali come la Banca d'Italia."},
+{"q": "Lo scopo primario della politica monetaria è la stabilità dei prezzi.", "a": true, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Si agisce sulla quantità di moneta e sui tassi di interesse."},
+{"q": "Il tasso di disoccupazione si calcola su tutta la popolazione.", "a": false, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Si calcola sulle forze di lavoro, cioè occupati più disoccupati."},
+{"q": "La disoccupazione strutturale nasce da un disallineamento tra competenze richieste e possedute.", "a": true, "s": "§21 Moneta, disoccupazione, inflazione", "f": "La frizionale riguarda il tempo per trovare un nuovo impiego, la ciclica le recessioni."},
+{"q": "L'inflazione riduce il potere d'acquisto della moneta.", "a": true, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Danneggia soprattutto chi ha redditi fissi e i creditori."},
+{"q": "L'inflazione avvantaggia i creditori.", "a": false, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Avvantaggia i debitori, che restituiscono somme di valore reale inferiore."},
+{"q": "In Italia l'inflazione si misura con l'indice NIC dell'ISTAT.", "a": true, "s": "§21 Moneta, disoccupazione, inflazione", "f": "È l'indice dei prezzi al consumo per l'intera collettività."},
+{"q": "L'inflazione da costi nasce da una domanda superiore alla capacità produttiva.", "a": false, "s": "§21 Moneta, disoccupazione, inflazione", "f": "Quella è l'inflazione da domanda; l'inflazione da costi nasce dall'aumento del costo dei fattori produttivi."}
+];
+
+const TIMER_S=16;
+let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,answered=false,timeLeft=TIMER_S,timerInterval=null,speedBonus=0;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildProgress(){
+  const w=document.getElementById('progWrap');w.innerHTML='';
+  for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}
+}
+function startTimer(){
+  timeLeft=TIMER_S;
+  timerInterval=setInterval(()=>{
+    timeLeft=Math.max(0,timeLeft-0.1);
+    const pct=(timeLeft/TIMER_S)*100;
+    const bar=document.getElementById('timerBar');
+    bar.style.width=pct+'%';
+    bar.style.background=timeLeft>5?'var(--gold)':'#ef4444';
+    document.getElementById('timerLeft').textContent=Math.ceil(timeLeft)+'s';
+    if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}
+  },100);
+}
+function buildFeedbackFalso(q,extra){
+  const perche=(q.f)?`<span class="perche">💡 ${q.a?'Perché è vero':'Perché è falso'}: ${q.f}</span>`:'';
+  return `<div class="feedback ko">${extra}${perche}<div class="ref">${q.s}</div></div>`;
+}
+function autoTimeout(){
+  if(answered)return;answered=true;streak=0;
+  document.getElementById('btnVero').disabled=true;document.getElementById('btnFalso').disabled=true;
+  const q=questions[qi];
+  (q.a?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('correct');
+  document.getElementById('feedback').innerHTML=buildFeedbackFalso(q,`⏰ Tempo scaduto! Era <strong>${q.a?'VERO':'FALSO'}</strong> `);
+  document.getElementById('btnNext').disabled=false;
+}
+function loadQ(){
+  answered=false;clearInterval(timerInterval);
+  document.getElementById('btnVero').disabled=false;document.getElementById('btnFalso').disabled=false;
+  document.getElementById('btnVero').className='vf-btn vero';document.getElementById('btnFalso').className='vf-btn falso';
+  document.getElementById('feedback').innerHTML='';document.getElementById('btnNext').disabled=true;
+  const q=questions[qi];
+  document.getElementById('qNum').textContent=`Affermazione ${String(qi+1).padStart(2,'0')} · ${q.s}`;
+  document.getElementById('qText').textContent=q.q;
+  buildProgress();startTimer();
+}
+function answer(val){
+  if(answered)return;answered=true;clearInterval(timerInterval);
+  const q=questions[qi];const isOk=val===q.a;
+  document.getElementById('btnVero').disabled=true;document.getElementById('btnFalso').disabled=true;
+  if(isOk){
+    (val?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('correct');
+    const bonus=Math.round((timeLeft/TIMER_S)*8);
+    const pts=10+bonus+(streak>=2?3:0);
+    score+=pts;correct++;streak++;speedBonus+=bonus;maxStreak=Math.max(maxStreak,streak);
+    document.getElementById('scoreNum').textContent=score;
+    document.getElementById('feedback').innerHTML=`<div class="feedback ok">✅ <strong>Esatto! +${pts} pts${bonus>4?' ⚡ veloce!':''}</strong><div class="ref">${q.s}</div></div>`;
+  } else {
+    (val?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('wrong');
+    (!val?document.getElementById('btnVero'):document.getElementById('btnFalso')).classList.add('correct');
+    streak=0;
+    document.getElementById('feedback').innerHTML=buildFeedbackFalso(q,`❌ Sbagliato! Era <strong>${q.a?'VERO':'FALSO'}</strong> `);
+  }
+  document.getElementById('btnNext').disabled=false;
+}
+function nextQ(){qi++;if(qi>=10){endGame();return;}loadQ();}
+function endGame(){
+  document.getElementById('gameArea').style.display='none';
+  const es=document.getElementById('endScreen');es.style.display='flex';
+  document.getElementById('endScore').textContent=score;
+  document.getElementById('endRank').textContent=score>=80?'🌟 Fulmine d\'oro':score>=50?'⚡ Velocista':'🏛 Apprendista';
+  document.getElementById('statCorr').textContent=correct+'/10';
+  document.getElementById('statStreak').textContent=maxStreak;
+  document.getElementById('statBonus').textContent=speedBonus;
+  document.getElementById('statAcc').textContent=Math.round(correct*10)+'%';
+  document.getElementById('endTrophy').textContent=score>=80?'🌟':score>=50?'⚡':'🏛';
+}
+function restart(){
+  score=0;correct=0;streak=0;maxStreak=0;qi=0;speedBonus=0;
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('endScreen').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  questions=shuffle([...BANCO]).slice(0,10);loadQ();
+}
+questions=shuffle([...BANCO]).slice(0,10);loadQ();
+</script>
+</body>
+</html>
