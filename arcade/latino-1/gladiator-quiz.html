@@ -95,7 +95,7 @@ h1{font:900 clamp(36px,8vw,68px)/1 Cinzel,serif;text-align:center;margin:0 0 2px
 </style></head>
 <body>
 <div class="wrap">
-<a class="back-btn" href="../index.html">
+<a class="back-btn" href="index.html">
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   Latino Classe I
 </a>
@@ -375,7 +375,7 @@ function startTimer(){
   timerBar.style.width = '100%';
   timerWrap.dataset.t = TIMER_SEC;
   clearInterval(timerID);
-  timerID = setInterval(() => {
+  timerID = setInterval(()=>{if(document.hidden)return;
     timeLeft -= 0.1;
     const pct = Math.max(0, (timeLeft / TIMER_SEC) * 100);
     timerBar.style.width = pct + '%';
@@ -522,7 +522,7 @@ document.getElementById('startBtn').addEventListener('click', startGame);
 nextBtn.addEventListener('click', nextQuestion);
 document.getElementById('againBtn').addEventListener('click', startGame);
 document.getElementById('shareBtn').addEventListener('click', () => {
-  window.location.href = '../../index.html';
+  window.location.href = '../index.html';
 });
 </script>
 </body></html>

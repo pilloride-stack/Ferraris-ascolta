@@ -281,7 +281,7 @@ function loadQ(){
 function startTimer(){
   timeLeft=TIMER_SEC;
   updateBar();
-  timerInterval=setInterval(()=>{
+  timerInterval=setInterval(()=>{if(document.hidden)return;
     timeLeft=Math.max(0,timeLeft-.08);
     updateBar();
     if(timeLeft===0){clearInterval(timerInterval);timeoutQ();}

@@ -130,10 +130,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const DATA=[{"r": 0, "t": "Il Concilio di Trento avviò la Controriforma.", "v": true, "c": "Si svolse tra il 1545 e il 1563."}, {"r": 0, "t": "Nel Seicento l'Italia era al centro dei commerci europei.", "v": false, "c": "Perse centralità: i commerci si spostarono verso l'Atlantico."}, {"r": 0, "t": "Galileo fu costretto ad abiurare nel 1633.", "v": true, "c": "Per aver sostenuto la teoria copernicana."}, {"r": 0, "t": "La guerra dei Trent'anni durò dal 1618 al 1648.", "v": true, "c": "Fu insieme religiosa e politica."}, {"r": 0, "t": "La Riforma protestante fu avviata da Calvino.", "v": false, "c": "Fu avviata da Martin Lutero."}, {"r": 0, "t": "Per Lutero ci si salva con la sola fede.", "v": true, "c": "È il principio della «sola fide»."}, {"r": 1, "t": "Copernico propose il modello eliocentrico.", "v": true, "c": "Nel 1543."}, {"r": 1, "t": "Il razionalismo si basa sull'esperienza dei sensi.", "v": false, "c": "Si basa sulla ragione; è l'empirismo che si basa sull'esperienza."}, {"r": 1, "t": "Il metodo di Bacone è induttivo.", "v": true, "c": "Dai fatti particolari alle leggi generali."}, {"r": 1, "t": "Per Locke esistono idee innate.", "v": false, "c": "Per Locke la mente è una «tabula rasa»."}, {"r": 1, "t": "Cartesio usa il dubbio metodico.", "v": true, "c": "Per arrivare a una conoscenza certa."}, {"r": 1, "t": "Il modello tolemaico è geocentrico.", "v": true, "c": "Mette la Terra al centro."}, {"r": 2, "t": "Il maggior poeta barocco italiano è Giovan Battista Marino.", "v": true, "c": "Da lui viene il «Marinismo»."}, {"r": 2, "t": "La figura retorica chiave del Barocco è la metafora ardita.", "v": true, "c": "Accosta immagini lontanissime."}, {"r": 2, "t": "Nella Commedia dell'arte gli attori recitavano un testo scritto per intero.", "v": false, "c": "Improvvisavano su un canovaccio."}, {"r": 2, "t": "Arlecchino viene da Bergamo.", "v": true, "c": "È un servo furbo e affamato."}, {"r": 2, "t": "Pantalone è un giovane servo napoletano.", "v": false, "c": "È un vecchio mercante veneziano avaro; Pulcinella è napoletano."}, {"r": 2, "t": "Il Manierismo viene prima del Barocco.", "v": true, "c": "Nasce alla fine del Cinquecento."}, {"r": 3, "t": "Tasso nacque a Sorrento.", "v": true, "c": "Nel 1544."}, {"r": 3, "t": "La Gerusalemme Liberata racconta la prima crociata.", "v": true, "c": "E la conquista di Gerusalemme nel 1099."}, {"r": 3, "t": "La Gerusalemme Liberata ha 46 canti.", "v": false, "c": "Ne ha 20; 46 sono quelli dell'Orlando Furioso."}, {"r": 3, "t": "Nel Proemio Tasso invoca una Musa pagana.", "v": false, "c": "Invoca la Vergine Maria come Musa cristiana."}, {"r": 3, "t": "L'Aminta è una favola pastorale.", "v": true, "c": "Fu composta nel 1573."}, {"r": 3, "t": "Goffredo di Buglione rappresenta il dovere.", "v": true, "c": "Rinaldo e Tancredi rappresentano invece la passione."}, {"r": 4, "t": "L'Arcadia fu fondata a Roma nel 1690.", "v": true, "c": "Per reagire agli eccessi del Barocco."}, {"r": 4, "t": "«Dei delitti e delle pene» uscì firmato da Beccaria.", "v": false, "c": "Fu pubblicato anonimo, nel 1764."}, {"r": 4, "t": "Gli scavi di Ercolano e Pompei favorirono il Neoclassicismo.", "v": true, "c": "Iniziarono nel 1738 e nel 1748."}, {"r": 4, "t": "Montesquieu teorizzò la divisione dei poteri.", "v": true, "c": "Contro il dispotismo."}, {"r": 4, "t": "La rivista «Il Caffè» fu fondata a Napoli.", "v": false, "c": "Fu fondata a Milano dai fratelli Verri."}, {"r": 4, "t": "Metastasio scriveva libretti per il melodramma.", "v": true, "c": "Era poeta cesareo a Vienna."}, {"r": 5, "t": "Goldoni nacque a Venezia nel 1707.", "v": true, "c": "Morì a Parigi nel 1793."}, {"r": 5, "t": "La Locandiera è ambientata a Venezia.", "v": false, "c": "È ambientata a Firenze."}, {"r": 5, "t": "Mirandolina alla fine sposa il Cavaliere.", "v": false, "c": "Sposa il cameriere Fabrizio."}, {"r": 5, "t": "Il servitore di due padroni ha come protagonista Truffaldino.", "v": true, "c": "È ancora vicino alla Commedia dell'arte."}, {"r": 5, "t": "Le baruffe chiozzotte è ambientata tra i pescatori di Chioggia.", "v": true, "c": "È tutta in dialetto."}, {"r": 5, "t": "Carlo Gozzi sosteneva la riforma di Goldoni.", "v": false, "c": "Era il suo avversario e difendeva le maschere."}, {"r": 6, "t": "Il Giorno è diviso in Mattino, Mezzogiorno, Vespro e Notte.", "v": true, "c": "Le ultime due parti sono incompiute."}, {"r": 6, "t": "Il Giorno è scritto in ottave.", "v": false, "c": "È scritto in endecasillabi sciolti."}, {"r": 6, "t": "Parini era un abate.", "v": true, "c": "Più per necessità economica che per vocazione."}, {"r": 6, "t": "Alfieri nacque ad Asti.", "v": true, "c": "Nel 1749."}, {"r": 6, "t": "Alfieri non rispettava le unità aristoteliche.", "v": false, "c": "Le rispettava rigorosamente."}, {"r": 6, "t": "Il Saul è considerato il capolavoro di Alfieri.", "v": true, "c": "Fu composto nel 1782."}, {"r": 7, "t": "Foscolo nacque a Zante.", "v": true, "c": "Isola greca allora veneziana, nel 1778."}, {"r": 7, "t": "Dei Sepolcri è dedicato a Ippolito Pindemonte.", "v": true, "c": "Fu pubblicato nel 1807."}, {"r": 7, "t": "Dei Sepolcri è scritto in terzine.", "v": false, "c": "È scritto in endecasillabi sciolti."}, {"r": 7, "t": "Con Campoformio Venezia fu ceduta all'Austria.", "v": true, "c": "Nel 1797."}, {"r": 7, "t": "L'Ortis si ispira al Werther di Goethe.", "v": true, "c": "È un romanzo epistolare."}, {"r": 7, "t": "Foscolo morì a Venezia.", "v": false, "c": "Morì in esilio a Londra nel 1827."}], ROUNDS=[["Il Seicento in crisi", "Seicento"], ["Scienza e filosofia", "Scienza"], ["Barocco e Commedia dell'arte", "Barocco"], ["Torquato Tasso", "Tasso"], ["Illuminismo e Arcadia", "Illuminismo"], ["Goldoni", "Goldoni"], ["Parini e Alfieri", "Parini"], ["Foscolo", "Foscolo"]], VAL=[100,150,200,250,300,400,500,600], PER=5, T=15, LIVES=3, KEY='vf-tv-italiano4-IV';
-let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,best=0;
+let r,q,pool,cur,score,streak,lives,shield,errsRound,perfect,log,busy,t0,raf,pausedAt=null,failed=false,best=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 let ac=null;function tone(f,d,t='sine',g=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;o.connect(v);v.connect(ac.destination);const n=ac.currentTime;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
-function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
+function start(){r=0;score=0;streak=0;lives=LIVES;shield=false;failed=false;pausedAt=null;perfect=[];log=[];$('end').hidden=true;$('game').hidden=false;
  ['lSkip','lTime','lSave'].forEach(i=>$(i).disabled=false);round()}
 function round(){pool=shuffle(DATA.filter(x=>x.r===r));q=0;errsRound=0;
  $('era').textContent=ROUNDS[r][0];ladder();ask(pool.shift())}
@@ -147,23 +147,29 @@ function hud(){$('hP').textContent=fmt(score);$('hS').textContent=streak;$('hR')
  $('lamps').innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="lamp ${i<lives?'':'off'}"></i>`).join('')+(shield?' 🛡':'')}
 function ladder(){$('ladder').innerHTML=ROUNDS.map((x,k)=>`<li class="${k===r?'cur':''} ${k<r?'done':''} ${perfect.includes(k)?'perf':''}"><span>${k+1} · ${esc(x[1])}</span><span>${fmt(VAL[k])}</span></li>`).join('');
  const c=$('ladder').querySelector('.cur');if(c&&matchMedia('(max-width:760px)').matches)c.scrollIntoView({inline:'center',block:'nearest'})}
-let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();const tick=now=>{const left=Math.max(0,T-(now-t0)/1000);
+let hurry=false;function timer(){cancelAnimationFrame(raf);hurry=false;t0=performance.now();pausedAt=document.hidden?t0:null;const tick=now=>{if(document.hidden||pausedAt!==null){raf=requestAnimationFrame(tick);return}const left=Math.max(0,T-(now-t0)/1000);
  $('tb').style.width=(left/T*100)+'%';$('tb').className=left<4?'low':'';if(left<4&&!hurry){hurry=true;MUS.fast(true)}
  if(left<=0){answer(null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
-function answer(v){if(busy)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
+document.addEventListener('visibilitychange',()=>{
+ if(busy||$('game').hidden)return;
+ const now=performance.now();
+ if(document.hidden){if(pausedAt===null)pausedAt=now;MUS.stop()}
+ else if(pausedAt!==null){t0+=now-pausedAt;pausedAt=null;MUS.start(96+r*6)}
+});
+function answer(v){if(busy||document.hidden)return;busy=true;cancelAnimationFrame(raf);MUS.stop();
  const left=Math.max(0,T-(performance.now()-t0)/1000),ok=v===cur.v;
  ['bV','bF'].forEach(i=>$(i).disabled=true);if(v!==null)$(v?'bV':'bF').classList.add('pick');
  let txt;
  if(ok){streak++;const g=VAL[r]+Math.round(left/T*VAL[r]/2)+Math.min(streak-1,5)*20;score+=g;$('scr').className='screen ok';
   txt=`Esatto, è ${cur.v?'vero':'falso'}! +${fmt(g)}`;say(txt,'ok');MUS.win()}
- else{streak=0;$('scr').className='screen ko';MUS.lose();
+ else{errsRound++;streak=0;$('scr').className='screen ko';MUS.lose();
   const why=v===null?'Tempo scaduto':'Sbagliato';
   if(shield){shield=false;say(`${why}, ma lo scudo ti ha protetto! Era ${cur.v?'vero':'falso'}.`,'ko')}
-  else{errsRound++;lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
+  else{lives--;say(`${why}: era ${cur.v?'vero':'falso'}.`,'ko')}}
  log.push({x:cur,ok});
  $('corr').innerHTML=`<div class="corr"><b>${cur.v?'Vero':'Falso'}.</b> ${esc(cur.c)}</div>`;hud();
  q++;let lab,id='nx';
- if(lives<0){lives=0;hud();lab='Vedi il risultato';id='fin'}
+ if(lives<0){failed=true;lives=0;hud();lab='Vedi il risultato';id='fin'}
  else if(q>=PER){if(errsRound===0){const b=VAL[r]*2;score+=b;perfect.push(r);hud();say(($('msg').textContent)+` Puntata perfetta! Bonus ★ +${fmt(b)}`,'ok');setTimeout(()=>MUS.big(),700)}
   ladder();lab=r<7?'Prossima puntata':'Vedi il risultato';if(r>=7)id='fin'}
  else lab='Prossima domanda';
@@ -177,12 +183,12 @@ $('act').addEventListener('click',e=>{const id=e.target.id;
  if(id==='fin')finish()});
 $('lSkip').addEventListener('click',()=>{if(busy||!pool.length)return;$('lSkip').disabled=true;ask(pool.shift());say('Ecco un\'altra frase.')});
 $('lTime').addEventListener('click',()=>{if(busy)return;$('lTime').disabled=true;timer();MUS.fast(false);MUS.speed(96+r*6);say('Il cronometro riparte da 15 secondi.')});
-$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non conta.')});
+$('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non toglie una vita.')});
 function finish(){MUS.stop();$('game').hidden=true;$('end').hidden=false;cancelAnimationFrame(raf);
  const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
  const right=log.filter(l=>l.ok).length;
  $('endT').textContent=fmt(score)+' punti';
- $('endP').textContent=`${r>=7&&q>=PER&&lives>=0&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
+ $('endP').textContent=`${r>=7&&q>=PER&&!failed&&log.length>=40?'Hai completato tutte le 8 puntate':'Sei arrivato alla puntata '+(r+1)}: ${right} risposte giuste su ${log.length}. `+(nb?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Da ripassare:';
  const rows=log.filter(l=>!l.ok||!l.x.v);
  $('rev').innerHTML=rows.map(l=>`<li>${l.x.v?esc(l.x.t)+' <b>(vero)</b>':'<s>'+esc(l.x.t)+'</s>'} → <b>${esc(l.x.c)}</b>${l.ok?'':' <em style="color:#ff8a7a;font-style:normal">(sbagliata)</em>'}</li>`).join('')||'<li>Nessuna: tutte giuste!</li>';
  window.scrollTo({top:0,behavior:'smooth'})}

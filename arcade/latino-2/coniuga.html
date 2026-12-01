@@ -153,7 +153,7 @@ const TEMPI_LABEL={"pres":"presente","imp":"imperfetto","fut":"futuro"};
 const TOTAL=20,TIMER=18;
 
 let questions=[],qi=0,score=0,correct=0,hintUsed=false,hintPUsed=false;
-let timerInterval=null,timeLeft=0;
+let timerInterval=null,timeLeft=0,answered=false;
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -184,7 +184,7 @@ function restartGame(){
 }
 
 function loadQ(){
-  clearInterval(timerInterval);
+  answered=false;clearInterval(timerInterval);
   hintUsed=false;hintPUsed=false;
   const q=questions[qi];
   document.getElementById('q-num').textContent=qi+1;
@@ -203,7 +203,7 @@ function loadQ(){
 
   timeLeft=TIMER;
   updateBar();
-  timerInterval=setInterval(()=>{
+  timerInterval=setInterval(()=>{if(document.hidden)return;
     timeLeft=Math.max(0,timeLeft-.1);
     updateBar();
     if(timeLeft===0){clearInterval(timerInterval);autoCheck();}
@@ -219,12 +219,13 @@ function updateBar(){
 
 function normalize(s){return s.trim().toLowerCase().replace(/[àá]/g,'a').replace(/[èé]/g,'e').replace(/[ìí]/g,'i').replace(/[òó]/g,'o').replace(/[ùú]/g,'u')}
 
-function checkAnswer(){
-  clearInterval(timerInterval);
+function checkAnswer(force=false){
+  if(answered)return;
   const q=questions[qi];
   const inp=document.getElementById('answer-input');
   const val=inp.value;
-  if(!val.trim()) return;
+  if(!val.trim()&&!force) return;
+  answered=true;clearInterval(timerInterval);
   const ok=normalize(val)===normalize(q.form);
   inp.disabled=true;
   document.getElementById('btn-check').disabled=true;
@@ -242,7 +243,7 @@ function checkAnswer(){
 
 function autoCheck(){
   document.getElementById('btn-check').disabled=true;
-  checkAnswer();
+  checkAnswer(true);
 }
 
 function showParadigma(){

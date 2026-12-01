@@ -139,7 +139,7 @@ const cent=y=>y<0?`${roman(Math.floor((-y-1)/100)+1)} secolo a.C.`:`${roman(Math
 const DATA=[[1543, "Copernico propone il modello eliocentrico", "Nel De revolutionibus orbium coelestium."], [1544, "Nasce Torquato Tasso a Sorrento", "Figlio del poeta Bernardo Tasso."], [1545, "Si apre il Concilio di Trento", "Avvia la Controriforma cattolica (fino al 1563)."], [1562, "Tasso compone il Rinaldo", "A soli diciotto anni."], [1573, "Tasso compone l'Aminta", "Favola pastorale rappresentata a Ferrara."], [1579, "Tasso è rinchiuso nell'ospedale di Sant'Anna", "Vi resterà fino al 1586."], [1581, "Esce la Gerusalemme Liberata", "Poema in ottave, in 20 canti."], [1595, "Muore Torquato Tasso", "A Roma."], [1618, "Inizia la guerra dei Trent'anni", "Durerà fino al 1648."], [1630, "La peste colpisce l'Italia settentrionale", "Decima intere città."], [1633, "Galileo è costretto ad abiurare", "Davanti al Sant'Uffizio."], [1690, "Nasce l'Accademia dell'Arcadia a Roma", "Contro gli eccessi del Barocco."], [1707, "Nasce Carlo Goldoni a Venezia", "Sarà il riformatore del teatro comico."], [1729, "Nasce Giuseppe Parini in Brianza", "A Bosisio."], [1738, "Iniziano gli scavi di Ercolano", "Dieci anni dopo quelli di Pompei."], [1745, "Goldoni scrive Il servitore di due padroni", "Con il servo Truffaldino."], [1749, "Nasce Vittorio Alfieri ad Asti", "Da nobile famiglia piemontese."], [1753, "Prima rappresentazione de La Locandiera", "La commedia più celebre di Goldoni."], [1762, "Goldoni scrive Le baruffe chiozzotte", "Tra i pescatori di Chioggia."], [1764, "Beccaria pubblica «Dei delitti e delle pene»", "Lo stesso anno nasce «Il Caffè»."], [1778, "Nasce Ugo Foscolo a Zante", "Isola greca sotto Venezia."], [1782, "Alfieri compone il Saul", "Il suo capolavoro tragico."], [1793, "Muore Carlo Goldoni a Parigi", "Dove si era trasferito."], [1797, "Trattato di Campoformio", "Napoleone cede Venezia all'Austria."], [1798, "Prima versione dell'Ortis di Foscolo", "Romanzo epistolare."], [1799, "Muore Giuseppe Parini", "A Milano."], [1803, "Muore Vittorio Alfieri", "A Firenze."], [1806, "Editto di Saint-Cloud sulle sepolture", "Occasione dei Sepolcri."], [1807, "Foscolo pubblica Dei Sepolcri", "Dedicato a Ippolito Pindemonte."], [1827, "Muore Ugo Foscolo a Londra", "In esilio."]], N=15, LIVES=3, VAL=[100,100,150,150,200,200,250,300,350,400,500,600,700,850,1000], KEY='vt-tv-italiano4-IV';
 let deck,line,cur,n,score,streak,lives,shield,busy,lastNew,lastBad,res,best=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
-function start(){deck=shuffle(DATA).slice(0,N+1).map(e=>({y:e[0],t:e[1],w:e[2],a:!!e[3]}));line=[deck.shift()];
+function start(){deck=shuffle(DATA).slice(0,N+1).map(e=>({y:e[0],t:e[1],w:e[2]||'Spiegazione non disponibile.',a:!!e[3]}));line=[deck.shift()];
  n=0;score=0;streak=0;lives=LIVES;shield=false;lastNew=null;lastBad=null;res=[];$('end').hidden=true;$('top').hidden=false;
  ['lHalf','lSec','lSave'].forEach(i=>$(i).disabled=false);next()}
 function next(){busy=false;cur=deck.shift();$('scr').className='screen';$('lbl').textContent=`Carta ${n+1} di ${N}`;$('yr').textContent='????';$('evt').textContent=cur.t;
@@ -153,13 +153,13 @@ function render(slots,why){let h='';
  line.forEach((e,i)=>{h+=slots?`<button class="slot" type="button" data-i="${i}">${i===0?'+ Inserisci qui (prima)':'+ Inserisci qui'}</button>`:'<div class="gap"></div>';
   h+=`<div class="ev${e===lastNew?' new':''}${e===lastBad?' bad':''}"><span class="y">${yr(e.y,e.a)}</span>${esc(e.t)}${why||e===lastNew||e===lastBad?`<span class="w">${esc(e.w)}</span>`:''}</div>`});
  h+=slots?`<button class="slot" type="button" data-i="${line.length}">+ Inserisci qui (dopo)</button>`:'';$('tl').innerHTML=h}
-const right=i=>(i===0||line[i-1].y<cur.y)&&(i===line.length||line[i].y>cur.y);
+const right=i=>(i===0||line[i-1].y<=cur.y)&&(i===line.length||line[i].y>=cur.y);
 function place(i){if(busy)return;busy=true;MUS.stop();const ok=right(i);
  let pos=line.findIndex(e=>e.y>cur.y);if(pos<0)pos=line.length;line.splice(pos,0,cur);
  $('yr').textContent=yr(cur.y,cur.a);res[n]=ok;
  if(ok){streak++;const g=VAL[n]+Math.min(streak-1,5)*25;score+=g;lastNew=cur;lastBad=null;$('scr').className='screen ok';say(`Esatto! ${yr(cur.y,cur.a)} · +${fmt(g)}`,'ok');MUS.win()}
  else{streak=0;lastBad=cur;lastNew=null;$('scr').className='screen ko';MUS.lose();
-  if(shield){shield=false;res[n]=true;say(`Sbagliato, ma lo scudo ti ha protetto! Era il ${yr(cur.y,cur.a)}.`,'ko')}
+  if(shield){shield=false;say(`Sbagliato, ma lo scudo ti ha protetto! Era il ${yr(cur.y,cur.a)}.`,'ko')}
   else{lives--;say(`Paradosso temporale! Era il ${yr(cur.y,cur.a)}: ecco il posto giusto.`,'ko')}}
  n++;hud();ladder();render(false);
  const el=$('tl').querySelector('.ev.new,.ev.bad');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -170,12 +170,12 @@ $('lHalf').addEventListener('click',()=>{if(busy)return;const wrong=[...document
  if(!wrong.length)return;$('lHalf').disabled=true;shuffle(wrong).slice(0,Math.ceil(wrong.length/2)).forEach(b=>b.classList.add('gone'));say('Ho spento metà degli spazi sbagliati.')});
 $('lSec').addEventListener('click',()=>{if(busy)return;$('lSec').disabled=true;say(`Indizio: siamo nel ${cent(cur.y)}.`)});
 $('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non conta.')});
-function finish(){MUS.stop();if(lives<0)lives=0;const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
+function finish(){MUS.stop();const failed=lives<0;if(failed)lives=0;const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
  const good=res.filter(x=>x).length;lastNew=null;lastBad=null;
  $('top').hidden=true;$('end').hidden=false;
  $('endT').textContent=fmt(score)+' punti';
- $('endP').textContent=(n>=N&&lives>=0?`Viaggio completato: ${good} carte giuste su ${N}. `:`La macchina si è fermata alla carta ${n}. `)+(nb&&score>0?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Qui sotto trovi la linea del tempo completa: ripassala prima del prossimo viaggio.';
- if(n>=N&&good>=12)MUS.big();
+ $('endP').textContent=(n>=N&&!failed?`Viaggio completato: ${good} carte giuste su ${N}. `:`La macchina si è fermata alla carta ${n}. `)+(nb&&score>0?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Qui sotto trovi la linea del tempo completa: ripassala prima del prossimo viaggio.';
+ if(n>=N&&!failed&&good>=12)MUS.big();
  render(false,true);window.scrollTo({top:0,behavior:'smooth'})}
 $('again').addEventListener('click',()=>{start();window.scrollTo({top:0,behavior:'smooth'})});
 start();

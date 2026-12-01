@@ -139,7 +139,7 @@ const cent=y=>y<0?`${roman(Math.floor((-y-1)/100)+1)} secolo a.C.`:`${roman(Math
 const DATA=[[-10000, "Inizia il Mesolitico", "Dopo l'ultima glaciazione compaiono i microliti e l'uomo addomestica il cane.", 1], [-8000, "Rivoluzione neolitica nella Mezzaluna Fertile", "Nascono agricoltura e allevamento: l'uomo diventa sedentario.", 1], [-3500, "Inizia l'età dei Metalli", "Rame, bronzo e poi ferro: dal 3500 al 1200 a.C.", 1], [-3100, "Il re Narmer unifica l'Alto e il Basso Egitto", "Nasce uno Stato unitario lungo il Nilo.", 1], [-2700, "Inizia l'Antico Regno egizio", "Il potere del faraone è al massimo: si costruiscono le piramidi di Giza.", 1], [-1750, "Hammurabi emana il suo Codice", "Circa 280 articoli incisi su una stele di basalto, oggi al Louvre.", 1], [-1550, "Inizia il Nuovo Regno egizio", "Il periodo di massima espansione territoriale dell'Egitto.", 1], [-1450, "Declina la civiltà minoica di Creta", "Forse per un terremoto o per l'eruzione del vulcano di Santorini.", 1], [-1200, "Crolla la civiltà micenea", "Invasioni, carestie o crisi interne aprono un periodo di regresso.", 1], [-753, "Fondazione di Roma secondo la tradizione", "Romolo fonda la città; seguono sette re, gli ultimi tre etruschi."], [-509, "Cacciata di Tarquinio il Superbo: nasce la Repubblica", "Il potere passa a magistrati eletti."], [-490, "Iniziano le guerre persiane: battaglia di Maratona", "Le poleis greche resistono all'impero persiano fino al 479."], [-461, "Inizia l'età di Pericle ad Atene", "Il periodo di massimo splendore della democrazia ateniese."], [-431, "Inizia la guerra del Peloponneso", "Atene e Sparta si combattono fino al 404 a.C."], [-336, "Alessandro Magno sale al trono di Macedonia", "Erede di Filippo II, conquisterà l'impero persiano."], [-323, "Muore Alessandro Magno", "A 33 anni: il suo impero si divide tra i generali."], [-264, "Iniziano le guerre puniche", "Roma e Cartagine si contendono il Mediterraneo."], [-146, "Terza guerra punica: Cartagine viene distrutta", "Fine delle guerre puniche (264-146 a.C.)."], [-133, "Riforme dei fratelli Gracco", "Tentano una riforma agraria: falliscono e vengono uccisi."], [-88, "Guerra civile tra Mario e Silla", "Prima grande guerra civile della Repubblica (88-82 a.C.)."], [-60, "Primo triumvirato", "Accordo tra Cesare, Pompeo e Crasso."], [-49, "Cesare attraversa il Rubicone", "Inizia la guerra civile contro Pompeo."], [-44, "Assassinio di Giulio Cesare", "Viene ucciso alle Idi di marzo."], [-43, "Secondo triumvirato", "Ottaviano, Marco Antonio e Lepido."], [-31, "Battaglia di Azio", "Ottaviano sconfigge Antonio e Cleopatra."], [-27, "Ottaviano riceve il titolo di Augusto", "Inizia il Principato, che conserva le forme repubblicane."], [30, "Morte di Gesù di Nazareth", "Il Cristianesimo nasce in Palestina, provincia dell'Impero.", 1], [313, "Editto di Milano", "Costantino concede la libertà di culto ai cristiani: finiscono le persecuzioni."], [325, "Concilio di Nicea", "Convocato da Costantino: è il primo concilio ecumenico."], [380, "Editto di Tessalonica", "Teodosio fa del Cristianesimo la religione ufficiale dell'Impero."]], N=15, LIVES=3, VAL=[100,100,150,150,200,200,250,300,350,400,500,600,700,850,1000], KEY='vt-tv-I';
 let deck,line,cur,n,score,streak,lives,shield,busy,lastNew,lastBad,res,best=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
-function start(){deck=shuffle(DATA).slice(0,N+1).map(e=>({y:e[0],t:e[1],w:e[2],a:!!e[3]}));line=[deck.shift()];
+function start(){deck=shuffle(DATA).slice(0,N+1).map(e=>({y:e[0],t:e[1],w:e[2]||'Spiegazione non disponibile.',a:!!e[3]}));line=[deck.shift()];
  n=0;score=0;streak=0;lives=LIVES;shield=false;lastNew=null;lastBad=null;res=[];$('end').hidden=true;$('top').hidden=false;
  ['lHalf','lSec','lSave'].forEach(i=>$(i).disabled=false);next()}
 function next(){busy=false;cur=deck.shift();$('scr').className='screen';$('lbl').textContent=`Carta ${n+1} di ${N}`;$('yr').textContent='????';$('evt').textContent=cur.t;
@@ -153,13 +153,13 @@ function render(slots,why){let h='';
  line.forEach((e,i)=>{h+=slots?`<button class="slot" type="button" data-i="${i}">${i===0?'+ Inserisci qui (prima)':'+ Inserisci qui'}</button>`:'<div class="gap"></div>';
   h+=`<div class="ev${e===lastNew?' new':''}${e===lastBad?' bad':''}"><span class="y">${yr(e.y,e.a)}</span>${esc(e.t)}${why||e===lastNew||e===lastBad?`<span class="w">${esc(e.w)}</span>`:''}</div>`});
  h+=slots?`<button class="slot" type="button" data-i="${line.length}">+ Inserisci qui (dopo)</button>`:'';$('tl').innerHTML=h}
-const right=i=>(i===0||line[i-1].y<cur.y)&&(i===line.length||line[i].y>cur.y);
+const right=i=>(i===0||line[i-1].y<=cur.y)&&(i===line.length||line[i].y>=cur.y);
 function place(i){if(busy)return;busy=true;MUS.stop();const ok=right(i);
  let pos=line.findIndex(e=>e.y>cur.y);if(pos<0)pos=line.length;line.splice(pos,0,cur);
  $('yr').textContent=yr(cur.y,cur.a);res[n]=ok;
  if(ok){streak++;const g=VAL[n]+Math.min(streak-1,5)*25;score+=g;lastNew=cur;lastBad=null;$('scr').className='screen ok';say(`Esatto! ${yr(cur.y,cur.a)} · +${fmt(g)}`,'ok');MUS.win()}
  else{streak=0;lastBad=cur;lastNew=null;$('scr').className='screen ko';MUS.lose();
-  if(shield){shield=false;res[n]=true;say(`Sbagliato, ma lo scudo ti ha protetto! Era il ${yr(cur.y,cur.a)}.`,'ko')}
+  if(shield){shield=false;say(`Sbagliato, ma lo scudo ti ha protetto! Era il ${yr(cur.y,cur.a)}.`,'ko')}
   else{lives--;say(`Paradosso temporale! Era il ${yr(cur.y,cur.a)}: ecco il posto giusto.`,'ko')}}
  n++;hud();ladder();render(false);
  const el=$('tl').querySelector('.ev.new,.ev.bad');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -170,12 +170,12 @@ $('lHalf').addEventListener('click',()=>{if(busy)return;const wrong=[...document
  if(!wrong.length)return;$('lHalf').disabled=true;shuffle(wrong).slice(0,Math.ceil(wrong.length/2)).forEach(b=>b.classList.add('gone'));say('Ho spento metà degli spazi sbagliati.')});
 $('lSec').addEventListener('click',()=>{if(busy)return;$('lSec').disabled=true;say(`Indizio: siamo nel ${cent(cur.y)}.`)});
 $('lSave').addEventListener('click',()=>{if(busy)return;shield=true;$('lSave').disabled=true;hud();say('Scudo attivo: il prossimo errore non conta.')});
-function finish(){MUS.stop();if(lives<0)lives=0;const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
+function finish(){MUS.stop();const failed=lives<0;if(failed)lives=0;const nb=score>best;if(nb){best=score;try{localStorage.setItem(KEY,score)}catch(e){}}
  const good=res.filter(x=>x).length;lastNew=null;lastBad=null;
  $('top').hidden=true;$('end').hidden=false;
  $('endT').textContent=fmt(score)+' punti';
- $('endP').textContent=(n>=N&&lives>=0?`Viaggio completato: ${good} carte giuste su ${N}. `:`La macchina si è fermata alla carta ${n}. `)+(nb&&score>0?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Qui sotto trovi la linea del tempo completa: ripassala prima del prossimo viaggio.';
- if(n>=N&&good>=12)MUS.big();
+ $('endP').textContent=(n>=N&&!failed?`Viaggio completato: ${good} carte giuste su ${N}. `:`La macchina si è fermata alla carta ${n}. `)+(nb&&score>0?'Nuovo record personale!':`Il tuo record è ${fmt(best)} punti.`)+' Qui sotto trovi la linea del tempo completa: ripassala prima del prossimo viaggio.';
+ if(n>=N&&!failed&&good>=12)MUS.big();
  render(false,true);window.scrollTo({top:0,behavior:'smooth'})}
 $('again').addEventListener('click',()=>{start();window.scrollTo({top:0,behavior:'smooth'})});
 start();
