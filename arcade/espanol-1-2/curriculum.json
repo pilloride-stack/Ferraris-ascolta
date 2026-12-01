@@ -59,7 +59,9 @@
       "excludedUntilMastery": [
         "pretérito indefinido",
         "futuro"
-      ]
+      ],
+      "programSource": "https://drive.google.com/file/d/1vDXvG8-3URiHP37bwAdImfDEhJdN_DnJ/view",
+      "dispensaSource": "https://drive.google.com/file/d/1C0a-jJhASBodXLbewVfyiz-Nd1TRgTIB/view"
     },
     "2": {
       "label": "Seconda",
@@ -80,19 +82,46 @@
         "Camino Portugués",
         "Vía de la Plata",
         "Santiago de Compostela"
-      ]
+      ],
+      "programSource": "https://drive.google.com/file/d/1UKIVIVnKTj10h5wVM22kOkAr5-HJG209/view",
+      "dispensaSource": "https://drive.google.com/file/d/1V2BxjJcMRkNZst_RO8L9ga0K29__nnPb/view"
     }
   },
   "transmission": {
     "total": 400,
     "perClass": 200,
-    "categories": 5,
+    "categories": [
+      "COMUNICACIÓN COTIDIANA",
+      "TIEMPO Y ACCIONES",
+      "SER, ESTAR Y DESCRIBIR",
+      "VIAJES Y ORIENTACIÓN",
+      "ESPAÑA Y CULTURA"
+    ],
     "perCategory": 40,
     "voices": {
       "locale": "es-ES",
       "male": "es-ES-Chirp3-HD-Umbriel",
       "female": "es-ES-Chirp3-HD-Autonoe",
       "output": "mp3"
+    },
+    "perCategoryPerClass": 40,
+    "perDifficultyPerCategoryPerClass": 10,
+    "difficultyStages": [
+      "básico",
+      "inicial",
+      "intermedio",
+      "reto"
+    ],
+    "pedagogy": {
+      "missionsAndCommands": "es-ES",
+      "instructionsAndErrorExplanations": "it-IT",
+      "dialogues": "originales, no generados mediante sustitución de nombres o sustantivos",
+      "repeatProtection": "cronología persistente por clase y categoría"
+    },
+    "audioQuality": {
+      "bothVoicesInEveryDialogue": true,
+      "radioEffects": "breves y moderados, nunca sobre las palabras",
+      "validation": "400 MP3 decodificables, voz y duración verificadas, manifiesto con hash"
     }
   }
 }
