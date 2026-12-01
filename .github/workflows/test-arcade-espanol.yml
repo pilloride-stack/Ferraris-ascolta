@@ -5,6 +5,8 @@ on:
     branches: [main, feat/arcade-espanol-1-2]
     paths:
       - 'arcade/espanol-1-2/**'
+      - 'tools/build_secret_bank_es.py'
+      - 'tools/secret-content-es/**'
       - 'tools/test_arcade_espanol*.cjs'
       - 'tools/test_invasores_verbales.cjs'
       - 'tools/test_sobrevive_madrid.cjs'
