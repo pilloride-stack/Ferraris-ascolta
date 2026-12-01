@@ -67,6 +67,8 @@ def make_bank():
         raise ValueError("Expected exactly 400 unique Spanish transmissions")
     if len({case["audio"] for case in cases}) != 400:
         raise ValueError("Repeated Spanish dialogue detected")
+    if len({case["question"].casefold().strip() for case in cases}) != 400:
+        raise ValueError("Repeated Spanish comprehension prompt detected")
     for level in (1, 2):
         subset = [case for case in cases if case["level"] == level]
         if len(subset) != 200:
@@ -94,3 +96,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+
