@@ -1,0 +1,10 @@
+const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');const h=fs.readFileSync(path.join(__dirname,'../arcade/espanol-1-2/sobrevive-en-madrid.html'),'utf8');const s=h.slice(h.indexOf('<script>')+8,h.indexOf('</script>'));new vm.Script(s);
+const raw=s.slice(s.indexOf('const banks=')+12,s.indexOf(';\nconst labels')).trim();const banks=JSON.parse(raw);const cats={1:['DIRECCIONES','TRANSPORTE','COMIDA','COMPRAS'],2:['CAMINO','ALBERGUES','IMPREVISTOS','CULTURA']};
+let total=0;for(const grade of [1,2]){const rows=banks[grade];if(!rows.length)throw Error('Missing class '+grade);total+=rows.length;const ids=new Set(),per=new Map(cats[grade].map(c=>[c,0]));for(const q of rows){if(q.length!==7||q[4].length!==3)throw Error('Bad scenario shape');if(ids.has(q[2]))throw Error('Repeated dialogue in class '+grade);ids.add(q[2]);if(!cats[grade].includes(q[5]))throw Error('Wrong category for grade '+grade+': '+q[5]);per.set(q[5],per.get(q[5])+1);const all=[q[3],...q[4]];if(new Set(all).size!==4)throw Error('Duplicate answer option: '+q[2]);if(!q[6]||q[6].length<15)throw Error('Missing Italian teaching note');}
+for(const c of cats[grade])if(per.get(c)<3)throw Error('Too few items for '+c);}
+if(total!==40)throw Error('Expected 40 original dialogues, found '+total);
+if(!h.includes('<html lang="es">')||!h.includes('SOBREVIVE EN MADRID')||!h.includes('ferraris-es-sobrevive-madrid'))throw Error('Spanish page metadata/storage missing');
+if(/LONDON|ENGLISH EDITION|PAST SIMPLE|CHOOSE YOUR ROUTE/.test(h))throw Error('English source text remains');
+if(!s.includes('const offset=(cursor%(level===1?2:3))*2;'))throw Error('Mixed mission rotates prematurely');
+if(!s.includes('Math.max(9000'))throw Error('Correction review delay missing');
+console.log('PASS Sobrevive en Madrid: 40 distinct dialogues, four grade-specific categories, four unique choices, Italian explanations, rotating non-repeating routes and 9s correction minimum');

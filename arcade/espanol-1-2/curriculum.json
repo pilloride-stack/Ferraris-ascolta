@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "language": "es-ES",
+  "instructionLanguage": "it-IT",
+  "games": [
+    {
+      "id": "transmision-secreta",
+      "name": "Transmisión secreta",
+      "source": "secret-transmission"
+    },
+    {
+      "id": "sobrevive-en-madrid",
+      "name": "Sobrevive en Madrid",
+      "source": "survive-in-london"
+    },
+    {
+      "id": "ataque-de-palabras",
+      "name": "Ataque de palabras",
+      "source": "word-attack"
+    },
+    {
+      "id": "invasores-verbales",
+      "name": "Invasores verbales",
+      "source": "verb-invaders"
+    },
+    {
+      "id": "salto-de-palabras",
+      "name": "Salto de palabras",
+      "source": "word-jumper"
+    }
+  ],
+  "classes": {
+    "1": {
+      "label": "Prima",
+      "vocabulary": [
+        "saluti e presentazioni",
+        "numeri",
+        "giorni e mesi",
+        "stagioni e colori",
+        "comunità autonome della Spagna"
+      ],
+      "grammar": [
+        "presente indicativo",
+        "pretérito perfecto e participi",
+        "imperfecto e pluscuamperfecto",
+        "gerundio",
+        "imperativo",
+        "muy e mucho",
+        "ser e estar",
+        "hay e está",
+        "haber e tener",
+        "preguntar e pedir",
+        "por e para",
+        "comparativi e superlativi"
+      ],
+      "culture": [
+        "comunità autonome della Spagna"
+      ],
+      "excludedUntilMastery": [
+        "pretérito indefinido",
+        "futuro"
+      ],
+      "programSource": "https://drive.google.com/file/d/1vDXvG8-3URiHP37bwAdImfDEhJdN_DnJ/view",
+      "dispensaSource": "https://drive.google.com/file/d/1C0a-jJhASBodXLbewVfyiz-Nd1TRgTIB/view"
+    },
+    "2": {
+      "label": "Seconda",
+      "prerequisite": "Ripasso delle strutture di Prima",
+      "vocabulary": [
+        "viaggi e pellegrinaggio",
+        "Camino de Santiago",
+        "itinerari e orientamento"
+      ],
+      "grammar": [
+        "pretérito indefinido regolare e irregolare",
+        "futuro regolare e irregolare",
+        "ripasso progressivo delle strutture di Prima"
+      ],
+      "culture": [
+        "Camino Francés",
+        "Camino del Norte",
+        "Camino Portugués",
+        "Vía de la Plata",
+        "Santiago de Compostela"
+      ],
+      "programSource": "https://drive.google.com/file/d/1UKIVIVnKTj10h5wVM22kOkAr5-HJG209/view",
+      "dispensaSource": "https://drive.google.com/file/d/1V2BxjJcMRkNZst_RO8L9ga0K29__nnPb/view"
+    }
+  },
+  "transmission": {
+    "total": 400,
+    "perClass": 200,
+    "categories": [
+      "COMUNICACIÓN COTIDIANA",
+      "TIEMPO Y ACCIONES",
+      "SER, ESTAR Y DESCRIBIR",
+      "VIAJES Y ORIENTACIÓN",
+      "ESPAÑA Y CULTURA"
+    ],
+    "perCategory": 40,
+    "voices": {
+      "locale": "es-ES",
+      "male": "es-ES-Chirp3-HD-Umbriel",
+      "female": "es-ES-Chirp3-HD-Autonoe",
+      "output": "mp3"
+    },
+    "perCategoryPerClass": 40,
+    "perDifficultyPerCategoryPerClass": 10,
+    "difficultyStages": [
+      "básico",
+      "inicial",
+      "intermedio",
+      "reto"
+    ],
+    "pedagogy": {
+      "missionsAndCommands": "es-ES",
+      "instructionsAndErrorExplanations": "it-IT",
+      "dialogues": "originales, no generados mediante sustitución de nombres o sustantivos",
+      "repeatProtection": "cronología persistente por clase y categoría"
+    },
+    "audioQuality": {
+      "bothVoicesInEveryDialogue": true,
+      "radioEffects": "breves y moderados, nunca sobre las palabras",
+      "validation": "400 MP3 decodificables, voz y duración verificadas, manifiesto con hash"
+    }
+  }
+}
