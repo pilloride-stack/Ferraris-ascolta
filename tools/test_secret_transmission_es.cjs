@@ -10,6 +10,7 @@ assert.equal(bank.cases.length, 400);
 assert.equal(new Set(bank.cases.map(c => c.id)).size, 400);
 assert.equal(new Set(bank.cases.map(c => c.audio)).size, 400);
 assert.equal(new Set(bank.cases.map(c => c.audioFile)).size, 400);
+assert.equal(new Set(bank.cases.map(c => c.question.trim().toLowerCase())).size, 400, 'Repeated comprehension prompt');
 const categories = ['comunicacion', 'tiempo', 'serestar', 'viajes', 'espana'];
 for (const level of [1, 2]) {
   const cases = bank.cases.filter(c => c.level === level);
