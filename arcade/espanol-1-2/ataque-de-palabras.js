@@ -64,7 +64,7 @@ function classOne(){
    ['Estudio ___ para el examen. (muy/mucho)','mucho',['muy','muchos','mucha'],'Mucho accompagna il verbo estudiar.'],
    ['El ejercicio es ___ difícil. (muy/mucho)','muy',['mucha','muchos','más'],'Muy precede un aggettivo.'],
    ['Le ___ la hora a la profesora. (preguntar/pedir)','pregunto',['pido','pregunta','pide'],'Preguntar si usa per chiedere un’informazione.'],
-   ['Voy ___ la biblioteca para estudiar. (por/para)','a',['por','para','de'],'La frase richiede “a la biblioteca”; non si usa por/para davanti a un luogo di destinazione con ir.'],
+   ['Estudio ___ aprobar el examen. (por/para)','para',['por','con','de'],'Para introduce il fine: studio con lo scopo di superare l’esame.'],
    ['El tren es ___ rápido que el autobús. (comparativo)','más',['muy','el más','tan'],'La struttura comparativa è más + aggettivo + que.']
   ])
  };
