@@ -3,159 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ferraris Arcade — Diritto</title>
+<title>Ferraris Arcade · Diritto</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Helvetica,Arial,sans-serif;background:transparent;padding:12px;}
-
-/* TAB switcher */
-.tabs{display:flex;gap:6px;margin-bottom:14px;}
-.tab{flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1a3a7c;color:#ffffff;font-size:.78rem;font-weight:700;letter-spacing:.5px;cursor:pointer;text-align:center;transition:all .15s;}
-.tab.active{background:#c8d400;border-color:#c8d400;color:#0d1f52;}
-
-/* Panel */
-.panel{display:none;}
-.panel.active{display:flex;flex-direction:column;gap:0;}
-
-/* Section label */
-.sezione{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7a9acb;margin:10px 0 5px;padding-left:4px;}
-.sezione:first-child{margin-top:0;}
-
-/* Game row */
-.gioco{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;background:rgba(13,31,82,.92);border:1px solid rgba(255,255,255,.09);text-decoration:none;color:#ffffff;transition:all .15s;margin-bottom:7px;}
-.gioco:last-child{margin-bottom:0;}
-.gioco:hover{background:rgba(26,58,124,.95);border-color:rgba(200,212,0,.3);transform:translateY(-1px);}
-.icona{font-size:1.3rem;line-height:1;flex-shrink:0;}
-.testo{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
-.nome{font-size:.82rem;font-weight:700;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.descrizione{font-size:.68rem;color:#7a9acb;line-height:1.35;}
-.avvia{flex-shrink:0;padding:5px 11px;border-radius:8px;background:#c8d400;color:#0d1f52;font-size:.65rem;font-weight:700;}
+*{box-sizing:border-box}
+body{margin:0;padding:8px 10px 12px;background:transparent;font-family:Lexend,system-ui,sans-serif}
+.tabs{display:flex;gap:8px;margin:0 auto 16px;max-width:680px}
+.tab{flex:1;padding:10px 12px;border:2px solid rgba(255,210,28,.35);border-radius:50px;background:rgba(6,48,99,.6);color:rgba(255,210,28,.65);font:20px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;cursor:pointer;text-align:center;transition:all .15s}
+.tab.active{background:radial-gradient(ellipse at 50% -40%,#1c6bc4,#0b478c 55%,#063063 100%);border-color:#ffd21c;color:#ffd21c;box-shadow:0 0 12px rgba(255,210,28,.35)}
+.tab:focus-visible,.gioco:focus-visible{outline:3px solid #0b478c;outline-offset:3px}
+.panel{display:none}.panel.active{display:block}
+.pulsanti{display:flex;flex-direction:column;gap:12px;max-width:680px;margin:0 auto}
+.sezione{font:24px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#0b478c;margin:6px 4px -2px;padding-left:8px;border-left:5px solid #ffd21c}
+.gioco{display:flex;align-items:center;gap:14px;padding:9px 12px 9px 9px;border:2px solid #ffd21c;border-radius:50px;background:radial-gradient(ellipse at 50% -40%,#1c6bc4,#0b478c 55%,#063063 100%);box-shadow:0 0 12px rgba(255,210,28,.35);color:#fff;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.gioco:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(255,210,28,.65)}.gioco:active{transform:translateY(1px)}
+.icona{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:2px solid #ffd21c;border-radius:50%;background:#063063;color:#ffd21c;font:26px/1 "Bebas Neue",sans-serif}
+.testo{flex:1;min-width:0}.nome{display:block;color:#ffd21c;font:30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px}
+.descrizione{display:block;margin-top:3px;color:#d6e4f7;font-size:13px;line-height:1.3}
+.avvia{flex:none;padding:10px 18px;border-radius:30px;background:#ffd21c;color:#0b478c;font:22px/1 "Bebas Neue",sans-serif;letter-spacing:1px}
+@media(max-width:480px){.tab{font-size:16px;padding:8px 10px}.gioco{gap:10px;padding:8px 10px 8px 8px}.icona{width:42px;height:42px;font-size:21px}.nome{font-size:23px}.descrizione{font-size:12px}.avvia{padding:8px 12px;font-size:18px}}
+@media(max-width:360px){.avvia{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<div class="tabs">
-  <div class="tab active" onclick="switchTab('d1')">🏛 Diritto I</div>
-  <div class="tab" onclick="switchTab('d2')">⚖️ Diritto II</div>
+<div class="tabs" role="tablist" aria-label="Seleziona il corso">
+  <button class="tab active" id="tab-d1" role="tab" aria-selected="true" aria-controls="panel-d1" tabindex="0">🏛 Diritto I</button>
+  <button class="tab" id="tab-d2" role="tab" aria-selected="false" aria-controls="panel-d2" tabindex="-1">⚖️ Diritto II</button>
 </div>
-
-<!-- DIRITTO I -->
-<div class="panel active" id="panel-d1">
-
-  <div class="sezione">📚 Diritto</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/lex-quiz.html" target="_blank">
-    <div class="icona">📜</div>
-    <div class="testo">
-      <div class="nome">Lex Quiz</div>
-      <div class="descrizione">Norma, fonti, soggetti, Stato e Costituzione</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/vero-falso.html" target="_blank">
-    <div class="icona">✅</div>
-    <div class="testo">
-      <div class="nome">Vero o Falso</div>
-      <div class="descrizione">56 affermazioni a cronometro, con spiegazioni</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/abbina-fonte.html" target="_blank">
-    <div class="icona">🔗</div>
-    <div class="testo">
-      <div class="nome">Abbina la Fonte</div>
-      <div class="descrizione">Collega termini e definizioni giuridiche</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <div class="sezione">📈 Economia</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/economia-quiz.html" target="_blank">
-    <div class="icona">📊</div>
-    <div class="testo">
-      <div class="nome">Economia Quiz</div>
-      <div class="descrizione">Bisogni, beni, soggetti economici, domanda e offerta</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <div class="sezione">⚔️ Boss Level</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/hp-costituzione.html" target="_blank">
-    <div class="icona">⚔️</div>
-    <div class="testo">
-      <div class="nome">HP Battle · Costituzione</div>
-      <div class="descrizione">Riconosci gli articoli — 3 vite in palio</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
+<section class="panel active" id="panel-d1" role="tabpanel" aria-labelledby="tab-d1">
+<div class="pulsanti">
+  <div class="sezione">Diritto</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/lex-quiz.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">📜</span><span class="testo"><span class="nome">Lex Quiz</span><span class="descrizione">Norma giuridica, fonti del diritto, Costituzione</span></span><span class="avvia">Gioca ▶</span></a>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/vero-falso.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">✓✗</span><span class="testo"><span class="nome">Vero o Falso</span><span class="descrizione">50 affermazioni di diritto a cronometro</span></span><span class="avvia">Gioca ▶</span></a>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/abbina-fonte.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🔗</span><span class="testo"><span class="nome">Abbina la Fonte</span><span class="descrizione">Collega termini e definizioni giuridiche</span></span><span class="avvia">Gioca ▶</span></a>
+  <div class="sezione">Economia</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/economia-quiz.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">📈</span><span class="testo"><span class="nome">Economia Quiz</span><span class="descrizione">Domanda, offerta, mercati e soggetti economici</span></span><span class="avvia">Gioca ▶</span></a>
+  <div class="sezione">Boss Level</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-1/hp-costituzione.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">⚔️</span><span class="testo"><span class="nome">HP Battle · Costituzione</span><span class="descrizione">Abbina articoli e contenuti — 3 vite in palio</span></span><span class="avvia">Gioca ▶</span></a>
 </div>
-
-<!-- DIRITTO II -->
-<div class="panel" id="panel-d2">
-
-  <div class="sezione">🏛 Istituzioni</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/quiz-parlamento.html" target="_blank">
-    <div class="icona">🗳️</div>
-    <div class="testo">
-      <div class="nome">Quiz Parlamento</div>
-      <div class="descrizione">Parlamento, Presidente, Governo, Magistratura, PA, ONU</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/vero-falso.html" target="_blank">
-    <div class="icona">✅</div>
-    <div class="testo">
-      <div class="nome">Vero o Falso Istituzioni</div>
-      <div class="descrizione">Affermazioni con spiegazione 💡 · 16s</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/abbina-istituzione.html" target="_blank">
-    <div class="icona">🔗</div>
-    <div class="testo">
-      <div class="nome">Abbina l'Istituzione</div>
-      <div class="descrizione">Organi costituzionali e definizioni · 8 round da 4 coppie</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <div class="sezione">📊 Economia Avanzata</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/economia-avanzata.html" target="_blank">
-    <div class="icona">📈</div>
-    <div class="testo">
-      <div class="nome">Economia Avanzata</div>
-      <div class="descrizione">PIL, Reddito Nazionale, equilibrio, forme di mercato</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
-  <div class="sezione">⚔️ Boss Level</div>
-
-  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/battle-equilibrio.html" target="_blank">
-    <div class="icona">⚔️</div>
-    <div class="testo">
-      <div class="nome">Battle Equilibrio</div>
-      <div class="descrizione">PIL, mercato e poteri dello Stato · 100 HP · 3 vite</div>
-    </div>
-    <div class="avvia">▶ Gioca</div>
-  </a>
-
+</section>
+<section class="panel" id="panel-d2" role="tabpanel" aria-labelledby="tab-d2" hidden>
+<div class="pulsanti">
+  <div class="sezione">Istituzioni</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/quiz-parlamento.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🗳️</span><span class="testo"><span class="nome">Quiz Parlamento</span><span class="descrizione">Parlamento, Presidente, Governo, Magistratura, Corte Costituzionale</span></span><span class="avvia">Gioca ▶</span></a>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/vero-falso.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">✓✗</span><span class="testo"><span class="nome">Vero o Falso</span><span class="descrizione">Affermazioni con spiegazione delle risposte false · 16s</span></span><span class="avvia">Gioca ▶</span></a>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/abbina-istituzione.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🔗</span><span class="testo"><span class="nome">Abbina l’Istituzione</span><span class="descrizione">Organi costituzionali e definizioni · 10 round</span></span><span class="avvia">Gioca ▶</span></a>
+  <div class="sezione">Economia</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/economia-avanzata.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">📊</span><span class="testo"><span class="nome">Economia Avanzata</span><span class="descrizione">PIL, inflazione, forme di mercato, politica fiscale</span></span><span class="avvia">Gioca ▶</span></a>
+  <div class="sezione">Boss Level</div>
+  <a class="gioco" href="https://episodi.galileoferraris.com/arcade/diritto-2/battle-equilibrio.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">⚔️</span><span class="testo"><span class="nome">Battle Equilibrio</span><span class="descrizione">Concept cards economia · 100 HP · 3 vite</span></span><span class="avvia">Gioca ▶</span></a>
 </div>
-
+</section>
 <script>
-function switchTab(id){
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['d1','d2'][i]===id));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+const tabs=[...document.querySelectorAll('[role="tab"]')],panels=[...document.querySelectorAll('[role="tabpanel"]')];
+function switchTab(index){
+  tabs.forEach((tab,i)=>{const active=i===index;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panels[i].classList.toggle('active',active);panels[i].hidden=!active});
 }
+tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>switchTab(i));tab.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();const next=event.key==='ArrowRight'?(i+1)%tabs.length:(i+tabs.length-1)%tabs.length;tabs[next].focus();switchTab(next)}})});
 </script>
 </body>
 </html>
