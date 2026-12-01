@@ -186,7 +186,7 @@ let questions=[],qi=0,score=0,correct=0,streak=0,maxStreak=0,answered=false,time
 let currentCi=0,currentShuffled=[];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildProgress(){const w=document.getElementById('progWrap');w.innerHTML='';for(let i=0;i<10;i++){const d=document.createElement('div');d.className='prog-dot'+(i<qi?' done':i===qi?' current':'');w.appendChild(d);}}
-function startTimer(){timeLeft=TIMER_S;updateTimerUI();timerInterval=setInterval(()=>{timeLeft--;updateTimerUI();if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}},1000);}
+function startTimer(){timeLeft=TIMER_S;updateTimerUI();timerInterval=setInterval(()=>{if(document.hidden)return;timeLeft--;updateTimerUI();if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}},1000);}
 function updateTimerUI(){const o=CIRCUMFERENCE*(1-timeLeft/TIMER_S);document.getElementById('timerArc').style.strokeDashoffset=o;document.getElementById('timerN').textContent=timeLeft;document.getElementById('timerLabel').textContent=timeLeft+'s';document.getElementById('timerArc').style.stroke=timeLeft>5?'var(--gold)':'#ef4444';}
 function autoTimeout(){if(answered)return;answered=true;streak=0;totalTime+=TIMER_S;const opts=document.querySelectorAll('.opt');opts.forEach(o=>o.classList.add('disabled'));opts[currentCi].classList.add('correct');document.getElementById('feedback').innerHTML=`<div class="feedback ko">⏰ Tempo scaduto! La risposta corretta era: <strong>${currentShuffled[currentCi].t}</strong><div class="ref">${questions[qi].s}</div></div>`;document.getElementById('btnNext').disabled=false;}
 function loadQ(){

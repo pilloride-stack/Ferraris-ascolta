@@ -257,7 +257,7 @@ function buildStreak(){
 function startTimer(){
   timeLeft=TIMER_S;
   updateTimerUI();
-  timerInterval=setInterval(()=>{
+  timerInterval=setInterval(()=>{if(document.hidden)return;
     timeLeft--;
     updateTimerUI();
     if(timeLeft<=0){clearInterval(timerInterval);autoTimeout();}
