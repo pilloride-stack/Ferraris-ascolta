@@ -1,0 +1,39 @@
+name: Verifica Ferraris Arcade Español
+
+on:
+  push:
+    branches: [main, feat/arcade-espanol-1-2]
+    paths:
+      - 'arcade/espanol-1-2/**'
+      - 'tools/test_arcade_espanol*.cjs'
+      - 'tools/test_invasores_verbales.cjs'
+      - 'tools/test_sobrevive_madrid.cjs'
+      - '.github/workflows/test-arcade-espanol.yml'
+  pull_request:
+    paths:
+      - 'arcade/espanol-1-2/**'
+      - 'tools/test_arcade_espanol*.cjs'
+      - 'tools/test_invasores_verbales.cjs'
+      - 'tools/test_sobrevive_madrid.cjs'
+      - '.github/workflows/test-arcade-espanol.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test contenuti, localizzazione e meccaniche
+        run: |
+          node tools/test_arcade_espanol.cjs
+          node tools/test_arcade_espanol_state.cjs
+          node tools/test_arcade_espanol_questions.cjs
+          node tools/test_arcade_espanol_questions_state.cjs
+          node tools/test_invasores_verbales.cjs
+          node tools/test_sobrevive_madrid.cjs
