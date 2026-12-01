@@ -9,6 +9,7 @@ on:
       - 'tools/test_invasores_verbales.cjs'
       - 'tools/test_sobrevive_madrid.cjs'
       - 'tools/test_secret_transmission_es.cjs'
+      - 'tools/test_secret_transmission_es.cjs'
       - '.github/workflows/test-arcade-espanol.yml'
   pull_request:
     paths:
