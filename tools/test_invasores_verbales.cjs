@@ -1,4 +1,4 @@
-const fs=require('node:fs');const vm=require('node:vm');const h=fs.readFileSync('/tmp/ferraris-espanol/target/invasores-verbales.html','utf8');const s=h.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(s);
+const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');const h=fs.readFileSync(path.join(__dirname,'../arcade/espanol-1-2/invasores-verbales.html'),'utf8');const s=h.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(s);
 function decode(name){const re=new RegExp('const '+name+'=\\x60([^\\x60]*)\\x60\\.split');const m=s.match(re);if(!m)throw Error('Missing '+name);return m[1].split('|').map(x=>x.split(','))}
 const a=decode('first'),b=decode('second');if(a.length!==35||b.length!==35)throw Error('Expected 35 verbs per class: '+a.length+'/'+b.length);
 for(const [n,list] of [['I',a],['II',b]]){if(list.some(v=>v.length!==3||v.some(x=>!x)))throw Error('Bad tuple class '+n);const inf=list.map(v=>v[0]);if(new Set(inf).size!==inf.length)throw Error('Repeated infinitive class '+n)}
