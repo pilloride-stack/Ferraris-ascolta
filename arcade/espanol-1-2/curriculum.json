@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "language": "es-ES",
+  "instructionLanguage": "it-IT",
+  "games": [
+    {
+      "id": "transmision-secreta",
+      "name": "Transmisión secreta",
+      "source": "secret-transmission"
+    },
+    {
+      "id": "sobrevive-en-madrid",
+      "name": "Sobrevive en Madrid",
+      "source": "survive-in-london"
+    },
+    {
+      "id": "ataque-de-palabras",
+      "name": "Ataque de palabras",
+      "source": "word-attack"
+    },
+    {
+      "id": "invasores-verbales",
+      "name": "Invasores verbales",
+      "source": "verb-invaders"
+    },
+    {
+      "id": "salto-de-palabras",
+      "name": "Salto de palabras",
+      "source": "word-jumper"
+    }
+  ],
+  "classes": {
+    "1": {
+      "label": "Prima",
+      "vocabulary": [
+        "saluti e presentazioni",
+        "numeri",
+        "giorni e mesi",
+        "stagioni e colori",
+        "comunità autonome della Spagna"
+      ],
+      "grammar": [
+        "presente indicativo",
+        "pretérito perfecto e participi",
+        "imperfecto e pluscuamperfecto",
+        "gerundio",
+        "imperativo",
+        "muy e mucho",
+        "ser e estar",
+        "hay e está",
+        "haber e tener",
+        "preguntar e pedir",
+        "por e para",
+        "comparativi e superlativi"
+      ],
+      "culture": [
+        "comunità autonome della Spagna"
+      ],
+      "excludedUntilMastery": [
+        "pretérito indefinido",
+        "futuro"
+      ]
+    },
+    "2": {
+      "label": "Seconda",
+      "prerequisite": "Ripasso delle strutture di Prima",
+      "vocabulary": [
+        "viaggi e pellegrinaggio",
+        "Camino de Santiago",
+        "itinerari e orientamento"
+      ],
+      "grammar": [
+        "pretérito indefinido regolare e irregolare",
+        "futuro regolare e irregolare",
+        "ripasso progressivo delle strutture di Prima"
+      ],
+      "culture": [
+        "Camino Francés",
+        "Camino del Norte",
+        "Camino Portugués",
+        "Vía de la Plata",
+        "Santiago de Compostela"
+      ]
+    }
+  },
+  "transmission": {
+    "total": 400,
+    "perClass": 200,
+    "categories": 5,
+    "perCategory": 40,
+    "voices": {
+      "locale": "es-ES",
+      "male": "es-ES-Chirp3-HD-Umbriel",
+      "female": "es-ES-Chirp3-HD-Autonoe",
+      "output": "mp3"
+    }
+  }
+}
