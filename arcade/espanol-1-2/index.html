@@ -1,63 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071426">
-  <title>Ferraris Arcade · Español</title>
-  <style>
-    :root{color-scheme:dark;--blue:#0b478c;--yellow:#ffd21c;--ink:#f4f7fb;--muted:#a9bdd2;--panel:#0c1a2c;--line:#24415f}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#174b7f 0,#071426 52%,#030913 100%);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-    main{width:min(1040px,100%);margin:auto;padding:34px 22px 48px}
-    header{text-align:center;padding:12px 0 30px}
-    .eyebrow{display:inline-block;color:var(--yellow);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-    h1{margin:12px 0 8px;font-size:clamp(2rem,7vw,4.2rem);line-height:.98;font-weight:900;letter-spacing:.025em}
-    .intro{max-width:620px;margin:12px auto 0;color:var(--muted);font-size:1rem;line-height:1.55}
-    .note{margin:12px auto 0;color:#d4e0eb;font-size:.85rem}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-    .card{position:relative;display:flex;min-height:190px;flex-direction:column;align-items:flex-start;padding:21px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(16,39,65,.96),rgba(7,18,32,.98));box-shadow:0 12px 35px #0005;text-decoration:none;color:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-    .card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--yellow);box-shadow:0 16px 38px #0008;outline:none}
-    .number{display:grid;width:36px;height:36px;place-items:center;border-radius:11px;background:var(--blue);color:var(--yellow);font-weight:900}
-    .tag{margin:15px 0 5px;color:var(--yellow);font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-    h2{margin:0;font-size:1.35rem}
-    .desc{margin:7px 0 18px;color:var(--muted);font-size:.9rem;line-height:1.4}
-    .play{margin-top:auto;color:var(--yellow);font-size:.82rem;font-weight:900;letter-spacing:.08em}
-    footer{margin-top:24px;text-align:center;color:#91a7bc;font-size:.75rem}
-    @media(prefers-reduced-motion:reduce){.card{transition:none}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferraris Arcade · Español</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:8px 10px 12px;background:transparent;font-family:Lexend,system-ui,sans-serif}
+.tabs{display:flex;gap:8px;margin:0 auto 16px;max-width:680px}
+.tab{flex:1;padding:10px 12px;border:2px solid rgba(255,210,28,.35);border-radius:50px;background:rgba(6,48,99,.6);color:rgba(255,210,28,.65);font:20px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;cursor:pointer;text-align:center;transition:all .15s}
+.tab.active{background:radial-gradient(ellipse at 50% -40%,#1c6bc4,#0b478c 55%,#063063 100%);border-color:#ffd21c;color:#ffd21c;box-shadow:0 0 12px rgba(255,210,28,.35)}
+.tab:focus-visible{outline:3px solid #0b478c;outline-offset:3px}
+.panel{display:none}.panel.active{display:block}
+.pulsanti{display:flex;flex-direction:column;gap:12px;max-width:680px;margin:0 auto}
+.sezione{font:24px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:2px;color:#0b478c;margin:6px 4px -2px;padding-left:8px;border-left:5px solid #ffd21c}
+.gioco{display:flex;align-items:center;gap:14px;padding:9px 12px 9px 9px;border:2px solid #ffd21c;border-radius:50px;background:radial-gradient(ellipse at 50% -40%,#1c6bc4,#0b478c 55%,#063063 100%);box-shadow:0 0 12px rgba(255,210,28,.35);color:#fff;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.gioco:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(255,210,28,.65)}
+.gioco:active{transform:translateY(1px)}.gioco:focus-visible{outline:3px solid #0b478c;outline-offset:3px}
+.icona{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:2px solid #ffd21c;border-radius:50%;background:#063063;color:#ffd21c;font:26px/1 "Bebas Neue",sans-serif}
+.testo{flex:1;min-width:0}.nome{display:block;color:#ffd21c;font:30px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px}
+.descrizione{display:block;margin-top:3px;color:#d6e4f7;font-size:13px;line-height:1.3}
+.avvia{flex:none;padding:10px 18px;border-radius:30px;background:#ffd21c;color:#0b478c;font:22px/1 "Bebas Neue",sans-serif;letter-spacing:1px}
+@media(max-width:480px){.tab{font-size:16px;padding:8px 10px}.gioco{gap:10px;padding:8px 10px 8px 8px}.icona{width:42px;height:42px;font-size:21px}.nome{font-size:23px}.descrizione{font-size:12px}.avvia{padding:8px 12px;font-size:18px}}
+@media(max-width:360px){.avvia{display:none}}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <span class="eyebrow">Centro Studi Galileo Ferraris · Arcade</span>
-      <h1>ARCADE EN<br>ESPAÑOL</h1>
-      <p class="intro">Cinco juegos para practicar español en los cursos primero y segundo. Elige una misión y empieza a jugar.</p>
-      <p class="note">Las instrucciones didácticas y las explicaciones de los errores están en italiano.</p>
-    </header>
-    <section class="grid" aria-label="Juegos de Ferraris Arcade Español">
-      <a class="card" href="transmision-secreta.html">
-        <span class="number">01</span><span class="tag">Escucha y comprensión</span>
-        <h2>Transmisión secreta</h2><p class="desc">Descifra mensajes de agentes y responde antes de que termine la misión.</p><span class="play">JUGAR →</span>
-      </a>
-      <a class="card" href="sobrevive-en-madrid.html">
-        <span class="number">02</span><span class="tag">Misión de supervivencia</span>
-        <h2>Sobrevive en Madrid</h2><p class="desc">Muévete por la ciudad, entiende las indicaciones y supera cada jornada.</p><span class="play">JUGAR →</span>
-      </a>
-      <a class="card" href="ataque-de-palabras.html">
-        <span class="number">03</span><span class="tag">Vocabulario</span>
-        <h2>Ataque de palabras</h2><p class="desc">Elige la palabra adecuada y defiende tu base en cada ronda.</p><span class="play">JUGAR →</span>
-      </a>
-      <a class="card" href="invasores-verbales.html">
-        <span class="number">04</span><span class="tag">Gramática</span>
-        <h2>Invasores verbales</h2><p class="desc">Completa las formas correctas y detén la invasión.</p><span class="play">JUGAR →</span>
-      </a>
-      <a class="card" href="salto-de-palabras.html">
-        <span class="number">05</span><span class="tag">Gramática y vocabulario</span>
-        <h2>Salto de palabras</h2><p class="desc">Salta a la respuesta correcta mientras avanzas por el recorrido.</p><span class="play">JUGAR →</span>
-      </a>
-    </section>
-    <footer>Ferraris Arcade · 1.º–2.º curso</footer>
-  </main>
+<div class="tabs" role="tablist" aria-label="Selecciona el curso">
+  <button class="tab active" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" onclick="switchTab(1)">🇪🇸 Español · 1.º</button>
+  <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" onclick="switchTab(2)">🇪🇸 Español · 2.º</button>
+</div>
+<div class="panel active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+<div class="pulsanti">
+<div class="sezione">Misiones</div>
+<a class="gioco" href="transmision-secreta.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">📡</span><span class="testo"><span class="nome">Transmisión secreta</span><span class="descrizione">Escucha mensajes de agentes y resuelve cada misión.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="sobrevive-en-madrid.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🗺️</span><span class="testo"><span class="nome">Sobrevive en Madrid</span><span class="descrizione">Muévete por la ciudad y supera los retos cotidianos.</span></span><span class="avvia">Jugar ▶</span></a>
+<div class="sezione">Palabras y verbos</div>
+<a class="gioco" href="ataque-de-palabras.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">💥</span><span class="testo"><span class="nome">Ataque de palabras</span><span class="descrizione">Pon a prueba vocabulario y comprensión en cada ronda.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="invasores-verbales.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">👾</span><span class="testo"><span class="nome">Invasores verbales</span><span class="descrizione">Defiende la base eligiendo las formas verbales correctas.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="salto-de-palabras.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🚀</span><span class="testo"><span class="nome">Salto de palabras</span><span class="descrizione">Salta a la respuesta correcta mientras avanzas.</span></span><span class="avvia">Jugar ▶</span></a>
+</div></div>
+<div class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+<div class="pulsanti">
+<div class="sezione">Misiones</div>
+<a class="gioco" href="transmision-secreta.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">📡</span><span class="testo"><span class="nome">Transmisión secreta</span><span class="descrizione">Escucha mensajes de agentes y resuelve cada misión.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="sobrevive-en-madrid.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🗺️</span><span class="testo"><span class="nome">Sobrevive en Madrid</span><span class="descrizione">Muévete por la ciudad y supera los retos cotidianos.</span></span><span class="avvia">Jugar ▶</span></a>
+<div class="sezione">Palabras y verbos</div>
+<a class="gioco" href="ataque-de-palabras.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">💥</span><span class="testo"><span class="nome">Ataque de palabras</span><span class="descrizione">Pon a prueba vocabulario y comprensión en cada ronda.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="invasores-verbales.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">👾</span><span class="testo"><span class="nome">Invasores verbales</span><span class="descrizione">Defiende la base eligiendo las formas verbales correctas.</span></span><span class="avvia">Jugar ▶</span></a>
+<a class="gioco" href="salto-de-palabras.html" target="_blank" rel="noopener"><span class="icona" aria-hidden="true">🚀</span><span class="testo"><span class="nome">Salto de palabras</span><span class="descrizione">Salta a la respuesta correcta mientras avanzas.</span></span><span class="avvia">Jugar ▶</span></a>
+</div></div>
+<script>
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>{const active=i===n-1;t.classList.toggle('active',active);t.setAttribute('aria-selected',active?'true':'false')});
+  document.querySelectorAll('.panel').forEach((p,i)=>{const active=i===n-1;p.classList.toggle('active',active);p.hidden=!active});
+}
+</script>
 </body>
 </html>
