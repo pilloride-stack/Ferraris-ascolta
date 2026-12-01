@@ -42,6 +42,15 @@ for (const level of [1, 2]) for (const cat of categories) {
   assert.equal(new Set(drawn.map(c=>c.id)).size,40,`early repeat ${level}/${cat}`);
   assert.equal(deck.draw(level,[cat]).difficulty,1,`cycle reset ${level}/${cat}`);
 }
+for (const level of [1, 2]) {
+  const saved = storage(); let deck = create(saved); const mixed = [];
+  for (let i=0;i<200;i++) {
+    if (i % 5 === 0) deck = create(saved);
+    mixed.push(deck.draw(level, categories));
+  }
+  assert.equal(new Set(mixed.map(c=>c.id)).size,200,`mixed early repeat class ${level}`);
+  assert.equal(deck.draw(level,categories).difficulty,1,`mixed cycle reset class ${level}`);
+}
 const html = fs.readFileSync(path.join(dir, 'transmision-secreta.html'), 'utf8');
 assert(html.includes('transmision-secreta-bank.js'));
 assert(html.includes('../inglese-1-2/secret-transmission-deck.js'));
@@ -51,4 +60,4 @@ assert(html.includes('FerrarisSecretDeck'));
 const script = html.split('<script>')[1]?.split('</script>')[0];
 assert(script, 'inline game script found');
 new vm.Script(script);
-console.log('PASS: 400 Spanish cases; 200 per class; category/difficulty balance; unique cases/options/audio paths; Spanish Chirp voices; no-repeat cycles; page wiring and JavaScript syntax.');
+console.log('PASS: 400 Spanish cases; 200 per class; category/difficulty balance; unique cases/options/audio paths; Spanish Chirp voices; no-repeat themed and mixed cycles; page wiring and JavaScript syntax.');
