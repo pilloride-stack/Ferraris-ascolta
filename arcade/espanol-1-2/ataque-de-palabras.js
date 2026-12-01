@@ -63,8 +63,8 @@ function classOne(){
    ['Mi hermano ___ quince años. (haber/tener)','tiene',['es','hay','está'],'In spagnolo l’età si esprime con tener.'],
    ['Estudio ___ para el examen. (muy/mucho)','mucho',['muy','muchos','mucha'],'Mucho accompagna il verbo estudiar.'],
    ['El ejercicio es ___ difícil. (muy/mucho)','muy',['mucha','muchos','más'],'Muy precede un aggettivo.'],
-   ['Le ___ la hora a la profesora. (preguntar/pedir)','pregunto',['pido','pregunta','pide'],'Preguntar si usa per chiedere un’informazione.'],
-   ['Estudio ___ aprobar el examen. (por/para)','para',['por','con','de'],'Para introduce il fine: studio con lo scopo di superare l’esame.'],
+   ['Le ___ a la profesora qué hora es y le ___ un lápiz. (preguntar/pedir)','pregunto / pido',['pido / pregunto','pregunto / pregunto','pido / pido'],'Per chiedere un’informazione si usa preguntar; per chiedere un oggetto, pedir.'],
+   ['Estudio ___ aprobar el examen; por la tarde paseo ___ el parque. (por/para)','para / por',['por / para','para / para','por / por'],'Para indica lo scopo; por indica il luogo attraversato.'],
    ['El tren es ___ rápido que el autobús. (comparativo)','más',['muy','el más','tan'],'La struttura comparativa è más + aggettivo + que.']
   ])
  };
