@@ -37,7 +37,7 @@ body{font-family:Lexend,system-ui,sans-serif;min-height:100vh;background:var(--b
 .life.lost{opacity:.18;filter:grayscale(1);}
 .round-info{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-left:auto;}
 .art-card{position:relative;background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(200,212,0,.06));border:1px solid rgba(239,68,68,.2);border-radius:18px;padding:16px 18px;margin-bottom:14px;text-align:center;}
-.art-num{font-family:Inter,sans-serif;font-size:3rem;font-weight:900;color:var(--ko);letter-spacing:-2px;line-height:1;margin-bottom:4px;}
+.art-num{font-family:Inter,sans-serif;font-size:clamp(1.5rem,8.5vw,3rem);overflow-wrap:break-word;hyphens:auto;font-weight:900;color:var(--ko);letter-spacing:-2px;line-height:1;margin-bottom:4px;}
 .art-label{font-size:.68rem;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
 .qcard{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:22px 18px;margin-bottom:16px;}
 .q-num{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
@@ -142,7 +142,7 @@ const BANCO=[
 {"art": "Azienda", "label": "Art. 2555 c.c.", "q": "L'azienda è:", "o": ["Il complesso dei beni organizzati per l'impresa", "La persona fisica che esercita l'impresa", "Il nome con cui l'imprenditore opera sul mercato", "Il contratto tra i soci"], "c": 0, "s": "§15 Azienda e concorrenza"},
 {"art": "Segni distintivi", "label": "Ditta, insegna, marchio", "q": "Il marchio distingue:", "o": ["I prodotti o servizi", "I locali", "Il nome dell'imprenditore", "I soci"], "c": 0, "s": "§15 Azienda e concorrenza"},
 {"art": "Concorrenza sleale", "label": "Art. 2598 c.c.", "q": "È concorrenza sleale:", "o": ["Denigrare i prodotti di un concorrente", "Fare sconti onesti ai propri clienti abituali", "Migliorare i propri prodotti", "Aprire più punti vendita"], "c": 0, "s": "§15 Azienda e concorrenza"},
-{"art": "Antitrust", "label": "AGCM, legge 287/1990", "q": "L'Antitrust contrasta:", "o": ["Intese restrittive e abusi di posizione dominante", "I furti nei negozi e nei centri commerciali", "L'evasione fiscale delle famiglie italiane", "I ritardi dei treni"], "c": 0, "s": "§15 Azienda e concorrenza"},
+{"art": "Antitrust", "label": "AGCM, legge 287/1990", "q": "L'Antitrust contrasta:", "o": ["Intese restrittive e abusi di posizione dominante", "I furti nei negozi e nei centri commerciali", "L'evasione fiscale delle famiglie italiane", "I ritardi dei treni e dei mezzi pubblici"], "c": 0, "s": "§15 Azienda e concorrenza"},
 {"art": "Contratto di società", "label": "Art. 2247 c.c.", "q": "Lo scopo-fine della società è:", "o": ["Dividere gli utili", "Pagare meno imposte", "Fare beneficenza", "Consumare beni"], "c": 0, "s": "§16 Contratto di società"},
 {"art": "Società semplice", "label": "Società di persone", "q": "La società semplice può svolgere:", "o": ["Solo attività non commerciali", "Qualsiasi attività commerciale", "Solo attività bancarie", "Solo trasporti"], "c": 0, "s": "§17 Società di persone"},
 {"art": "S.n.c.", "label": "Società in nome collettivo", "q": "Nella s.n.c. i soci rispondono:", "o": ["Tutti illimitatamente e solidalmente", "Solo nei limiti della quota conferita", "Solo se amministratori", "Mai personalmente"], "c": 0, "s": "§17 Società di persone"},
@@ -154,7 +154,7 @@ const BANCO=[
 {"art": "Lavoro subordinato", "label": "Art. 2094 c.c.", "q": "Cosa distingue il lavoro subordinato da quello autonomo?", "o": ["Il vincolo di subordinazione", "L'orario di lavoro più breve", "Il luogo di lavoro", "Lo stipendio più alto"], "c": 0, "s": "§20 Contratto di lavoro"},
 {"art": "Jobs Act", "label": "2014-2015", "q": "Il Jobs Act ha introdotto:", "o": ["Il contratto a tutele crescenti", "Il lavoro a progetto e quello intermittente", "La comunione legale dei beni", "L'Antitrust"], "c": 0, "s": "§20 Contratto di lavoro"},
 {"art": "Disoccupazione", "label": "Forze di lavoro", "q": "Il tasso di disoccupazione è il rapporto tra disoccupati e:", "o": ["Forze di lavoro", "Popolazione totale", "Occupati soltanto", "Pensionati"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
-{"art": "Inflazione", "label": "Indice NIC", "q": "L'inflazione danneggia soprattutto:", "o": ["Chi ha redditi fissi e i creditori", "I debitori che hanno prestiti a tasso fisso", "Chi ha prestiti da restituire", "Nessuno"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
+{"art": "Inflazione", "label": "Indice NIC", "q": "L'inflazione danneggia soprattutto:", "o": ["Chi ha redditi fissi e i creditori", "I debitori che hanno prestiti a tasso fisso", "Lo Stato e la banca centrale", "Nessuno"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"},
 {"art": "BCE", "label": "Politica monetaria", "q": "Lo scopo primario della BCE è:", "o": ["La stabilità dei prezzi", "Aumentare le imposte sui redditi", "Fissare i salari", "Gestire i Comuni"], "c": 0, "s": "§21 Moneta, disoccupazione, inflazione"}
 ];
 

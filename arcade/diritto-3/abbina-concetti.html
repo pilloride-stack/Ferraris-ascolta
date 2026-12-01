@@ -190,7 +190,7 @@ const BANCO=[
 
 // === Motore abbinamento: tutte le coppie del round vanno abbinate, ogni coppia giusta è accettata ===
 const N_ROUNDS=8, PER_ROUND=4, PTS=10;
-const CONFLITTI=[["Capacità di agire", "Inabilitato", "Interdetto giudiziale", "Incapacità naturale"], ["Persona giuridica", "Ente di fatto", "Comitato"], ["Proprietà", "Diritto reale"], ["Azione di reintegrazione", "Azione di manutenzione", "Possesso"], ["Usufrutto", "Enfiteusi", "Superficie"], ["Comodato", "Mutuo"], ["Vendita", "Permuta"], ["Nullità", "Annullabilità"], ["Bene fungibile", "Bene infungibile"], ["Condizione", "Termine"]]; // concetti troppo simili: mai nello stesso round
+const CONFLITTI=[["Capacità di agire", "Inabilitato", "Interdetto giudiziale", "Incapacità naturale"], ["Persona giuridica", "Ente di fatto", "Comitato"], ["Proprietà", "Diritto reale"], ["Azione di reintegrazione", "Azione di manutenzione", "Possesso"], ["Usufrutto", "Enfiteusi", "Superficie"], ["Comodato", "Mutuo"], ["Vendita", "Permuta"], ["Nullità", "Annullabilità"], ["Bene fungibile", "Bene infungibile"], ["Condizione", "Termine"], ["Locazione", "Enfiteusi", "Usufrutto"]]; // concetti troppo simili: mai nello stesso round
 let rounds=[],ri=0,score=0,correct=0,errors=0,sel={L:null,R:null},done=0,busy=false;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function buildRounds(){

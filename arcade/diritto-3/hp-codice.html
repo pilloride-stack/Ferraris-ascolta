@@ -154,7 +154,7 @@ const BANCO=[
 {"art": "Art. 832 c.c.", "c": "Il proprietario gode e dispone delle cose in modo pieno ed esclusivo.", "wrong": ["Il proprietario può usare le cose solo per i bisogni personali e familiari.", "Il proprietario deve pagare un canone allo Stato ogni anno.", "Il proprietario non può mai vendere i propri beni immobili."]},
 {"art": "Art. 1140 c.c.", "c": "Il possesso è il potere sulla cosa come esercizio di un diritto reale.", "wrong": ["Il possesso è un contratto con cui si presta gratuitamente una cosa ad altri.", "Il possesso è la garanzia di un creditore su un bene mobile.", "Il possesso spetta solo a chi ha un titolo di proprietà."]},
 {"art": "Art. 1321 c.c.", "c": "Il contratto è l'accordo per costituire, regolare o estinguere un rapporto patrimoniale.", "wrong": ["Il contratto è un atto unilaterale con cui una persona dona un proprio bene a un'altra.", "Il contratto è la sentenza con cui il giudice risolve una lite tra privati.", "Il contratto è l'atto con cui lo Stato espropria un bene per pubblica utilità."]},
-{"art": "Art. 1325 c.c.", "c": "Requisiti del contratto: accordo, causa, oggetto e forma.", "wrong": ["Requisiti del contratto: condizione, termine, modo e prezzo.", "Requisiti del contratto: prezzo, consegna e garanzia.", "Requisiti del contratto: firma, timbro e notaio."]},
+{"art": "Art. 1325 c.c.", "c": "Requisiti del contratto: accordo, causa, oggetto e forma, se prescritta.", "wrong": ["Requisiti del contratto: condizione, termine, modo e prezzo concordato.", "Requisiti del contratto: prezzo, consegna e garanzia.", "Requisiti del contratto: firma, timbro e notaio."]},
 {"art": "Art. 1470 c.c.", "c": "La vendita trasferisce la proprietà verso un prezzo.", "wrong": ["La vendita dà il godimento di un bene verso un canone.", "La vendita è lo scambio di cose contro altre cose.", "La vendita è il prestito gratuito di una cosa."]},
 {"art": "Art. 27 Cost.", "c": "Responsabilità penale personale; non è ammessa la pena di morte.", "wrong": ["La pena di morte è ammessa per i reati più gravi previsti dalla legge.", "La responsabilità penale si estende ai familiari.", "L'imputato è colpevole fino a prova contraria."]},
 {"art": "Art. 29 Cost.", "c": "Famiglia società naturale; eguaglianza morale e giuridica dei coniugi.", "wrong": ["Il marito è il capo della famiglia e decide da solo sui figli e sui beni.", "La famiglia è un ente pubblico controllato dallo Stato.", "Il matrimonio religioso è l'unico valido per lo Stato."]},
@@ -177,7 +177,7 @@ function loadQ(){
   const opts=shuffle([{t:q.c,ok:true},...q.wrong.map(t=>({t,ok:false}))]);
   const keys=['A','B','C','D'];
   const container=document.getElementById('options');container.innerHTML='';
-  opts.forEach((item,si)=>{const div=document.createElement('div');div.className='opt';div.innerHTML=`<div class="opt-k">${keys[si]}</div><span>${item.t}</span><span class="opt-end"></span>`;div.addEventListener('click',()=>answer(div,item.ok,q.c));container.appendChild(div);});
+  opts.forEach((item,si)=>{const div=document.createElement('div');div.className='opt';div.dataset.ok=item.ok?'1':'0';div.innerHTML=`<div class="opt-k">${keys[si]}</div><span>${item.t}</span><span class="opt-end"></span>`;div.addEventListener('click',()=>answer(div,item.ok,q.c));container.appendChild(div);});
 }
 function answer(el,isOk,correctText){
   if(answered)return;answered=true;
@@ -189,10 +189,10 @@ function answer(el,isOk,correctText){
     document.getElementById('feedback').innerHTML=`<div class="feedback ok">✅ <strong>Esatto! +${pts} punti${streak>=2?' 🔥':''}</strong></div>`;
   } else {
     el.classList.add('wrong');el.querySelector('.opt-end').textContent='✗';
-    document.querySelectorAll('.opt').forEach(o=>{if(o.textContent.includes(correctText.substring(0,20)))o.classList.add('correct');});
+    document.querySelectorAll('.opt[data-ok="1"]').forEach(o=>o.classList.add('correct'));
     streak=0;hp--;updateHP();
     document.getElementById('artCard').classList.add('shake');setTimeout(()=>document.getElementById('artCard').classList.remove('shake'),400);
-    document.getElementById('feedback').innerHTML=`<div class="feedback ko">❌ Sbagliato! ${hp===0?'Nessuna vita rimasta.':'Hai perso una vita ❤️'}<br><small>${correctText.substring(0,80)}…</small></div>`;
+    document.getElementById('feedback').innerHTML=`<div class="feedback ko">❌ Sbagliato! ${hp===0?'Nessuna vita rimasta.':'Hai perso una vita ❤️'}<br><small>Risposta giusta: ${correctText}</small></div>`;
     if(hp<=0){setTimeout(()=>{qi++;endGame();},1200);return;}
   }
   document.getElementById('btnNext').disabled=false;
