@@ -51,7 +51,7 @@ const LV=[
   const al=pick([60,120,90,60,120]);const b=ri(2,9),c=ri(2,9);const a2=b*b+c*c-2*b*c*G.cos(al);const a=Math.sqrt(a2);
   const be=Math.asin(Math.max(-1,Math.min(1,b*G.sin(al)/a)))*180/Math.PI;const B=(a2+c*c-b*b<0)?180-be:be;
   return {mode:'fields',fields:[{k:'v',label:'a'}],sol:{v:a},fireLabel:'📐 RISOLVI',preview:pv('v','a'),
-   text:`Nel triangolo ABC: <b>b = ${b}</b>, <b>c = ${c}</b> e l’angolo compreso <b>α = ${al}°</b>. Trova <b>a</b> (anche con radice, es. √19).`,formula:'a² = b² + c² − 2bc · cos α',
+   text:`Nel triangolo ABC: <b>b = ${b}</b>, <b>c = ${c}</b> e l’angolo compreso <b>α = ${al}°</b>. Trova <b>a</b>.`,formula:'a² = b² + c² − 2bc · cos α',
    hint:'Teorema del coseno: a² = b² + c² − 2bc cos α. Ricorda cos 60° = 1/2, cos 90° = 0, cos 120° = −1/2. Poi fai la radice.',
    steps:[`a² = ${b*b} + ${c*c} − 2·${b}·${c}·(${fr(G.cos(al))}) = ${fr(a2)}`,`a = √${fr(a2)} = ${fr(a)}`],
    check:x=>({ok:same(x.v,a),why:same(x.v,a2)?'Quello è a²: manca la radice quadrata!':same(x.v,Math.sqrt(b*b+c*c+2*b*c*G.cos(al)))?'Attenzione al segno: è MENO 2bc cos α.':''}),
