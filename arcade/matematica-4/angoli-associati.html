@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Specchi Goniometrici · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const G=G4;
+// dalla dispensa "Angoli associati": [nome, gradi, radianti, {sin,cos,tan,cot} → [segno, funzione]]
+const T=[
+ ['complementari','90° − α','π/2 − α',{sin:'+cos',cos:'+sin',tan:'+cot',cot:'+tan'},90,-1],
+ ['che differiscono di un angolo retto','90° + α','π/2 + α',{sin:'+cos',cos:'−sin',tan:'−cot',cot:'−tan'},90,1],
+ ['supplementari','180° − α','π − α',{sin:'+sin',cos:'−cos',tan:'−tan',cot:'−cot'},180,-1],
+ ['che differiscono di un angolo piatto','180° + α','π + α',{sin:'−sin',cos:'−cos',tan:'+tan',cot:'+cot'},180,1],
+ ['la cui somma è 270°','270° − α','3π/2 − α',{sin:'−cos',cos:'−sin',tan:'+cot',cot:'+tan'},270,-1],
+ ['che differiscono di 270°','270° + α','3π/2 + α',{sin:'−cos',cos:'+sin',tan:'−cot',cot:'−tan'},270,1],
+ ['esplementari','360° − α','2π − α',{sin:'−sin',cos:'+cos',tan:'−tan',cot:'−cot'},360,-1],
+ ['opposti','−α','−α',{sin:'−sin',cos:'+cos',tan:'−tan',cot:'−cot'},0,-1]];
+const OPTS=['sin α','−sin α','cos α','−cos α','tan α','−tan α','cot α','−cot α'];
+const lab=r=>(r[0]==='+'?'':'−')+r.slice(1)+' α';
+const FN=['sin','cos','tan','cot'];
+function rule(ix,LR){const [nm,dg,rd,map]=T[ix];const f=pick(FN);const arg=LR==='rad'?rd:dg;const r=map[f];
+  return {mode:'choice',choices:OPTS,ans:OPTS.indexOf(lab(r)),text:`Gli angoli ${nm}: <b>${f}(${arg}) = ?</b>`,
+   formula:'cambia la funzione solo con 90° e 270° (sin↔cos, tan↔cot) · il segno è quello della funzione di partenza nel quadrante',
+   hint:`Immagina α piccolo (nel I quadrante): ${arg} cade nel ${G.Q[G.quad(T[ix][4]+T[ix][5]*20)]} quadrante, dove ${f} è ${G.f[f](T[ix][4]+T[ix][5]*20)>0?'positiva':'negativa'}. Con 90° o 270° la funzione si scambia con la cofunzione.`,
+   steps:[`${arg} con α piccolo è nel ${G.Q[G.quad(T[ix][4]+T[ix][5]*20)]} quadrante → segno ${r[0]}`,`${[0,1,4,5].includes(ix)?'90°/270°: si passa alla cofunzione':'180°/360°/−α: la funzione resta la stessa'}`,`${f}(${arg}) = ${lab(r)}`],
+   draw:api=>G.circle(api),drawSol:api=>{G.circle(api);G.ray(api,25,'#52dcff','α');G.ray(api,T[ix][4]+T[ix][5]*25,'#5dff9c')},okMsg:()=>`🪞 ${f}(${arg}) = ${lab(r)}`};}
+function numeric(useRad){
+  const ix=ri(0,7);const [nm,dg,rd,map,base,sg]=T[ix];const a=pick([30,45,60]);const f=pick(FN);const d=base+sg*a;const v=G.f[f](d);if(!isFinite(v)) return null;
+  const r=map[f];const ref=G.f[r.slice(1)](a);
+  const show=useRad?G.rad(d):G.deg(d);
+  return {mode:'fields',fields:[{k:'v',label:`${f}(${show})`}],sol:{v},fireLabel:'🪞 RIFLETTI',preview:x=>`${f}(${show}) = `+(isNaN(x.v)?'<span>?</span>':'<span>'+fr(x.v)+'</span>'),
+   text:`Usa gli angoli associati: quanto vale <b>${f}(${show})</b>? (valore esatto, es. −√3/2)`,formula:`${show} = ${useRad?rd.replace('α',G.rad(a)):dg.replace('α',a+'°')}`,
+   hint:`Scrivi ${show} come ${dg.replace('α',a+'°')}: allora ${f}(${dg}) = ${lab(r)} con α = ${a}°.`,
+   steps:[`${show} = ${dg.replace('α',a+'°')}`,`${f}(${dg}) = ${lab(r)}`,`= ${r[0]==='+'?'':'−'}${r.slice(1)}(${a}°) = ${fr(v)}`],
+   check:x=>({ok:same(x.v,v),why:same(x.v,-v)?'Valore assoluto giusto, segno sbagliato: guarda il quadrante di '+show+'.':same(Math.abs(x.v),Math.abs(G.f[f](a)))&&!same(Math.abs(v),Math.abs(G.f[f](a)))?'Con 90° e 270° la funzione si scambia con la cofunzione!':''}),
+   draw:api=>G.circle(api),drawSol:api=>{G.circle(api);G.ray(api,d,'#5dff9c',show)},okMsg:()=>`🪞 ${f}(${show}) = ${fr(v)}`};
+}
+const LV=[
+ {name:'COMPLEMENTARI E SUPPLEMENTARI',desc:'90° − α, 180° − α',gen:()=>rule(pick([0,2]),pick(['deg','rad']))},
+ {name:'PIATTO, ESPLEMENTARI, OPPOSTI',desc:'180° + α, 360° − α, −α',gen:()=>rule(pick([3,6,7]),pick(['deg','rad']))},
+ {name:'RETTO E 270°',desc:'90° + α, 270° ± α',gen:()=>rule(pick([1,4,5]),pick(['deg','rad']))},
+ {name:'CALCOLA IN GRADI',desc:'sin 150°, cos 225°, tan 300°…',gen:()=>numeric(false)},
+ {name:'CALCOLA IN RADIANTI',desc:'sin 5π/6, cos 4π/3…',gen:()=>numeric(true)},
+ {name:'MIX DEGLI SPECCHI',desc:'tutti gli angoli associati',gen:()=>Math.random()<.5?rule(ri(0,7),pick(['deg','rad'])):numeric(Math.random()<.5)}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'SPECCHI<br>GONIOMETRICI',levels:LV,view:G.VIEW,perLevel:8,campaignEach:3,boom:'🪞',
+ intro:`<p>Gli <b>angoli associati</b> sono riflessi di α negli specchi della circonferenza: scopri come cambiano seno, coseno, tangente e cotangente.</p><p><small>Scegli la formula giusta o calcola il valore esatto. Dopo la risposta vedi i due angoli sulla circonferenza.</small></p>`,
+ verbs:{fire:'🪞 RIFLETTI',miss:'Riflesso sbagliato!',ok:'🪞 ESATTO!',unit:'Riflessi ok',shots:'Tentativi'},
+ endBest:'Maestro degli specchi: gli angoli associati non hanno segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa la dispensa “Angoli associati” e riprova.'});
+})();
+</script></body></html>

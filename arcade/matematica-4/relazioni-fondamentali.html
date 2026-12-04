@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio delle Relazioni · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const G=G4;
+const TR=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17],[7,24,25],[24,7,25],[20,21,29],[21,20,29]];
+// angolo con |sin| = a/h, |cos| = b/h nel quadrante q
+function ang(){const [a,b,h]=pick(TR),q=ri(1,4);const ss=[1,1,-1,-1][q-1],cs=[1,-1,-1,1][q-1];const s=ss*a/h,c=cs*b/h;return {s,c,t:s/c,ct:c/s,q,a,b,h,d:Math.atan2(s,c)*180/Math.PI}}
+const F=(k,l)=>({k,label:l});
+const pv=keys=>v=>keys.map(([k,l])=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fr(v[k])+'</span>')).join(' · ');
+const pic=A=>({draw:api=>G.circle(api),drawSol:api=>{G.circle(api);const x=A.c,y=A.s;api.seg(0,0,x,y,'#5dff9c',3);api.dot({x,y},'#5dff9c','P');api.seg(x,0,x,y,'#ffd21c',3);api.seg(0,0,x,0,'#52dcff',3)}});
+const why=(v,k,want,alt)=>same(v[k],-want)?'Il valore assoluto è giusto ma il segno no: guarda il quadrante!':alt&&same(v[k],alt)?'Hai usato la formula sbagliata: controlla quale funzione stai calcolando.':'';
+const LV=[
+{name:'DAL SENO AL COSENO',desc:'sin²α + cos²α = 1',gen(){const A=ang();
+  return Object.assign({mode:'fields',fields:[F('c','cos α')],sol:{c:A.c},fireLabel:'⚗️ CALCOLA',preview:pv([['c','cos α']]),
+   text:`Sai che <b>sin α = ${fr(A.s)}</b> e che α è nel <b>${G.Q[A.q]} quadrante</b>. Trova cos α.`,formula:'cos α = ± √(1 − sin²α) · il segno dipende dal quadrante',
+   hint:'Usa sin²α + cos²α = 1: cos²α = 1 − sin²α. Poi scegli il segno del coseno in quel quadrante (positivo nel I e IV).',
+   steps:[`cos²α = 1 − ${fr(A.s*A.s)} = ${fr(A.c*A.c)}`,`|cos α| = ${fr(Math.abs(A.c))}`,`${G.Q[A.q]} quadrante → cos α = ${fr(A.c)}`],
+   check:v=>({ok:same(v.c,A.c),why:why(v,'c',A.c,A.c*A.c)})},pic(A))}},
+{name:'COSENO → SENO E TANGENTE',desc:'tan α = sin α / cos α',gen(){const A=ang();
+  return Object.assign({mode:'fields',fields:[F('s','sin α'),F('t','tan α')],sol:{s:A.s,t:A.t},fireLabel:'⚗️ CALCOLA',preview:pv([['s','sin α'],['t','tan α']]),
+   text:`Sai che <b>cos α = ${fr(A.c)}</b> e che α è nel <b>${G.Q[A.q]} quadrante</b>. Trova sin α e tan α.`,formula:'sin α = ± √(1 − cos²α) · tan α = sin α / cos α',
+   hint:'Prima il seno con sin²α = 1 − cos²α e il segno del quadrante; poi tan α = sin α / cos α.',
+   steps:[`sin²α = 1 − ${fr(A.c*A.c)} = ${fr(A.s*A.s)} → sin α = ${fr(A.s)}`,`tan α = (${fr(A.s)})/(${fr(A.c)}) = ${fr(A.t)}`],
+   check:v=>{const ok=same(v.s,A.s)&&same(v.t,A.t);return{ok,why:ok?'':!same(v.s,A.s)?why(v,'s',A.s):same(v.t,1/A.t)?'Hai calcolato la cotangente: tan α = sin α / cos α.':'Seno giusto, controlla la tangente.'}}},pic(A))}},
+{name:'DALLA TANGENTE',desc:'cos α = ±1/√(1 + tan²α)',gen(){const A=ang();
+  return Object.assign({mode:'fields',fields:[F('s','sin α'),F('c','cos α')],sol:{s:A.s,c:A.c},fireLabel:'⚗️ CALCOLA',preview:pv([['s','sin α'],['c','cos α']]),
+   text:`Sai che <b>tan α = ${fr(A.t)}</b> e che α è nel <b>${G.Q[A.q]} quadrante</b>. Trova sin α e cos α.`,formula:'cos α = ± 1/√(1 + tan²α) · sin α = ± tan α/√(1 + tan²α)',
+   hint:'Calcola 1 + tan²α e la sua radice. Poi cos α = ±1/√(1 + tan²α) e sin α = tan α · cos α. I segni li decide il quadrante.',
+   steps:[`1 + tan²α = ${fr(1+A.t*A.t)}, √ = ${fr(Math.sqrt(1+A.t*A.t))}`,`|cos α| = ${fr(Math.abs(A.c))} → ${G.Q[A.q]} quadrante: cos α = ${fr(A.c)}`,`sin α = tan α · cos α = ${fr(A.s)}`],
+   check:v=>{const ok=same(v.s,A.s)&&same(v.c,A.c);return{ok,why:ok?'':(same(v.s,-A.s)||same(v.c,-A.c))?'Controlla i segni: nel '+G.Q[A.q]+' quadrante seno e coseno sono '+(A.s>0?'+':'−')+' e '+(A.c>0?'+':'−')+'.':(same(v.s,A.c)&&same(v.c,A.s))?'Hai scambiato seno e coseno!':''}}},pic(A))}},
+{name:'SECANTE E COSECANTE',desc:'sec α = 1/cos α · cosec α = 1/sin α',gen(){const A=ang();const fromSin=Math.random()<.5;
+  const sec=1/A.c,csc=1/A.s;
+  return Object.assign({mode:'fields',fields:[F('sec','sec α'),F('csc','cosec α')],sol:{sec,csc},fireLabel:'⚗️ CALCOLA',preview:pv([['sec','sec α'],['csc','cosec α']]),
+   text:`Sai che <b>${fromSin?'sin α = '+fr(A.s):'cos α = '+fr(A.c)}</b> e che α è nel <b>${G.Q[A.q]} quadrante</b>. Trova sec α e cosec α.`,formula:'sec α = 1/cos α · cosec α = 1/sin α',
+   hint:`Trova prima ${fromSin?'cos α':'sin α'} con sin²α + cos²α = 1 (segno del quadrante), poi fai i reciproci.`,
+   steps:[`${fromSin?'cos α = '+fr(A.c):'sin α = '+fr(A.s)}`,`sec α = 1/(${fr(A.c)}) = ${fr(sec)}`,`cosec α = 1/(${fr(A.s)}) = ${fr(csc)}`],
+   check:v=>{const ok=same(v.sec,sec)&&same(v.csc,csc);return{ok,why:ok?'':(same(v.sec,csc)&&same(v.csc,sec))?'Scambiate! sec è il reciproco del COSENO, cosec del SENO.':(same(v.sec,A.c)||same(v.csc,A.s))?'Serve il reciproco: sec α = 1/cos α.':''}}},pic(A))}},
+{name:'LA COTANGENTE',desc:'cot α = cos α / sin α = 1/tan α',gen(){const A=ang();const from=pick(['s','c','t']);
+  const given={s:`sin α = ${fr(A.s)}`,c:`cos α = ${fr(A.c)}`,t:`tan α = ${fr(A.t)}`}[from];
+  return Object.assign({mode:'fields',fields:[F('ct','cot α')],sol:{ct:A.ct},fireLabel:'⚗️ CALCOLA',preview:pv([['ct','cot α']]),
+   text:`Sai che <b>${given}</b> e che α è nel <b>${G.Q[A.q]} quadrante</b>. Trova cot α.`,formula:'cot α = cos α / sin α = 1/tan α',
+   hint:from==='t'?'La cotangente è il reciproco della tangente.':'Trova la funzione mancante (seno o coseno) con il segno del quadrante, poi cot α = cos α / sin α.',
+   steps:from==='t'?[`cot α = 1/(${fr(A.t)}) = ${fr(A.ct)}`]:[`sin α = ${fr(A.s)}, cos α = ${fr(A.c)}`,`cot α = ${fr(A.c)}/(${fr(A.s)}) = ${fr(A.ct)}`],
+   check:v=>({ok:same(v.ct,A.ct),why:same(v.ct,A.t)?'Quella è la tangente: la cotangente è il suo reciproco.':why(v,'ct',A.ct)})},pic(A))}},
+{name:'QUALE È VERA?',desc:'le cinque relazioni fondamentali',gen(){
+  const Q=[['sin²α + cos²α = 1',['sin²α − cos²α = 1','sin α + cos α = 1','sin²α + cos²α = 0']],
+   ['tan α = sin α / cos α',['tan α = cos α / sin α','tan α = sin α · cos α','tan α = 1/sin α']],
+   ['cot α = cos α / sin α',['cot α = sin α / cos α','cot α = 1 − tan α','cot α = cos α · sin α']],
+   ['sec α = 1/cos α',['sec α = 1/sin α','sec α = cos α','sec α = 1 − cos α']],
+   ['cosec α = 1/sin α',['cosec α = 1/cos α','cosec α = sin α','cosec α = 1/tan α']],
+   ['cos α = ±√(1 − sin²α)',['cos α = 1 − sin α','cos α = ±√(1 + sin²α)','cos α = ±(1 − sin²α)']],
+   ['cos α = ±1/√(1 + tan²α)',['cos α = ±√(1 + tan²α)','cos α = ±tan α/√(1 + tan²α)','cos α = 1/tan α']],
+   ['sin α = ±tan α/√(1 + tan²α)',['sin α = ±1/√(1 + tan²α)','sin α = tan α · sin α','sin α = ±√(1 + tan²α)']],
+   ['sin α = ±1/√(1 + cot²α)',['sin α = ±cot α/√(1 + cot²α)','sin α = 1/cot α','sin α = ±√(1 − cot²α)']],
+   ['tan α = 1/cot α',['tan α = −cot α','tan α = 1 − cot α','tan α = cot α']]];
+  const [ok,bad]=pick(Q);const ch=M3.shuffle([ok,...bad]);
+  return {mode:'choice',choices:ch,ans:ch.indexOf(ok),text:'Quale di queste relazioni è <b>vera</b> per ogni angolo α (dove è definita)?',formula:'',
+   hint:'Ripensa alle definizioni sulla circonferenza goniometrica: sin = y, cos = x, x² + y² = 1, tan = y/x.',steps:[`È vera: ${ok}`],draw:api=>G.circle(api),okMsg:()=>'⚗️ Esatto: '+ok};
+}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'LABORATORIO<br>DELLE RELAZIONI',levels:LV,view:G.VIEW,boom:'⚗️',
+ intro:`<p>Nel laboratorio conosci una funzione goniometrica e il quadrante: ricava tutte le altre con le <b>relazioni fondamentali</b>.</p><p><small>Scrivi frazioni come −4/5 o 12/13. Attenzione ai segni: li decide il quadrante! Dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'⚗️ CALCOLA',miss:'Reazione fallita!',ok:'⚗️ ESATTO!',unit:'Esperimenti ok',shots:'Tentativi'},
+ endBest:'Chimico della goniometria: relazioni perfette!',endGood:'Tutti riusciti. Prova a sbagliare meno!',endRetry:'Ripassa la dispensa sulle relazioni fondamentali e riprova.'});
+})();
+</script></body></html>

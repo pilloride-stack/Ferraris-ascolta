@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log Blaster · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;
+const lg=(a,b)=>Math.log(b)/Math.log(a);
+const B=x=>x<1?'('+fr(x)+')':fr(x);// base scritta bene
+const L=(a,b)=>`log<sub>${fr(a)}</sub>(${fr(b)})`;
+const pv=(k,l)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fr(v[k])+'</span>');
+const curve=(api,a,col)=>api.fn(x=>x>0?lg(a,x):NaN,col||'#52dcff',3,null,true);
+// coppie (base, esponente) che danno argomenti "belli"
+const BASES=[2,3,4,5,10,8,9,1/2,1/3,1/4,16,27,25];
+function nicePair(){const a=pick(BASES);const k=pick([-3,-2,-1,0,1,2,3,4,1/2,-1/2,3/2,1/3,2/3]);const b=Math.pow(a,k);
+  const ok=[1,2,3,4,5,6,8,9,10,12,16].some(d=>Math.abs(Math.round(b*d)-b*d)<1e-9)&&b<=10000&&b>=1/1000;return ok?{a,k,b}:null}
+const LV=[
+{name:'LA DEFINIZIONE',desc:'log_a(b) = x ⇔ aˣ = b',gen(){const p=nicePair();if(!p) return null;const {a,k,b}=p;
+  return {mode:'fields',fields:[{k:'x',label:'x'}],sol:{x:k},fireLabel:'💥 BLAST!',preview:pv('x',L(a,b)),
+   text:`Calcola <b>${L(a,b)}</b>.`,formula:'log<sub>a</sub>(b) = x ⇔ aˣ = b',
+   hint:`Chiediti: a quale esponente devo elevare ${fr(a)} per ottenere ${fr(b)}? Scrivi ${fr(b)} come potenza di ${fr(a)} (anche con esponenti negativi o frazionari).`,
+   steps:[`${fr(b)} = ${B(a)}<sup>${fr(k)}</sup>`,`${L(a,b)} = ${fr(k)}`],
+   check:v=>({ok:same(v.x,k),why:same(v.x,-k)?'Segno sbagliato: ricorda che a⁻ⁿ = 1/aⁿ.':same(v.x,1/k)?'Hai capovolto: l’esponente è '+fr(k)+'.':''}),
+   draw:api=>curve(api,a),drawSol:api=>{api.dot({x:b,y:k},'#5dff9c',`(${fr(b)}; ${fr(k)})`)},okMsg:()=>`💥 ${L(a,b)} = ${fr(k)} perché ${B(a)}^${fr(k)} = ${fr(b)}`};}},
+{name:'ARGOMENTO E BASE',desc:'trova x in log_a(x) = n o log_x(b) = n',gen(){
+  if(Math.random()<.55){const a=pick([2,3,4,5,10,1/2,1/3]),n=pick([-2,-1,2,3,4,1/2,-3]);const x=Math.pow(a,n);if(x>2000||!isFinite(x)||![1,2,3,4,8,9,16,27].some(d=>same(Math.round(x*d),x*d))) return null;
+    return {mode:'fields',fields:[{k:'x',label:'x'}],sol:{x},fireLabel:'💥 BLAST!',preview:pv('x','x'),
+     text:`Trova l’argomento x: <b>log<sub>${fr(a)}</sub>(x) = ${fr(n)}</b>.`,formula:'log<sub>a</sub>(x) = n ⇔ x = aⁿ',hint:'Passa alla forma esponenziale: x = base elevata al risultato.',
+     steps:[`x = ${B(a)}<sup>${fr(n)}</sup>`,`x = ${fr(x)}`],check:v=>({ok:same(v.x,x),why:same(v.x,Math.pow(n,a))?'Hai invertito base ed esponente: x = aⁿ.':same(v.x,a*n)?'Non è un prodotto: x = aⁿ (potenza).':''}),
+     draw:api=>curve(api,a),drawSol:api=>{if(x<=17)api.dot({x,y:n},'#5dff9c')},okMsg:()=>`💥 x = ${fr(x)}`};}
+  const a=pick([2,3,4,5,6,7,10]),n=pick([2,3,4,-1,-2,1/2]);const b=Math.pow(a,n);if(b>10000) return null;
+  return {mode:'fields',fields:[{k:'x',label:'x'}],sol:{x:a},fireLabel:'💥 BLAST!',preview:pv('x','x'),
+   text:`Trova la base x: <b>log<sub>x</sub>(${fr(b)}) = ${fr(n)}</b>.`,formula:'log<sub>x</sub>(b) = n ⇔ xⁿ = b, con x > 0 e x ≠ 1',hint:`Risolvi xⁿ = ${fr(b)}: la base deve essere positiva e diversa da 1.`,
+   steps:[`x<sup>${fr(n)}</sup> = ${fr(b)}`,`x = ${a}`],check:v=>({ok:same(v.x,a),why:same(v.x,-a)?'La base deve essere positiva!':''}),draw:api=>curve(api,a),okMsg:()=>`💥 x = ${a}`};}},
+{name:'TEOREMI: PRODOTTO, RAPPORTO, POTENZA',desc:'somme e differenze di logaritmi',gen(){
+  const t=ri(0,2);const a=pick([2,3,5,6,10,4]);
+  if(t===0){const r=pick([2,3,4]);const T=Math.pow(a,r);const divs=[];for(let d=2;d<T;d++)if(T%d===0&&d!==a&&T/d!==a)divs.push(d);if(!divs.length) return null;const p=pick(divs),q=T/p;
+    return {mode:'fields',fields:[{k:'x',label:'risultato'}],sol:{x:r},fireLabel:'💥 BLAST!',preview:pv('x','risultato'),text:`Calcola <b>${L(a,p)} + ${L(a,q)}</b>.`,formula:'log<sub>a</sub>(b) + log<sub>a</sub>(c) = log<sub>a</sub>(b · c)',
+     hint:'Teorema del prodotto: la somma di logaritmi con la stessa base è il logaritmo del prodotto.',steps:[`= ${L(a,p*q)}`,`= ${r}`],check:v=>({ok:same(v.x,r),why:same(v.x,lg(a,p+q))?'Non si sommano gli argomenti: si moltiplicano!':''}),draw:api=>curve(api,a),okMsg:()=>`💥 = ${L(a,T)} = ${r}`};}
+  if(t===1){const r=pick([1,2,3]);const q=pick([2,3,5,7]);const p=q*Math.pow(a,r);
+    return {mode:'fields',fields:[{k:'x',label:'risultato'}],sol:{x:r},fireLabel:'💥 BLAST!',preview:pv('x','risultato'),text:`Calcola <b>${L(a,p)} − ${L(a,q)}</b>.`,formula:'log<sub>a</sub>(b) − log<sub>a</sub>(c) = log<sub>a</sub>(b / c)',
+     hint:'Teorema del rapporto: la differenza di logaritmi con la stessa base è il logaritmo del rapporto.',steps:[`= ${L(a,p/q)}`,`= ${r}`],check:v=>({ok:same(v.x,r),why:''}),draw:api=>curve(api,a),okMsg:()=>`💥 = ${L(a,p/q)} = ${r}`};}
+  const c=pick([2,3,5]),k=pick([2,3]);const b=Math.pow(a,k);const r=c*k;
+  return {mode:'fields',fields:[{k:'x',label:'risultato'}],sol:{x:r},fireLabel:'💥 BLAST!',preview:pv('x','risultato'),text:`Calcola <b>log<sub>${a}</sub>(${b}<sup>${c}</sup>)</b>.`,formula:'log<sub>a</sub>(b<sup>c</sup>) = c · log<sub>a</sub>(b)',
+   hint:'Teorema della potenza: l’esponente dell’argomento "scende" davanti al logaritmo.',steps:[`= ${c}·${L(a,b)}`,`= ${c}·${k} = ${r}`],check:v=>({ok:same(v.x,r),why:same(v.x,Math.pow(k,c))?'L’esponente moltiplica il logaritmo: c · log(b).':''}),draw:api=>curve(api,a),okMsg:()=>`💥 = ${r}`};}},
+{name:'CAMBIO DI BASE',desc:'log_a(b) = log_c(b) / log_c(a)',gen(){
+  const c=pick([2,3,5]);const m=pick([1,2,3,4,-1,-2]),n=pick([2,3,4,5,-1,-2]);if(m===n) return null;const a=Math.pow(c,m),b=Math.pow(c,n);if(a===1||!isFinite(a)) return null;const x=n/m;
+  return {mode:'fields',fields:[{k:'x',label:'x'}],sol:{x},fireLabel:'💥 BLAST!',preview:pv('x',L(a,b)),text:`Calcola <b>${L(a,b)}</b> con il cambio di base (es. 3/2, −2/3).`,formula:'log<sub>a</sub>(b) = log<sub>c</sub>(b) / log<sub>c</sub>(a)',
+   hint:`Porta tutto in base ${c}: ${fr(a)} = ${c}<sup>${m}</sup> e ${fr(b)} = ${c}<sup>${n}</sup>.`,steps:[`= log<sub>${c}</sub>(${fr(b)}) / log<sub>${c}</sub>(${fr(a)})`,`= ${n}/${m} = ${fr(x)}`],
+   check:v=>({ok:same(v.x,x),why:same(v.x,1/x)?'Frazione capovolta: al numeratore va il logaritmo dell’ARGOMENTO.':''}),draw:api=>curve(api,Math.abs(a)),okMsg:()=>`💥 ${L(a,b)} = ${fr(x)}`};}},
+{name:'COLPISCI IL GRAFICO',desc:'tocca il punto di y = log_a(x)',gen(){
+  const a=pick([2,3,4,1/2,1/3,1/4,2,3]);const ks=[-3,-2,-1,0,1,2,3,4].filter(k=>{const x=Math.pow(a,k);return x>=1&&x<=16&&Number.isInteger(x)});const k=pick(ks);const x=Math.pow(a,k);if(!Number.isInteger(x)) return null;const ans={x,y:k};
+  return {mode:'tap',ans,fireLabel:'💥 SPARA QUI',text:`Tocca il punto del grafico di <b>y = log<sub>${fr(a)}</sub>(x)</b> che ha ordinata <b>y = ${k}</b>.`,formula:`y = log<sub>a</sub>(x) ⇔ x = a<sup>y</sup> · ${a>1?'base > 1: crescente':'0 < base < 1: decrescente'}`,
+   hint:`Se y = ${k}, allora x = ${B(a)}<sup>${k}</sup>.`,steps:[`x = ${B(a)}<sup>${k}</sup> = ${x}`,`punto (${x}; ${k})`],
+   check:v=>({ok:M3.samePt(v.pt,ans),why:M3.samePt(v.pt,{x:k,y:x})?'Hai scambiato x e y!':!same(lg(a,v.pt.x),v.pt.y)?'Questo punto non sta sul grafico.':''}),
+   draw:api=>curve(api,a),boom:'💥',okMsg:()=>`💥 Colpito (${x}; ${k}): ${L(a,x)} = ${k}`};}},
+{name:'VERO O FALSO?',desc:'le proprietà dei logaritmi',gen(){
+  const S=[['log<sub>a</sub>(b · c) = log<sub>a</sub>(b) + log<sub>a</sub>(c)',1],['log<sub>a</sub>(b + c) = log<sub>a</sub>(b) + log<sub>a</sub>(c)',0],['log<sub>a</sub>(b / c) = log<sub>a</sub>(b) − log<sub>a</sub>(c)',1],
+   ['log<sub>a</sub>(b − c) = log<sub>a</sub>(b) − log<sub>a</sub>(c)',0],['log<sub>a</sub>(bᶜ) = c · log<sub>a</sub>(b)',1],['log<sub>a</sub>(bᶜ) = (log<sub>a</sub>b)ᶜ',0],['log<sub>a</sub>(a) = 1',1],['log<sub>a</sub>(1) = 0',1],['log<sub>a</sub>(1) = 1',0],
+   ['log<sub>a</sub>(b) = 1 / log<sub>b</sub>(a)',1],['log<sub>1/a</sub>(b) = −log<sub>a</sub>(b)',1],['log<sub>a</sub>(1/b) = −log<sub>a</sub>(b)',1],['log<sub>a</sub>(1/b) = 1 / log<sub>a</sub>(b)',0],
+   ['la base di un logaritmo può essere negativa',0],['la base di un logaritmo può valere 1',0],['l’argomento di un logaritmo deve essere positivo',1],['il logaritmo di un numero può essere negativo',1],
+   ['a<sup>log<sub>a</sub>(n)</sup> = n',1],['ln(x) è il logaritmo in base 10',0],['ln(x) è il logaritmo in base e ≈ 2,718',1],['y = log<sub>a</sub>(x) con a > 1 è crescente',1],['y = log<sub>a</sub>(x) con 0 < a < 1 è crescente',0],['il grafico di y = log<sub>a</sub>(x) passa per (1; 0)',1],['il grafico di y = log<sub>a</sub>(x) passa per (0; 1)',0]];
+  const [t,v]=pick(S);
+  return {mode:'choice',choices:['✔ VERO','✘ FALSO'],ans:v?0:1,text:`<b>${t}</b>`,formula:'',hint:'Ripensa alla definizione (aˣ = b) e ai tre teoremi: prodotto, rapporto, potenza. Con a > 0, a ≠ 1, b > 0.',steps:[v?'È VERA (dalla dispensa sui logaritmi).':'È FALSA.'],
+   draw:api=>{curve(api,2,'#52dcff');curve(api,1/2,'#ff3df2')},okMsg:()=>'💥 Esatto: '+(v?'vera':'falsa')+'!'};}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'LOG<br>BLASTER',levels:LV,view:{x0:-1,x1:17,y0:-4.5,y1:5,grid:1,label:2},boom:'💥',
+ intro:`<p>Il blaster spara solo se conosci i <b>logaritmi</b>: definizione, teoremi, cambio di base e grafici.</p><p><small>Scrivi i risultati anche come frazioni (es. 3/2, −1/2). In una missione devi colpire il grafico toccando il piano. Dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'💥 BLAST!',miss:'Mancato!',ok:'💥 CENTRATO!',unit:'Bersagli',shots:'Colpi'},
+ endBest:'Blaster infallibile: i logaritmi non hanno segreti!',endGood:'Tutti colpiti. Prova a usare meno colpi!',endRetry:'Ripassa la dispensa sui logaritmi e riprova.'});
+})();
+</script></body></html>

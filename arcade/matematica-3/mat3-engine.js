@@ -58,21 +58,22 @@ M.fr=function(x){
   if(!isFinite(x)) return '?';
   if(Math.abs(x)<1e-9) return '0';
   const s=x<0?'−':'';x=Math.abs(x);
-  for(let d=1;d<=24;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-7) return s+(d===1?n:n+'/'+d)}
+  for(let d=1;d<=1000;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-10) return s+(d===1?n:n+'/'+d)}
   for(let d=1;d<=12;d++){const n=Math.round(x*x*d*d);if(Math.abs(Math.sqrt(n)/d-x)<1e-7){const r=M.sqrtStr(n);return s+(d===1?r:r+'/'+d)}}
   return s+String(Math.round(x*1000)/1000).replace('.',',');
 };
+M.frPi=function(x){if(Math.abs(x)<1e-9)return '0';const r=x/Math.PI;for(let d=1;d<=200;d++){const n=Math.round(r*d);if(Math.abs(n/d-r)<1e-9){const s=n<0?'−':'',a=Math.abs(n);return s+(a===1?'':a)+'π'+(d===1?'':'/'+d)}}return M.fr(x)};
 M.sqrtStr=function(n){let o=1,i=n;for(let k=2;k*k<=i;k++)while(i%(k*k)===0){i/=k*k;o*=k}return i===1?String(o):(o===1?'':o)+'√'+i};
 M.parse=function(t){
   t=String(t).trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'').replace(/^\+/,'');
   if(!t) return NaN;
   // supporta: 3  -2  1/2  -3/4  √2  2√3  2√3/3  sqrt(5)
-  t=t.replace(/sqrt\(?(\d+(?:\.\d+)?)\)?/gi,'√$1');
-  const m=t.match(/^(-)?(\d*\.?\d*)(?:√(\d*\.?\d+))?(?:\/(\d*\.?\d+))?$/);
-  if(!m||(!m[2]&&!m[3])) return NaN;
-  let v=m[2]===''?1:parseFloat(m[2]);if(m[2]===''&&!m[3]) return NaN;
-  if(m[3]) v*=Math.sqrt(parseFloat(m[3]));
-  if(m[4]){const d=parseFloat(m[4]);if(!d) return NaN;v/=d}
+  t=t.replace(/sqrt\(?(\d+(?:\.\d+)?)\)?/gi,'√$1').replace(/°$/,'').replace(/pi/gi,'π');
+  const m=t.match(/^(-)?(\d*\.?\d*)(?:√(\d*\.?\d+))?(π)?(?:\/(\d*\.?\d+))?$/);
+  if(!m||(!m[2]&&!m[3]&&!m[4])) return NaN;
+  let v=m[2]===''?1:parseFloat(m[2]);if(m[2]===''&&!m[3]&&!m[4]) return NaN;
+  if(m[3]) v*=Math.sqrt(parseFloat(m[3]));if(m[4]) v*=Math.PI;
+  if(m[5]){const d=parseFloat(m[5]);if(!d) return NaN;v/=d}
   return m[1]?-v:v;
 };
 M.P=(p)=>'('+M.fr(p.x)+'; '+M.fr(p.y)+')';
@@ -99,7 +100,7 @@ window.Mat3Game=function(cfg){
   const verbs=Object.assign({fire:'🔥 FUOCO!',ok:'🎯 CENTRATO!',miss:'Mancato!',tap:'👆 Tocca il piano nel punto giusto',confirm:'✔ CONFERMA',endOk:'MISSIONE<br>COMPIUTA',endKo:'FINE<br>MISSIONE',unit:'Bersagli',shots:'Colpi'},cfg.verbs||{});
   document.body.innerHTML=`<main class="app">
 <div class="tools"><button class="menu" id="home">INIZIO</button><button class="menu" id="audio" role="switch" aria-checked="true">AUDIO ON</button><button class="menu exit" id="exit">ESCI</button></div>
-<div class="brand">FERRARIS ARCADE · MATEMATICA III</div><h1>${cfg.title}</h1>
+<div class="brand">${cfg.brand||'FERRARIS ARCADE · MATEMATICA III'}</div><h1>${cfg.title}</h1>
 <section class="hud"><div>Livello<b id="hLvl">–</b></div><div>Missione<b id="hTgt">–</b></div><div>${verbs.unit}<b id="hHit">0</b></div><div>${verbs.shots}<b id="hShot">0</b></div></section>
 <section class="game menu-on" id="game">
 <div class="mission"><small id="mTag"></small><strong id="mText"></strong><span class="formula" id="mFormula"></span></div>
@@ -139,7 +140,7 @@ window.Mat3Game=function(cfg){
   api.target=function(p,label,hit){const x=X(p.x),y=Y(p.y);ctx.save();if(hit){ctx.fillStyle='#5dff9c';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}else[[14,'#ff526a'],[9,'#fff'],[5,'#ff526a']].forEach(([r,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});
     if(label){ctx.fillStyle='#fff';ctx.font=`bold ${W<500?11:13}px Arial`;const right=x>W*.72;ctx.textAlign=right?'right':'left';ctx.fillText(label,x+(right?-17:17),y-10)}ctx.restore()};
   function grid(){
-    ctx.fillStyle='#020915';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#020915';ctx.fillRect(0,0,W,H);if(V.plain){ctx.strokeStyle='#0b2440';ctx.lineWidth=1;for(let x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}return}
     const st=V.grid||1,lab=V.label||2;
     for(let x=Math.ceil(V.x0/st)*st;x<=V.x1;x+=st){ctx.strokeStyle=Math.abs(x)<1e-9?'#bfe7ff':'#0f2d4a';ctx.lineWidth=Math.abs(x)<1e-9?2:1;ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke()}
     for(let y=Math.ceil(V.y0/st)*st;y<=V.y1;y+=st){ctx.strokeStyle=Math.abs(y)<1e-9?'#bfe7ff':'#0f2d4a';ctx.lineWidth=Math.abs(y)<1e-9?2:1;ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y));ctx.stroke()}
@@ -173,11 +174,11 @@ window.Mat3Game=function(cfg){
         const d=document.createElement('div');d.className='coef';
         d.innerHTML=`<label>${f.label}</label><div class="row"><button aria-label="diminuisci">−</button><input autocomplete="off" placeholder="?" aria-label="${f.label.replace(/<[^>]+>/g,'')}"><button aria-label="aumenta">+</button></div>`;
         const [mi,pl]=d.querySelectorAll('button'),inp=d.querySelector('input');const step=f.step||1;vals[f.k]=NaN;
-        const set=v=>{vals[f.k]=Math.round(v*1e4)/1e4;inp.value=M.fr(vals[f.k]);preview()};
+        const fmt=f.fmt||M.fr;const set=v=>{vals[f.k]=Math.round(v*1e9)/1e9;inp.value=fmt(vals[f.k]);preview()};
         const base=()=>isNaN(vals[f.k])?(f.start||0):vals[f.k];
         mi.onclick=()=>{if(!busy&&!solved)set(base()-step)};pl.onclick=()=>{if(!busy&&!solved)set(base()+step)};
         inp.oninput=()=>{vals[f.k]=M.parse(inp.value);preview()};
-        inp.onblur=()=>{const v=M.parse(inp.value);vals[f.k]=v;inp.value=isNaN(v)?'':M.fr(v);preview()};
+        inp.onblur=()=>{const v=M.parse(inp.value);vals[f.k]=v;inp.value=isNaN(v)?'':fmt(v);preview()};
         inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur();fire()}};
         box.appendChild(d);
       });
@@ -193,9 +194,9 @@ window.Mat3Game=function(cfg){
   cv.addEventListener('pointerdown',e=>{
     if(!cur||solved||busy||cur.mode!=='tap') return;
     const r=cv.getBoundingClientRect(),sn=cur.snap||V.snap||1;
-    let x=Math.round(IX(e.clientX-r.left)/sn)*sn,y=Math.round(IY(e.clientY-r.top)/sn)*sn;
-    sel={x:Math.round(x*1e6)/1e6,y:Math.round(y*1e6)/1e6};vals={pt:sel};
-    $('#eq').innerHTML=(cur.tapLabel||'Hai scelto')+' <span>'+M.P(sel)+'</span>';$('#fire').disabled=false;audio();sfx.tick();draw();
+    const ux=IX(e.clientX-r.left),uy=IY(e.clientY-r.top);
+    if(cur.snapFn){sel=cur.snapFn(ux,uy)}else{let x=Math.round(ux/sn)*sn,y=Math.round(uy/sn)*sn;sel={x:Math.round(x*1e6)/1e6,y:Math.round(y*1e6)/1e6}}vals={pt:sel};
+    $('#eq').innerHTML=(cur.tapLabel||'Hai scelto')+' <span>'+(cur.selLabel?cur.selLabel(sel):M.P(sel))+'</span>';$('#fire').disabled=false;audio();sfx.tick();draw();
   });
   /* --- partita --- */
   function hud(){$('#hLvl').textContent=cur?cur.lvl:'–';$('#hTgt').textContent=queue.length?(idx+1)+'/'+queue.length:'–';$('#hHit').textContent=hits;$('#hShot').textContent=shots}
@@ -252,9 +253,9 @@ window.Mat3Game=function(cfg){
   function roundEnd(){$('#fire').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶'}
   function showSol(){
     if(!cur)return;stopT();solved=true;sel=null;tries=[];
-    if(cur.mode==='fields'){cur.fields.forEach(f=>vals[f.k]=cur.sol[f.k]);$$('.coef input').forEach((inp,i)=>inp.value=M.fr(cur.sol[cur.fields[i].k]));preview()}
+    if(cur.mode==='fields'){cur.fields.forEach(f=>vals[f.k]=cur.sol[f.k]);$$('.coef input').forEach((inp,i)=>inp.value=(cur.fields[i].fmt||M.fr)(cur.sol[cur.fields[i].k]));preview()}
     if(cur.mode==='choice'){$$('#choices button')[cur.ans].classList.add('right')}
-    if(cur.mode==='tap'){$('#eq').innerHTML='Il punto giusto era <span>'+M.P(cur.ans)+'</span>'}
+    if(cur.mode==='tap'){$('#eq').innerHTML='Il punto giusto era <span>'+(cur.selLabel?cur.selLabel(cur.ans):M.P(cur.ans))+'</span>'}
     draw();$('#tip').innerHTML='💡 <b>Soluzione</b><ol>'+cur.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('#tip').hidden=false;$('#msg').textContent='';roundEnd();
   }
   function next(){idx++;if(idx<queue.length)load();else finish()}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risolvi il Triangolo · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const G=G4;
+const pv=(k,l)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fr(v[k])+'</span>');
+// disegna il triangolo ABC (angoli in gradi α in A, β in B, lato c = AB) adattato alla vista
+function tri(api,al,be,lab,hl){
+  const ga=180-al-be;const c=1,b=c*G.sin(be)/G.sin(ga);const A={x:0,y:0},B={x:c,y:0},C={x:b*G.cos(al),y:b*G.sin(al)};
+  if(![C.x,C.y].every(isFinite)) return;const xs=[A.x,B.x,C.x],ys=[A.y,B.y,C.y];const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);const k=Math.min(10/w,6.2/h);
+  const ox=-(Math.max(...xs)+Math.min(...xs))/2*k,oy=-3.4;const T=p=>({x:p.x*k+ox,y:p.y*k+oy});const a2=T(A),b2=T(B),c2=T(C);
+  [[a2,b2,'c'],[b2,c2,'a'],[c2,a2,'b']].forEach(([p,q,n])=>{api.seg(p.x,p.y,q.x,q.y,hl===n?'#ffd21c':'#52dcff',hl===n?5:3);const m={x:(p.x+q.x)/2,y:(p.y+q.y)/2};api.text((lab[n]||n),m.x+.25,m.y+(n==='c'?-.6:.2),hl===n?'#ffd21c':'#bfe7ff',14)});
+  [[a2,'A',lab.A],[b2,'B',lab.B],[c2,'C',lab.C]].forEach(([p,n,t])=>{api.dot(p,'#fff');api.text(n+(t?'  '+t:''),p.x+(n==='B'?.1:n==='A'?-.1:.2),p.y+(n==='C'?.35:-.7),'#fff',13,n==='B'?'right':n==='A'?'left':'left')});
+}
+const NOT=[30,45,60];
+const LV=[
+{name:'RETTANGOLO: I CATETI',desc:'cateto = ipotenusa · sin/cos',gen(){
+  const a=pick([2,4,6,8,10,12]),be=pick(NOT);const useSin=Math.random()<.5;const b=useSin?a*G.sin(be):a*G.cos(90-be);const c=a*G.cos(be);const ask=pick(['b','c']);const v=ask==='b'?a*G.sin(be):c;
+  return {mode:'fields',fields:[{k:'v',label:ask}],sol:{v},fireLabel:'📐 RISOLVI',preview:pv('v',ask),
+   text:`Triangolo rettangolo in A con ipotenusa <b>a = ${a}</b> e angolo <b>β = ${be}°</b> (in B). Trova il cateto <b>${ask}</b>.`,
+   formula:'cateto = ipotenusa · sin(angolo opposto) = ipotenusa · cos(angolo adiacente)',
+   hint:ask==='b'?'b è opposto a β: b = a · sin β.':'c è adiacente a β: c = a · cos β.',
+   steps:[ask==='b'?`b = a·sin β = ${a}·sin ${be}°`:`c = a·cos β = ${a}·cos ${be}°`,`= ${fr(v)}`],
+   check:x=>({ok:same(x.v,v),why:same(x.v,ask==='b'?a*G.cos(be):a*G.sin(be))?'Hai scambiato seno e coseno: il seno va con l’angolo OPPOSTO al cateto.':''}),
+   draw:api=>tri(api,90,be,{A:'90°',B:'β = '+be+'°',a:'a = '+a},ask),okMsg:()=>`📐 ${ask} = ${fr(v)}`};
+}},
+{name:'RETTANGOLO: TANGENTE',desc:'cateto = altro cateto · tan',gen(){
+  const c=pick([3,4,6,9,12]),be=pick(NOT);const b=c*G.tan(be);const ask=Math.random()<.5;
+  if(ask) return {mode:'fields',fields:[{k:'v',label:'b'}],sol:{v:b},fireLabel:'📐 RISOLVI',preview:pv('v','b'),
+   text:`Triangolo rettangolo in A con cateto <b>c = ${c}</b> e angolo <b>β = ${be}°</b>. Trova l’altro cateto <b>b</b>.`,formula:'un cateto = altro cateto · tan(angolo opposto al primo)',
+   hint:'b è opposto a β e c è adiacente: b = c · tan β.',steps:[`b = c·tan β = ${c}·tan ${be}°`,`= ${fr(b)}`],
+   check:x=>({ok:same(x.v,b),why:same(x.v,c/G.tan(be))?'Hai usato la cotangente: b = c · tan β.':''}),draw:api=>tri(api,90,be,{A:'90°',B:'β = '+be+'°',c:'c = '+c},'b'),okMsg:()=>`📐 b = ${fr(b)}`};
+  const a=c/G.cos(be);
+  return {mode:'fields',fields:[{k:'v',label:'a'}],sol:{v:a},fireLabel:'📐 RISOLVI',preview:pv('v','a'),
+   text:`Triangolo rettangolo in A con cateto <b>c = ${c}</b> e angolo <b>β = ${be}°</b>. Trova l’ipotenusa <b>a</b>.`,formula:'c = a · cos β → a = c / cos β',
+   hint:'c è adiacente a β: c = a · cos β, quindi a = c / cos β.',steps:[`a = c / cos β = ${c} / cos ${be}°`,`= ${fr(a)}`],
+   check:x=>({ok:same(x.v,a),why:same(x.v,c*G.cos(be))?'Si divide per il coseno, non si moltiplica.':''}),draw:api=>tri(api,90,be,{A:'90°',B:'β = '+be+'°',c:'c = '+c},'a'),okMsg:()=>`📐 a = ${fr(a)}`};
+}},
+{name:'TEOREMA DEI SENI',desc:'a / sin α = b / sin β',gen(){
+  const [al,be]=pick([[30,45],[45,30],[30,60],[60,30],[45,60],[60,45],[30,120],[120,30],[45,90],[30,90],[135,30]]);if(al+be>=180) return null;
+  const a=pick([2,4,6,8,10]);const b=a*G.sin(be)/G.sin(al);
+  return {mode:'fields',fields:[{k:'v',label:'b'}],sol:{v:b},fireLabel:'📐 RISOLVI',preview:pv('v','b'),
+   text:`Nel triangolo ABC: <b>a = ${a}</b>, <b>α = ${al}°</b>, <b>β = ${be}°</b>. Trova <b>b</b>.`,formula:'a : sin α = b : sin β → b = a · sin β / sin α',
+   hint:'Ogni lato è proporzionale al seno dell’angolo opposto: b = a · sin β / sin α.',steps:[`b = ${a}·sin ${be}° / sin ${al}°`,`= ${a}·(${fr(G.sin(be))})/(${fr(G.sin(al))}) = ${fr(b)}`],
+   check:x=>({ok:same(x.v,b),why:same(x.v,a*G.sin(al)/G.sin(be))?'Proporzione rovesciata: b / sin β = a / sin α.':''}),
+   draw:api=>tri(api,al,be,{A:'α = '+al+'°',B:'β = '+be+'°',a:'a = '+a},'b'),okMsg:()=>`📐 b = ${fr(b)}`};
+}},
+{name:'TEOREMA DI CARNOT',desc:'a² = b² + c² − 2bc cos α',gen(){
+  const al=pick([60,120,90,60,120]);const b=ri(2,9),c=ri(2,9);const a2=b*b+c*c-2*b*c*G.cos(al);const a=Math.sqrt(a2);
+  const be=Math.asin(Math.max(-1,Math.min(1,b*G.sin(al)/a)))*180/Math.PI;const B=(a2+c*c-b*b<0)?180-be:be;
+  return {mode:'fields',fields:[{k:'v',label:'a'}],sol:{v:a},fireLabel:'📐 RISOLVI',preview:pv('v','a'),
+   text:`Nel triangolo ABC: <b>b = ${b}</b>, <b>c = ${c}</b> e l’angolo compreso <b>α = ${al}°</b>. Trova <b>a</b> (anche con radice, es. √19).`,formula:'a² = b² + c² − 2bc · cos α',
+   hint:'Teorema del coseno: a² = b² + c² − 2bc cos α. Ricorda cos 60° = 1/2, cos 90° = 0, cos 120° = −1/2. Poi fai la radice.',
+   steps:[`a² = ${b*b} + ${c*c} − 2·${b}·${c}·(${fr(G.cos(al))}) = ${fr(a2)}`,`a = √${fr(a2)} = ${fr(a)}`],
+   check:x=>({ok:same(x.v,a),why:same(x.v,a2)?'Quello è a²: manca la radice quadrata!':same(x.v,Math.sqrt(b*b+c*c+2*b*c*G.cos(al)))?'Attenzione al segno: è MENO 2bc cos α.':''}),
+   draw:api=>tri(api,al,B,{A:'α = '+al+'°',b:'b = '+b,c:'c = '+c},'a'),okMsg:()=>`📐 a = ${fr(a)}`};
+}},
+{name:'AREA DEL TRIANGOLO',desc:'A = ½ · b · c · sin α',gen(){
+  const al=pick([30,45,60,90,120,135,150]);const b=ri(2,10),c=ri(2,10);const A=b*c*G.sin(al)/2;
+  const a=Math.sqrt(b*b+c*c-2*b*c*G.cos(al));const be0=Math.asin(Math.max(-1,Math.min(1,b*G.sin(al)/a)))*180/Math.PI;const B=(a*a+c*c-b*b<0)?180-be0:be0;
+  return {mode:'fields',fields:[{k:'v',label:'Area'}],sol:{v:A},fireLabel:'📐 RISOLVI',preview:pv('v','Area'),
+   text:`Nel triangolo ABC: <b>b = ${b}</b>, <b>c = ${c}</b>, <b>α = ${al}°</b>. Calcola l’<b>area</b>.`,formula:'A = ½ · b · c · sin α',
+   hint:'L’area è metà del prodotto di due lati per il seno dell’angolo compreso.',steps:[`A = ½·${b}·${c}·sin ${al}°`,`= ½·${b*c}·${fr(G.sin(al))} = ${fr(A)}`],
+   check:x=>({ok:same(x.v,A),why:same(x.v,2*A)?'Hai dimenticato di dividere per 2.':same(x.v,b*c*G.cos(al)/2)?'Serve il SENO dell’angolo compreso, non il coseno.':''}),
+   draw:api=>tri(api,al,B,{A:'α = '+al+'°',b:'b = '+b,c:'c = '+c},null),okMsg:()=>`📐 Area = ${fr(A)}`};
+}},
+{name:'CORDA E CIRCOSCRITTA',desc:'AB = 2r · sin α',gen(){
+  const r=ri(2,9),al=pick([30,45,60,90,120,135,150]);const L=2*r*G.sin(al);const inv=Math.random()<.4;
+  if(inv) return {mode:'fields',fields:[{k:'v',label:'r'}],sol:{v:r},fireLabel:'📐 RISOLVI',preview:pv('v','r'),
+   text:`In un triangolo il lato <b>a = ${fr(L)}</b> è opposto all’angolo <b>α = ${al}°</b>. Trova il raggio r della circonferenza circoscritta.`,formula:'a / sin α = 2r',
+   hint:'Corollario del teorema della corda: il rapporto tra un lato e il seno dell’angolo opposto è il diametro 2r.',steps:[`2r = ${fr(L)} / sin ${al}° = ${2*r}`,`r = ${r}`],
+   check:x=>({ok:same(x.v,r),why:same(x.v,2*r)?'Quello è il diametro: r è la metà.':''}),draw:api=>{api.circle(0,0,4.2,'#52dcff',2.5,null,true)},okMsg:()=>`📐 r = ${r}`};
+  return {mode:'fields',fields:[{k:'v',label:'AB'}],sol:{v:L},fireLabel:'📐 RISOLVI',preview:pv('v','AB'),
+   text:`In una circonferenza di raggio <b>r = ${r}</b>, la corda AB è vista dagli angoli alla circonferenza <b>α = ${al}°</b>. Quanto è lunga AB?`,formula:'AB = 2 · r · sin α',
+   hint:'Teorema della corda: la corda è il diametro per il seno dell’angolo alla circonferenza.',steps:[`AB = 2·${r}·sin ${al}°`,`= ${fr(L)}`],
+   check:x=>({ok:same(x.v,L),why:same(x.v,r*G.sin(al))?'Serve il diametro 2r, non il raggio.':''}),
+   draw:api=>{api.circle(0,0,4.2,'#52dcff',2.5,null,true);const t=G.R(al);const A={x:-4.2*Math.sin(t),y:-4.2*Math.cos(t)},B={x:4.2*Math.sin(t),y:-4.2*Math.cos(t)};if(al>90){A.y*=1;B.y*=1}api.seg(A.x,A.y,B.x,B.y,'#ffd21c',4);api.dot(A,'#fff','A');api.dot(B,'#fff','B');const P={x:0,y:4.2};api.seg(A.x,A.y,P.x,P.y,'#bfe7ff',2);api.seg(B.x,B.y,P.x,P.y,'#bfe7ff',2);api.dot(P,'#fff','α')},okMsg:()=>`📐 AB = ${fr(L)}`};
+}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'RISOLVI IL<br>TRIANGOLO',levels:LV,view:{x0:-6.5,x1:6.5,y0:-5,y1:5,plain:true},boom:'📐',
+ intro:`<p>Lati e angoli nascosti: usa la <b>trigonometria</b> per risolvere triangoli rettangoli e qualsiasi.</p><p><small>Scrivi i risultati esatti, anche con radici (es. 3√3, √19, 4√2). Se sbagli ricevi un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'📐 RISOLVI',miss:'Non torna!',ok:'📐 RISOLTO!',unit:'Triangoli ok',shots:'Tentativi'},
+ endBest:'Geometra perfetto: la trigonometria non ha segreti!',endGood:'Tutti risolti. Prova a sbagliare meno!',endRetry:'Ripassa le dispense di trigonometria e riprova.'});
+})();
+</script></body></html>

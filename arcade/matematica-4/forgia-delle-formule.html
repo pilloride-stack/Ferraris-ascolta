@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forgia delle Formule · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const G=G4;
+const TR=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17],[7,24,25],[24,7,25]];
+const pv=keys=>v=>keys.map(([k,l])=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fr(v[k])+'</span>')).join(' · ');
+// valori esatti scritti "a mano" per 15°, 75°, 105°, 165° (dalla tabella della dispensa)
+const EX={'(√6 + √2)/4':(Math.sqrt(6)+Math.sqrt(2))/4,'(√6 − √2)/4':(Math.sqrt(6)-Math.sqrt(2))/4,'−(√6 − √2)/4':-(Math.sqrt(6)-Math.sqrt(2))/4,'−(√6 + √2)/4':-(Math.sqrt(6)+Math.sqrt(2))/4,
+ '2 − √3':2-Math.sqrt(3),'2 + √3':2+Math.sqrt(3),'−2 − √3':-2-Math.sqrt(3),'−2 + √3':-2+Math.sqrt(3)};
+const exName=v=>Object.keys(EX).find(k=>same(EX[k],v));
+const LV=[
+{name:'ADDIZIONE E SOTTRAZIONE',desc:'sin(α ± β), cos(α ± β), tan(α ± β)',gen(){
+  const [A,B,op]=pick([[45,30,'+'],[45,30,'−'],[60,45,'+'],[60,45,'−'],[60,45,'−'],[120,45,'+'],[135,30,'+'],[45,60,'+'],[30,45,'+']]);
+  const d=op==='+'?A+B:A-B;const f=pick(['sin','cos','tan']);const v=G.f[f](d);const name=exName(v);if(!name) return null;
+  let others=Object.keys(EX).filter(k=>k!==name);const ch=M3.shuffle([name,...M3.shuffle(others).slice(0,3)]);
+  const F={sin:`sin(α ${op} β) = sin α cos β ${op} sin β cos α`,cos:`cos(α ${op} β) = cos α cos β ${op==='+'?'−':'+'} sin α sin β`,tan:`tan(α ${op} β) = (tan α ${op} tan β)/(1 ${op==='+'?'−':'+'} tan α tan β)`}[f];
+  return {mode:'choice',choices:ch,ans:ch.indexOf(name),text:`Calcola <b>${f}(${d}°)</b> scrivendo ${d}° = ${A}° ${op} ${B}°.`,formula:F,
+   hint:`Usa ${F} con α = ${A}° e β = ${B}°, sostituendo i valori noti.`,
+   steps:[`${f}(${A}° ${op} ${B}°) → ${F.split('=')[1].trim()}`,`= ${name}`],draw:api=>G.circle(api),drawSol:api=>{G.circle(api);G.ray(api,d,'#5dff9c',d+'°')},okMsg:()=>`🔨 ${f}(${d}°) = ${name}`};
+}},
+{name:'DUPLICAZIONE',desc:'sin 2α, cos 2α',gen(){
+  const [a,b,h]=pick(TR);const q=ri(1,2);const s=a/h,c=(q===1?1:-1)*b/h;const s2=2*s*c,c2=c*c-s*s;
+  return {mode:'fields',fields:[{k:'s2',label:'sin 2α'},{k:'c2',label:'cos 2α'}],sol:{s2,c2},fireLabel:'🔨 FORGIA',preview:pv([['s2','sin 2α'],['c2','cos 2α']]),
+   text:`Sai che <b>sin α = ${fr(s)}</b> con α nel <b>${G.Q[q]} quadrante</b>. Calcola sin 2α e cos 2α.`,formula:'sin 2α = 2 sin α cos α · cos 2α = 1 − 2sin²α = cos²α − sin²α',
+   hint:'Trova prima cos α (segno del quadrante!), poi sin 2α = 2 sin α cos α. Per cos 2α puoi usare 1 − 2 sin²α, che non richiede il coseno.',
+   steps:[`cos α = ${fr(c)}`,`sin 2α = 2·(${fr(s)})·(${fr(c)}) = ${fr(s2)}`,`cos 2α = 1 − 2·${fr(s*s)} = ${fr(c2)}`],
+   check:v=>{const ok=same(v.s2,s2)&&same(v.c2,c2);return{ok,why:ok?'':same(v.s2,-s2)?'Segno di sin 2α sbagliato: nel '+G.Q[q]+' quadrante cos α è '+(c>0?'positivo':'negativo')+'.':same(v.s2,2*s)?'sin 2α non è 2 sin α: serve 2 sin α cos α.':same(v.s2,s*c)?'Hai dimenticato il 2: sin 2α = 2 sin α cos α.':''}},
+   draw:api=>G.circle(api),drawSol:api=>{G.circle(api);const d=Math.atan2(s,c)*180/Math.PI;G.ray(api,d,'#52dcff','α');G.ray(api,2*d,'#5dff9c','2α')},okMsg:()=>`🔨 sin 2α = ${fr(s2)}, cos 2α = ${fr(c2)}`};
+}},
+{name:'BISEZIONE',desc:'sin α/2, cos α/2',gen(){
+  const [a,b,h]=pick(TR);const sh=a/h,ch=b/h;const ca=1-2*sh*sh;// α/2 nel I quadrante: sin(α/2)=a/h
+  const q2=pick([1,2]);const S=q2===1?sh:sh,C=q2===1?ch:-ch;const caa=C*C-S*S;
+  return {mode:'fields',fields:[{k:'s',label:'sin α/2'},{k:'c',label:'cos α/2'}],sol:{s:S,c:C},fireLabel:'🔨 FORGIA',preview:pv([['s','sin α/2'],['c','cos α/2']]),
+   text:`Sai che <b>cos α = ${fr(caa)}</b> e che α/2 è nel <b>${G.Q[q2]} quadrante</b>. Calcola sin(α/2) e cos(α/2).`,formula:'sin(α/2) = ±√((1 − cos α)/2) · cos(α/2) = ±√((1 + cos α)/2)',
+   hint:'Applica le formule di bisezione e scegli i segni guardando il quadrante di α/2 (non di α!).',
+   steps:[`sin(α/2) = ±√((1 − ${caa<0?'('+fr(caa)+')':fr(caa)})/2) = ±√(${fr((1-caa)/2)}) → ${fr(S)}`,`cos(α/2) = ±√((1 + ${caa<0?'('+fr(caa)+')':fr(caa)})/2) = ±√(${fr((1+caa)/2)}) → ${fr(C)}`],
+   check:v=>{const ok=same(v.s,S)&&same(v.c,C);return{ok,why:ok?'':(same(v.s,C)&&same(v.c,S))?'Scambiate: il seno usa 1 − cos α, il coseno 1 + cos α.':(same(Math.abs(v.s),S)&&same(Math.abs(v.c),Math.abs(C)))?'Valori giusti, segni sbagliati: guarda il quadrante di α/2.':same(v.s,(1-caa)/2)?'Hai dimenticato la radice quadrata!':''}},
+   draw:api=>G.circle(api),okMsg:()=>`🔨 sin(α/2) = ${fr(S)}, cos(α/2) = ${fr(C)}`};
+}},
+{name:'PARAMETRICHE',desc:'t = tan(α/2)',gen(){
+  const t=pick([1/2,1/3,2,3,-1/2,-1/3,2/3,-2,3/2,1/4,-3,-2/3,3/4,-3/4,1/5,4,-1/4,5/2,2/5,-3/2]);const s=2*t/(1+t*t),c=(1-t*t)/(1+t*t);
+  return {mode:'fields',fields:[{k:'s',label:'sin α'},{k:'c',label:'cos α'}],sol:{s,c},fireLabel:'🔨 FORGIA',preview:pv([['s','sin α'],['c','cos α']]),
+   text:`Sai che <b>t = tan(α/2) = ${fr(t)}</b>. Calcola sin α e cos α con le formule parametriche.`,formula:'sin α = 2t/(1 + t²) · cos α = (1 − t²)/(1 + t²)',
+   hint:'Calcola 1 + t² e 1 − t², poi sostituisci nelle formule.',
+   steps:[`1 + t² = ${fr(1+t*t)}, 1 − t² = ${fr(1-t*t)}`,`sin α = ${fr(2*t)}/${fr(1+t*t)} = ${fr(s)}`,`cos α = ${fr(1-t*t)}/${fr(1+t*t)} = ${fr(c)}`],
+   check:v=>{const ok=same(v.s,s)&&same(v.c,c);return{ok,why:ok?'':(same(v.s,c)&&same(v.c,s))?'Scambiate: il seno ha 2t al numeratore.':''}},
+   draw:api=>G.circle(api),drawSol:api=>{G.circle(api);G.ray(api,Math.atan2(s,c)*180/Math.PI,'#5dff9c','α')},okMsg:()=>`🔨 sin α = ${fr(s)}, cos α = ${fr(c)}`};
+}},
+{name:'PROSTAFERESI E WERNER',desc:'somme ↔ prodotti',gen(){
+  const P=[['sin 75° + sin 15°','2 sin 45° cos 30°',75,15,'ss'],['sin 75° − sin 15°','2 sin 30° cos 45°',75,15,'sd'],['cos 75° + cos 15°','2 cos 45° cos 30°',75,15,'cs'],['cos 15° − cos 75°','−2 sin 45° sin(−30°)',15,75,'cd'],
+   ['sin 105° + sin 15°','2 sin 60° cos 45°',105,15,'ss'],['cos 105° + cos 15°','2 cos 60° cos 45°',105,15,'cs'],['sin 165° − sin 105°','2 sin 30° cos 135°',165,105,'sd'],
+   ['sin 75° · sin 15°','(cos 60° − cos 90°)/2',75,15,'w1'],['cos 75° · cos 15°','(cos 60° + cos 90°)/2',75,15,'w3'],['cos 105° · cos 15°','(cos 90° + cos 120°)/2',105,15,'w3'],['sin 75° · cos 75°','(sin 0° + sin 150°)/2',75,75,'w2'],['sin 15° · cos 15°','(sin 0° + sin 30°)/2',15,15,'w2'],['sin 105° · sin 15°','(cos 90° − cos 120°)/2',105,15,'w1']];
+  const [ex,tr,p,q,k]=pick(P);const S=G.sin,C=G.cos;const v={ss:S(p)+S(q),sd:S(p)-S(q),cs:C(p)+C(q),cd:C(p)-C(q),w1:S(p)*S(q),w3:C(p)*C(q),w2:S(p)*C(q)}[k];
+  const f={ss:'sin p + sin q = 2 sin((p+q)/2) cos((p−q)/2)',sd:'sin p − sin q = 2 sin((p−q)/2) cos((p+q)/2)',cs:'cos p + cos q = 2 cos((p+q)/2) cos((p−q)/2)',cd:'cos p − cos q = −2 sin((p+q)/2) sin((p−q)/2)',w1:'sin α sin β = (cos(α−β) − cos(α+β))/2',w3:'cos α cos β = (cos(α−β) + cos(α+β))/2',w2:'sin α cos β = (sin(α−β) + sin(α+β))/2'}[k];
+  return {mode:'fields',fields:[{k:'v',label:'valore'}],sol:{v},fireLabel:'🔨 FORGIA',preview:pv([['v',ex]]),
+   text:`Calcola <b>${ex}</b> trasformandolo con le formule di ${k[0]==='w'?'Werner':'prostaferesi'} (valore esatto, es. √6/2).`,formula:f,
+   hint:`Applica ${f}: ottieni ${tr}, che contiene solo angoli notevoli.`,steps:[`${ex} = ${tr}`,`= ${fr(v)}`],
+   check:x=>({ok:same(x.v,v),why:same(x.v,-v)?'Controlla il segno (attenzione al − nella formula di cos p − cos q).':''}),draw:api=>G.circle(api),okMsg:()=>`🔨 ${ex} = ${fr(v)}`};
+}},
+{name:'QUALE FORMULA?',desc:'riconosci la formula giusta',gen(){
+  const Q=[['sin(α + β) =','sin α cos β + sin β cos α',['sin α cos β − sin β cos α','cos α cos β + sin α sin β','sin α + sin β']],
+   ['cos(α + β) =','cos α cos β − sin α sin β',['cos α cos β + sin α sin β','sin α cos β + sin β cos α','cos α + cos β']],
+   ['cos(α − β) =','cos α cos β + sin α sin β',['cos α cos β − sin α sin β','cos α − cos β','sin α sin β − cos α cos β']],
+   ['tan(α + β) =','(tan α + tan β)/(1 − tan α tan β)',['(tan α + tan β)/(1 + tan α tan β)','tan α + tan β','(tan α − tan β)/(1 − tan α tan β)']],
+   ['sin 2α =','2 sin α cos α',['2 sin α','sin²α − cos²α','1 − 2 sin²α']],
+   ['cos 2α =','1 − 2 sin²α',['2 sin α cos α','1 + 2 sin²α','2 cos α']],
+   ['tan 2α =','2 tan α/(1 − tan²α)',['2 tan α','2 tan α/(1 + tan²α)','tan²α − 1']],
+   ['cos(α/2) =','±√((1 + cos α)/2)',['±√((1 − cos α)/2)','cos α/2','±(1 + cos α)/2']],
+   ['con t = tan(α/2), sin α =','2t/(1 + t²)',['(1 − t²)/(1 + t²)','2t/(1 − t²)','t/(1 + t²)']],
+   ['sin p + sin q =','2 sin((p+q)/2) cos((p−q)/2)',['2 cos((p+q)/2) cos((p−q)/2)','sin(p + q)','2 sin((p−q)/2) cos((p+q)/2)']],
+   ['cos p − cos q =','−2 sin((p+q)/2) sin((p−q)/2)',['2 sin((p+q)/2) sin((p−q)/2)','−2 cos((p+q)/2) cos((p−q)/2)','cos(p − q)']],
+   ['sin α · sin β =','(cos(α − β) − cos(α + β))/2',['(cos(α − β) + cos(α + β))/2','(sin(α − β) + sin(α + β))/2','sin(α β)']]];
+  const [l,ok,bad]=pick(Q);const ch=M3.shuffle([ok,...bad]);
+  return {mode:'choice',choices:ch,ans:ch.indexOf(ok),text:`Completa la formula: <b>${l}</b> …`,formula:'',hint:'Ripensa alla dispensa delle formule goniometriche: addizione, duplicazione, bisezione, parametriche, prostaferesi, Werner.',
+   steps:[`${l} ${ok}`],draw:api=>G.circle(api),okMsg:()=>`🔨 ${l} ${ok}`};
+}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'FORGIA DELLE<br>FORMULE',levels:LV,view:G.VIEW,boom:'🔨',
+ intro:`<p>Nella forgia si trasformano gli angoli con le <b>formule goniometriche</b>: addizione, duplicazione, bisezione, parametriche, prostaferesi e Werner.</p><p><small>Scrivi i valori esatti (es. 24/25, −√6/2) o scegli la risposta. Dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🔨 FORGIA',miss:'Colpo a vuoto!',ok:'🔨 FORGIATO!',unit:'Formule ok',shots:'Martellate'},
+ endBest:'Fabbro delle formule: tutte forgiate alla perfezione!',endGood:'Tutte forgiate. Prova a sbagliare meno!',endRetry:'Ripassa la dispensa “Formule goniometriche” e riprova.'});
+})();
+</script></body></html>

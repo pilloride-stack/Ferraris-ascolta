@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruota Goniometrica · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const G=G4;
+const DEGS=[15,18,20,30,36,40,45,54,60,72,75,90,108,120,135,144,150,180,210,225,240,270,300,315,330,360,405,450,540,720,-30,-45,-60,-90,-120,-135,-180,-270];
+const dc=v=>String(Math.round(v*1e6)/1e6).replace('.',',');
+const show=d=>api=>{G.circle(api);if(Math.abs(d)<=720)G.ray(api,d,'#5dff9c')};
+const LV=[
+{name:'GRADI → RADIANTI',desc:'α<sub>r</sub> = α°·π/180',gen(){
+  const d=pick(DEGS);const r=G.R(d);
+  return {mode:'fields',fields:[{k:'r',label:'α (rad)',fmt:M3.frPi,step:Math.PI/12}],sol:{r},fireLabel:'🎯 RUOTA',
+   preview:v=>'α = '+(isNaN(v.r)?'<span>?</span>':'<span>'+M3.frPi(v.r)+'</span>'),
+   text:`Converti <b>${G.deg(d)}</b> in radianti. (Scrivi con π, es. 3π/4)`,formula:'180° : π = α° : α<sub>r</sub> → α<sub>r</sub> = α°·π/180',
+   hint:'Moltiplica per π e dividi per 180, poi semplifica la frazione. Ricorda: 180° = π, 90° = π/2.',
+   steps:[`α<sub>r</sub> = ${fr(d)}·π/180`,`= ${M3.frPi(r)}`],
+   check:v=>{const ok=same(v.r,r);return{ok,why:ok?'':same(v.r,d*180/Math.PI)?'Hai invertito la proporzione: si moltiplica per π/180.':same(v.r,d/180)?'Manca π: scrivi ad esempio '+M3.frPi(r)+'.':''}},
+   draw:api=>G.circle(api),drawSol:show(d),okMsg:()=>`🎯 ${G.deg(d)} = ${M3.frPi(r)}`};
+}},
+{name:'RADIANTI → GRADI',desc:'α° = α<sub>r</sub>·180/π',gen(){
+  const d=pick(DEGS);const r=G.R(d);
+  return {mode:'fields',fields:[{k:'d',label:'α (gradi)',step:15}],sol:{d},fireLabel:'🎯 RUOTA',preview:v=>'α = '+(isNaN(v.d)?'<span>?</span>':'<span>'+fr(v.d)+'°</span>'),
+   text:`Converti <b>${M3.frPi(r)}</b> in gradi sessagesimali.`,formula:'α° = α<sub>r</sub>·180°/π (sostituisci π con 180°)',
+   hint:'Sostituisci π con 180° e semplifica.',steps:[`α° = ${M3.frPi(r)}·180°/π`,`= ${G.deg(d)}`],
+   check:v=>{const ok=same(v.d,d);return{ok,why:ok?'':same(v.d,r)?'Quello è il valore in radianti: moltiplica per 180/π.':''}},
+   draw:api=>G.circle(api),drawSol:show(d),okMsg:()=>`🎯 ${M3.frPi(r)} = ${G.deg(d)}`};
+}},
+{name:'GRADI CENTESIMALI',desc:'360° = 400ᶜ',gen(){
+  if(Math.random()<.5){const g=ri(1,39)*10;const d=g*9/10;
+    return {mode:'fields',fields:[{k:'d',label:'α (gradi °)'}],sol:{d},fireLabel:'🎯 CONVERTI',preview:v=>'α = '+(isNaN(v.d)?'<span>?</span>':'<span>'+fr(v.d)+'°</span>'),
+     text:`Converti <b>${g}ᶜ</b> (gradi centesimali) in gradi sessagesimali.`,formula:'180° : 200ᶜ = α° : αᶜ → α° = αᶜ·180/200',
+     hint:'Il grado centesimale è la 400ª parte dell’angolo giro: moltiplica per 180 e dividi per 200 (cioè per 9/10).',steps:[`α° = ${g}·180/200`,`= ${fr(d)}°`],
+     check:v=>({ok:same(v.d,d),why:same(v.d,g*200/180)?'Proporzione rovesciata: α° = αᶜ·180/200.':''}),draw:api=>G.circle(api),drawSol:show(d)}}
+  const d=ri(1,39)*9;const g=d*10/9;
+  return {mode:'fields',fields:[{k:'g',label:'α (gradi ᶜ)'}],sol:{g},fireLabel:'🎯 CONVERTI',preview:v=>'α = '+(isNaN(v.g)?'<span>?</span>':'<span>'+fr(v.g)+'ᶜ</span>'),
+   text:`Converti <b>${d}°</b> in gradi centesimali.`,formula:'180° : 200ᶜ = α° : αᶜ → αᶜ = α°·200/180',
+   hint:'Moltiplica per 200 e dividi per 180 (cioè per 10/9).',steps:[`αᶜ = ${d}·200/180`,`= ${fr(g)}ᶜ`],
+   check:v=>({ok:same(v.g,g),why:same(v.g,d*180/200)?'Proporzione rovesciata: αᶜ = α°·200/180.':''}),draw:api=>G.circle(api),drawSol:show(d)};
+}},
+{name:'DECIMALI → ° ′ ″',desc:'gradi, primi e secondi',gen(){
+  const D=ri(1,89),k=ri(1,99);const tot=k*36;const P=Math.floor(tot/60),S=tot%60;const dec=(D+k/100).toFixed(2).replace('.',',');
+  return {mode:'fields',fields:[{k:'D',label:'gradi °'},{k:'P',label:'primi ′'},{k:'S',label:'secondi ″'}],sol:{D,P,S},fireLabel:'🎯 CONVERTI',
+   preview:v=>[['D','°'],['P','′'],['S','″']].map(([k,u])=>isNaN(v[k])?'<span>?</span>'+u:fr(v[k])+u).join(' '),
+   text:`Scrivi <b>${dec}°</b> in gradi, primi e secondi.`,formula:'parte decimale × 60 → primi · parte decimale dei primi × 60 → secondi',
+   hint:'Separa la parte intera (i gradi). Moltiplica la parte decimale per 60: la parte intera sono i primi. Moltiplica ancora per 60 la parte decimale dei primi: ottieni i secondi.',
+   steps:[`${dec}° → ${D}° + 0,${String(k).padStart(2,'0')}°`,`0,${String(k).padStart(2,'0')}·60 = ${dc(k*0.6)}′ → ${P}′`,`${dc(k*0.6-P)}·60 = ${S}″`,`${D}° ${P}′ ${S}″`],
+   check:v=>({ok:same(v.D,D)&&same(v.P,P)&&same(v.S,S),why:same(v.P,k)?'I primi non sono le cifre decimali: moltiplica la parte decimale per 60!':''}),
+   draw:api=>G.circle(api),drawSol:show(D+k/100),okMsg:()=>`🎯 ${dec}° = ${D}° ${P}′ ${S}″`};
+}},
+{name:'° ′ ″ → DECIMALI',desc:'dai secondi ai gradi decimali',gen(){
+  const D=ri(1,89),k=ri(1,99);const tot=k*36;const P=Math.floor(tot/60),S=tot%60;const x=D+k/100;
+  return {mode:'fields',fields:[{k:'x',label:'α (gradi decimali)',step:.01}],sol:{x},fireLabel:'🎯 CONVERTI',preview:v=>'α = '+(isNaN(v.x)?'<span>?</span>':'<span>'+String(Math.round(v.x*1e4)/1e4).replace('.',',')+'°</span>'),
+   text:`Scrivi <b>${D}° ${P}′ ${S}″</b> in gradi decimali (es. 42,37).`,formula:'secondi : 60 → + primi → : 60 → + gradi',
+   hint:'Dividi i secondi per 60 e sommali ai primi; dividi il risultato per 60 e sommalo ai gradi.',
+   steps:[`${S}″ : 60 = ${dc(S/60)}′`,`${dc(S/60)} + ${P} = ${dc(P+S/60)}′`,`${dc(P+S/60)} : 60 = ${dc((P+S/60)/60)}°`,`${D} + ${dc((P+S/60)/60)} = ${dc(x)}°`],
+   check:v=>({ok:Math.abs(v.x-x)<5e-4,why:''}),draw:api=>G.circle(api),drawSol:show(x)};
+}},
+{name:'TROVA L’ANGOLO',desc:'tocca il punto sulla circonferenza',gen(){
+  const d0=pick(G.NOTE);const mode=ri(0,3);let lab,d;
+  if(mode===0){d=d0;lab=G.deg(d)}else if(mode===1){d=d0;lab=G.rad(d)}else if(mode===2){d=d0-360;if(d===-360)d=0;lab=G.deg(d)}else{d=d0-360;if(d===-360)d=0;lab=G.rad(d)}
+  const A=G.ptOf(d);
+  return {mode:'tap',ans:A,snapFn:G.snap,selLabel:p=>G.deg(p.d)+' = '+G.rad(p.d),fireLabel:'🎯 QUESTO!',tapLabel:'Hai scelto',
+   text:`Tocca sulla circonferenza goniometrica il punto dell’angolo <b>${lab}</b>.`,formula:'senso antiorario: positivo · senso orario: negativo',
+   hint:'Parti da 0° (a destra, sull’asse x). Angoli positivi: gira in senso antiorario; negativi: in senso orario. 90° = π/2 è in alto.',
+   steps:[`${lab}${d<0?' (negativo: senso orario)':''} corrisponde a ${G.deg(G.norm(d))} = ${G.rad(G.norm(d))}`],
+   check:v=>({ok:M3.samePt(v.pt,A),why:M3.samePt(v.pt,G.ptOf(-d))?'Senso di rotazione sbagliato: i negativi vanno in senso orario.':''}),
+   draw:api=>G.circle(api),drawSol:api=>G.ray(api,d,'#5dff9c'),boom:'✨',okMsg:()=>`🎯 ${lab} = ${G.deg(G.norm(d))} = ${G.rad(G.norm(d))}`};
+}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'RUOTA<br>GONIOMETRICA',levels:LV,view:G.VIEW,boom:'✨',
+ intro:`<p>Gradi, radianti, gradi centesimali, primi e secondi: fai girare la <b>ruota goniometrica</b> convertendo gli angoli.</p><p><small>Puoi scrivere π (es. 3π/4, −π/6) e i decimali con la virgola. Se sbagli vedi un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🎯 RUOTA',miss:'No!',ok:'🎯 ESATTO!',unit:'Angoli ok',shots:'Tentativi'},
+ endBest:'Ruota perfetta: misurare gli angoli non ha segreti per te!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa la dispensa “Angoli: misura e conversioni” e riprova.'});
+})();
+</script></body></html>

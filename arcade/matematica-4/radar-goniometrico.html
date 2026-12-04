@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar Goniometrico · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script><script src="mat4-gonio.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr}=M3;const G=G4;
+// dalla dispensa: segno e crescenza nei quattro quadranti
+const TAB={sin:[['+','↗'],['+','↘'],['−','↘'],['−','↗']],cos:[['+','↘'],['−','↘'],['−','↗'],['+','↗']],tan:[['+','↗'],['−','↗'],['+','↗'],['−','↗']],cot:[['+','↘'],['−','↘'],['+','↘'],['−','↘']]};
+const AXV={sin:['0','1','0','−1'],cos:['1','0','−1','0'],tan:['0','∞','0','∞'],cot:['∞','0','∞','0']};
+const FN=['sin','cos','tan','cot'];
+const angIn=q=>(q-1)*90+ri(12,78);
+function figure(api,d,hl){
+  const s=G.sin(d),c=G.cos(d),P={x:c,y:s};G.circle(api,{ticks:false});
+  api.hline(0,'#ffffff30',1);api.vline(0,'#ffffff30',1);api.vline(1,'#ffffff40',1,[5,5]);api.hline(1,'#ffffff40',1,[5,5]);
+  api.seg(0,0,c,s,'#bfe7ff',2);
+  const segs={sin:[c,0,c,s],cos:[0,0,c,0],tan:[1,0,1,s/c],cot:[0,1,c/s,1],sec:[0,0,1/c,0],cosec:[0,0,0,1/s]};
+  if(hl){const g=segs[hl];if(hl==='tan')api.seg(0,0,1,s/c,'#ffffff55',1.5,[4,4]);if(hl==='cot')api.seg(0,0,c/s,1,'#ffffff55',1.5,[4,4]);if(hl==='sec'||hl==='cosec')api.seg(c,s,hl==='sec'?1/c:0,hl==='sec'?0:1/s,'#ffffff55',1.5,[4,4]);api.seg(g[0],g[1],g[2],g[3],'#ffd21c',5);}
+  api.dot(P,'#ffd21c','P');const pts=[];for(let i=0;i<=20;i++){const t=G.R(d)*i/20;pts.push({x:.2*Math.cos(t),y:.2*Math.sin(t)})}api.path(pts,'#ffd21c',2);api.text('α',.24*Math.cos(G.R(d/2)),.24*Math.sin(G.R(d/2)),'#ffd21c');
+}
+const NAMES={sin:'seno',cos:'coseno',tan:'tangente',cot:'cotangente',sec:'secante',cosec:'cosecante'};
+const LV=[
+{name:'IL SEGNO',desc:'positivo o negativo nei quattro quadranti?',gen(){
+  const f=pick(FN),q=ri(1,4);const d=angIn(q)+pick([0,0,360,-360]);const useAng=Math.random()<.6;const sg=TAB[f][q-1][0];
+  return {mode:'choice',choices:['➕ POSITIVO','➖ NEGATIVO'],ans:sg==='+'?0:1,
+   text:useAng?`Che segno ha <b>${f}(${G.deg(d)})</b>?`:`Se α è nel <b>${G.Q[q]} quadrante</b>, che segno ha <b>${f}(α)</b>?`,
+   formula:'seno: segno di y · coseno: segno di x · tangente e cotangente: segno di y/x',
+   hint:'Individua il quadrante, poi ricorda: il seno è l’ordinata di P, il coseno l’ascissa, tangente e cotangente sono positive dove seno e coseno hanno lo stesso segno (I e III).',
+   steps:[`${useAng?G.deg(d)+' è nel '+G.Q[q]+' quadrante':'α nel '+G.Q[q]+' quadrante'}`,`${f} nel ${G.Q[q]} quadrante: ${sg}`],
+   draw:api=>{G.circle(api);api.text('I',.75,.75,'#ffffff40',16);api.text('II',-.85,.75,'#ffffff40',16);api.text('III',-.9,-.85,'#ffffff40',16);api.text('IV',.7,-.85,'#ffffff40',16)},
+   drawSol:api=>figure(api,d,f),okMsg:()=>`🎯 Esatto: ${f} è ${sg==='+'?'positivo':'negativo'} nel ${G.Q[q]} quadrante.`};
+}},
+{name:'CRESCE O DECRESCE?',desc:'l’andamento delle funzioni',gen(){
+  const f=pick(FN),q=ri(1,4);const cr=TAB[f][q-1][1];
+  return {mode:'choice',choices:['↗ CRESCENTE','↘ DECRESCENTE'],ans:cr==='↗'?0:1,
+   text:`Nel <b>${G.Q[q]} quadrante</b> (α da ${(q-1)*90}° a ${q*90}°) la funzione <b>${NAMES[f]}</b> è…`,
+   formula:'guarda come cambia il segmento mentre P gira in senso antiorario',
+   hint:`Pensa ai valori agli estremi del quadrante: ${f}(${(q-1)*90}°) = ${AXV[f][q-1]} e ${f}(${q*90}°) = ${AXV[f][q%4]}.`,
+   steps:[`${f}(${(q-1)*90}°) = ${AXV[f][q-1]} → ${f}(${q*90}°) = ${AXV[f][q%4]}`,`quindi è ${cr==='↗'?'crescente':'decrescente'}`],
+   draw:api=>G.circle(api),drawSol:api=>figure(api,(q-1)*90+45,f),okMsg:()=>`🎯 ${NAMES[f]}: ${cr==='↗'?'crescente':'decrescente'} nel ${G.Q[q]} quadrante.`};
+}},
+{name:'VALORI SUGLI ASSI',desc:'0°, 90°, 180°, 270°',gen(){
+  const f=pick(FN),k=ri(0,3);const useRad=Math.random()<.5;const a=k*90;const v=AXV[f][k];const C=['0','1','−1','∞ (non esiste)'];
+  return {mode:'choice',choices:C,ans:C.findIndex(c=>c.startsWith(v)),
+   text:`Quanto vale <b>${f}(${useRad?G.rad(a):a+'°'})</b>?`,formula:'P sugli assi: (1; 0), (0; 1), (−1; 0), (0; −1)',
+   hint:'Metti P sulla circonferenza: a 0° è (1; 0), a 90° è (0; 1), a 180° è (−1; 0), a 270° è (0; −1). Seno = y, coseno = x; tangente = y/x, cotangente = x/y (se si divide per 0 non esiste).',
+   steps:[`P${M3.P(G.ptOf(a))}`,`${f}(${a}°) = ${v}`],draw:api=>G.circle(api),drawSol:api=>{G.circle(api);G.ray(api,a,'#5dff9c')},okMsg:()=>`🎯 ${f}(${a}°) = ${v}`};
+}},
+{name:'QUALE SEGMENTO?',desc:'riconosci la funzione dal disegno',gen(){
+  const f=pick(['sin','cos','tan','cot','sec','cosec']);const d=angIn(ri(1,4));
+  const s=G.sin(d),c=G.cos(d);const lim={sin:1,cos:1,tan:Math.abs(s/c)<=1.2,cot:Math.abs(c/s)<=1.5,sec:Math.abs(1/c)<=1.5,cosec:Math.abs(1/s)<=1.2}[f];if(!lim) return null;
+  const C=['sin α','cos α','tan α','cot α','sec α','cosec α'];
+  return {mode:'choice',choices:C,ans:['sin','cos','tan','cot','sec','cosec'].indexOf(f),
+   text:'Il segmento <b style="color:#ffd21c">giallo</b> sulla circonferenza goniometrica rappresenta…',
+   formula:'sin = PH · cos = OK · tan = TA · cot = BC · sec = OS · cosec = OE',
+   hint:'Seno: verticale da P all’asse x. Coseno: da O alla proiezione di P sull’asse x. Tangente: sulla retta x = 1. Cotangente: sulla retta y = 1. Secante e cosecante: da O fin dove la tangente in P taglia gli assi.',
+   steps:[`è il segmento della ${NAMES[f]}`],draw:api=>figure(api,d,f),okMsg:()=>`🎯 È la ${NAMES[f]}!`};
+}},
+{name:'IN QUALE QUADRANTE?',desc:'dai segni al quadrante',gen(){
+  const q=ri(1,4);const [f1,f2]=M3.shuffle(FN).slice(0,2);if((f1==='tan'||f1==='cot')&&(f2==='tan'||f2==='cot')) return null;
+  const t=f=>`${f} α ${TAB[f][q-1][0]==='+'?'&gt; 0':'&lt; 0'}`;
+  const ok=[1,2,3,4].filter(k=>TAB[f1][k-1][0]===TAB[f1][q-1][0]&&TAB[f2][k-1][0]===TAB[f2][q-1][0]);if(ok.length!==1) return null;
+  return {mode:'choice',choices:['I quadrante','II quadrante','III quadrante','IV quadrante'],ans:q-1,
+   text:`In quale quadrante si trova α se <b>${t(f1)}</b> e <b>${t(f2)}</b>?`,formula:'I: tutte + · II: solo sin + · III: tan e cot + · IV: solo cos +',
+   hint:'Ricorda i segni: nel I quadrante sono tutte positive, nel II solo il seno, nel III tangente e cotangente, nel IV solo il coseno.',
+   steps:[`${t(f1)} e ${t(f2)} → ${G.Q[q]} quadrante`],draw:api=>G.circle(api),drawSol:api=>figure(api,(q-1)*90+50,null),okMsg:()=>`🎯 ${G.Q[q]} quadrante!`};
+}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · MATEMATICA IV',title:'RADAR<br>GONIOMETRICO',levels:LV,view:G.VIEW,perLevel:8,campaignEach:3,timer:15,boom:'📡',
+ intro:`<p>Il radar è la <b>circonferenza goniometrica</b>: riconosci segni, andamento e valori di seno, coseno, tangente e cotangente.</p><p><small>Hai 15 secondi per ogni domanda. Dopo la risposta vedi il disegno con la spiegazione.</small></p>`,
+ verbs:{miss:'No!',ok:'📡 ESATTO!',unit:'Esatte',shots:'Risposte'},
+ endBest:'Radar perfetto: segni e valori li vedi al volo!',endGood:'Tutte esatte. Prova a sbagliare meno!',endRetry:'Ripassa la dispensa “Funzioni goniometriche: definizioni e proprietà” e riprova.'});
+})();
+</script></body></html>
