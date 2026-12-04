@@ -45,7 +45,7 @@ const LV=[
 {name:'ECCENTRICITÀ',desc:'quanto è schiacciata l’orbita?',gen(){
   let [a,b,c]=pick(TRIPLES);const vert=Math.random()<.35;if(vert)[a,b]=[b,a];if(vert&&b>8.5)return null;c=Math.sqrt(Math.abs(a*a-b*b));const e=c/Math.max(a,b);
   return {mode:'fields',fields:[{k:'e',label:'e',step:.1}],sol:{e},fireLabel:'🔭 CALCOLA',preview:v=>'e = '+(isNaN(v.e)?'<span>?</span>':'<span>'+fr(v.e)+'</span>'),
-   text:`Calcola l’eccentricità dell’orbita <b>${can(a*a,b*b)}</b> (puoi scrivere frazioni e radici, es. 3/5 o √5/3).`,
+   text:`Calcola l’eccentricità dell’orbita <b>${can(a*a,b*b)}</b> .`,
    formula:vert?'e = c/b (fuochi sull’asse y) · 0 < e < 1':'e = c/a (fuochi sull’asse x) · 0 < e < 1',
    hint:`Trova c con ${vert?'c² = b² − a²':'c² = a² − b²'}, poi dividi per il semiasse maggiore (${vert?'b':'a'}). Più e è vicina a 0, più l’orbita somiglia a una circonferenza.`,
    steps:[`c = √(${vert?`${b*b} − ${a*a}`:`${a*a} − ${b*b}`}) = ${fr(c)}`,`e = ${fr(c)}/${vert?b:a} = ${fr(e)}`],

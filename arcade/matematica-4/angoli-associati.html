@@ -29,7 +29,7 @@ function numeric(useRad){
   const r=map[f];const ref=G.f[r.slice(1)](a);
   const show=useRad?G.rad(d):G.deg(d);
   return {mode:'fields',fields:[{k:'v',label:`${f}(${show})`}],sol:{v},fireLabel:'🪞 RIFLETTI',preview:x=>`${f}(${show}) = `+(isNaN(x.v)?'<span>?</span>':'<span>'+fr(x.v)+'</span>'),
-   text:`Usa gli angoli associati: quanto vale <b>${f}(${show})</b>? (valore esatto, es. −√3/2)`,formula:`${show} = ${useRad?rd.replace('α',G.rad(a)):dg.replace('α',a+'°')}`,
+   text:`Usa gli angoli associati: quanto vale <b>${f}(${show})</b>? (valore esatto)`,formula:`${show} = ${useRad?rd.replace('α',G.rad(a)):dg.replace('α',a+'°')}`,
    hint:`Scrivi ${show} come ${dg.replace('α',a+'°')}: allora ${f}(${dg}) = ${lab(r)} con α = ${a}°.`,
    steps:[`${show} = ${dg.replace('α',a+'°')}`,`${f}(${dg}) = ${lab(r)}`,`= ${r[0]==='+'?'':'−'}${r.slice(1)}(${a}°) = ${fr(v)}`],
    check:x=>({ok:same(x.v,v),why:same(x.v,-v)?'Valore assoluto giusto, segno sbagliato: guarda il quadrante di '+show+'.':same(Math.abs(x.v),Math.abs(G.f[f](a)))&&!same(Math.abs(v),Math.abs(G.f[f](a)))?'Con 90° e 270° la funzione si scambia con la cofunzione!':''}),

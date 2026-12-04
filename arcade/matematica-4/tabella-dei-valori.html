@@ -11,7 +11,7 @@ function round(angles,fmtAng){
   const nd=G.norm(d),r=REF(nd),q=G.quad(nd),axis=nd%90===0;
   return {mode:'fields',fields:[{k:'v',label:`${f}(${fmtAng(d)})`}],sol:{v},fireLabel:'🎯 VERIFICA',
    preview:x=>`${f}(${fmtAng(d)}) = `+(isNaN(x.v)?'<span>?</span>':'<span>'+fr(x.v)+'</span>'),
-   text:`Quanto vale <b>${f}(${fmtAng(d)})</b>? Scrivi il valore esatto (es. √3/2, −1, √3/3).`,
+   text:`Quanto vale <b>${f}(${fmtAng(d)})</b>? Scrivi o scegli il valore esatto.`,
    formula:'30°: sin 1/2, cos √3/2, tan √3/3 · 45°: √2/2, √2/2, 1 · 60°: √3/2, 1/2, √3',
    hint:axis?`${fmtAng(d)} è su un asse: guarda le coordinate di P sulla circonferenza.`:`Riduci al primo quadrante: l’angolo di riferimento è ${r}°. Poi metti il segno del ${G.Q[q]} quadrante.`,
    steps:axis?[`P${M3.P(G.ptOf(nd))}`,`${f}(${fmtAng(d)}) = ${fr(v)}`]:[`${fmtAng(d)}${d!==nd?' = '+nd+'°':''}: ${G.Q[q]} quadrante, angolo di riferimento ${r}°`,`|${f}| = ${fr(Math.abs(G.f[f](r)))}, segno ${v<0?'−':'+'}`,`${f}(${fmtAng(d)}) = ${fr(v)}`],

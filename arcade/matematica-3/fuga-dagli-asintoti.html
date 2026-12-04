@@ -50,7 +50,7 @@ const LV=[
 {name:'ECCENTRICITÀ',desc:'quanto si apre l’iperbole?',gen(){
   const [a,b]=pick(PAIRS);const vert=Math.random()<.35;const c=Math.sqrt(a*a+b*b);const e=vert?c/b:c/a;
   return {mode:'fields',fields:[{k:'e',label:'e',step:.1}],sol:{e},fireLabel:'🔭 CALCOLA',preview:v=>'e = '+(isNaN(v.e)?'<span>?</span>':'<span>'+fr(v.e)+'</span>'),
-   text:`Calcola l’eccentricità di <b>${heq(a*a,b*b,vert)}</b> (frazioni e radici ammesse, es. 5/3 o √5/2).`,
+   text:`Calcola l’eccentricità di <b>${heq(a*a,b*b,vert)}</b> .`,
    formula:vert?'= −1: e = c/b · e > 1':'= 1: e = c/a · e > 1',
    hint:`Calcola c = √(a² + b²), poi dividi per ${vert?'b (fuochi sull’asse y)':'a (fuochi sull’asse x)'}. Nell’iperbole e > 1.`,
    steps:[`c = √(${a*a} + ${b*b}) = ${fr(c)}`,`e = ${fr(c)}/${vert?b:a} = ${fr(e)}`],

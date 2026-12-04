@@ -56,7 +56,7 @@ const LV=[
   const [ex,tr,p,q,k]=pick(P);const S=G.sin,C=G.cos;const v={ss:S(p)+S(q),sd:S(p)-S(q),cs:C(p)+C(q),cd:C(p)-C(q),w1:S(p)*S(q),w3:C(p)*C(q),w2:S(p)*C(q)}[k];
   const f={ss:'sin p + sin q = 2 sin((p+q)/2) cos((p−q)/2)',sd:'sin p − sin q = 2 sin((p−q)/2) cos((p+q)/2)',cs:'cos p + cos q = 2 cos((p+q)/2) cos((p−q)/2)',cd:'cos p − cos q = −2 sin((p+q)/2) sin((p−q)/2)',w1:'sin α sin β = (cos(α−β) − cos(α+β))/2',w3:'cos α cos β = (cos(α−β) + cos(α+β))/2',w2:'sin α cos β = (sin(α−β) + sin(α+β))/2'}[k];
   return {mode:'fields',fields:[{k:'v',label:'valore'}],sol:{v},fireLabel:'🔨 FORGIA',preview:pv([['v',ex]]),
-   text:`Calcola <b>${ex}</b> trasformandolo con le formule di ${k[0]==='w'?'Werner':'prostaferesi'} (valore esatto, es. √6/2).`,formula:f,
+   text:`Calcola <b>${ex}</b> trasformandolo con le formule di ${k[0]==='w'?'Werner':'prostaferesi'} (valore esatto).`,formula:f,
    hint:`Applica ${f}: ottieni ${tr}, che contiene solo angoli notevoli.`,steps:[`${ex} = ${tr}`,`= ${fr(v)}`],
    check:x=>({ok:same(x.v,v),why:same(x.v,-v)?'Controlla il segno (attenzione al − nella formula di cos p − cos q).':''}),draw:api=>G.circle(api),okMsg:()=>`🔨 ${ex} = ${fr(v)}`};
 }},

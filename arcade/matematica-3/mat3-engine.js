@@ -23,6 +23,7 @@ h1{margin:6px;text-align:center;color:#ffd21c;font-size:clamp(28px,6.6vw,62px);f
 .coef .row{display:flex;gap:4px;align-items:center}
 .coef button{flex:0 0 36px;height:40px;border:1px solid #62a9d6;border-radius:8px;background:#0b478c;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
 .coef input{min-width:0;flex:1;height:40px;border:1px solid #3a7cac;border-radius:8px;background:#020c18;color:#fff;text-align:center;font-size:19px;font-weight:900}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}.chips button{flex:none!important;width:auto!important;height:auto!important;min-height:42px;font-size:17px!important;padding:6px 4px;border:1px solid #62a9d6;border-radius:8px;background:#020c18!important;color:#fff;font-weight:900;cursor:pointer}.chips button.on{background:#ffd21c!important;color:#06305e;border-color:#ffd21c}.chips button.wrong{background:#5b1020!important;border-color:#ff526a}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px 12px 4px}
 .choices button{border:1px solid #4a92c1;border-radius:10px;background:#061b31;color:#fff;padding:13px 10px;font-weight:900;font-size:15px;cursor:pointer}
 .choices button:hover{border-color:#ffd21c}.choices button.wrong{background:#5b1020;border-color:#ff526a}.choices button.right{background:#0f5b35;border-color:#5dff9c}
@@ -92,6 +93,12 @@ M.lin=function(terms){
 M.pv=function(terms,rhs){let out='';terms.forEach(([v,x,name])=>{let t;if(isNaN(v)){t='<span>'+name+'</span>'+x;out+=(out?' + ':'')+t;return}const s=M.lin([[v,x]]);if(s==='0')return;out+=out?(s.startsWith('−')?' − '+s.slice(1):' + '+s):s});return (out||'0')+(rhs===undefined?'':' = '+rhs)};
 M.line=(m,q)=>'y = '+M.lin([[m,'x'],[q,'']]);
 M.gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+M.distract=function(v,fmt,extra){fmt=fmt||M.fr;const good=fmt(v);const S=Math.sqrt;
+  let c=(extra||[]).concat([-v,1/v,v*S(3),v/S(3),v*S(2),v/S(2),2*v,v/2,-1/v,v*v,Math.sign(v)*S(Math.abs(v)),v+Math.PI/2,v-Math.PI/2,Math.PI-v,v*3/2,v*2/3]);
+  const seen=new Set([good]),out=[];
+  for(const x of c){if(!isFinite(x)||Math.abs(x)<1e-12)continue;const t=fmt(x);if(seen.has(t)||/,/.test(t)||!(Math.abs(M.parse(t)-x)<1e-6))continue;seen.add(t);out.push(x)}
+  const pick3=out.slice(0,6).sort(()=>Math.random()-.5).slice(0,3);return pick3};
+M.needsChoice=s=>/[√π]/.test(s);
 window.M3=M;
 
 /* ---------- gioco ---------- */
@@ -159,7 +166,7 @@ window.Mat3Game=function(cfg){
     if(solved&&cur.drawSol) cur.drawSol(api,s);
     if(sel&&!solved){const x=X(sel.x),y=Y(sel.y);ctx.save();ctx.strokeStyle='#ffd21c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.moveTo(x-17,y);ctx.lineTo(x+17,y);ctx.moveTo(x,y-17);ctx.lineTo(x,y+17);ctx.stroke();ctx.restore()}
   }
-  function resize(){const r=cv.parentElement.getBoundingClientRect();W=r.width;H=Math.min(Math.round(W*spanY/spanX),560);const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw()}
+  function resize(){const r=cv.parentElement.getBoundingClientRect();let w=r.width,h=Math.round(w*spanY/spanX);const maxH=Math.max(300,Math.min(560,innerHeight*0.62));if(h>maxH){h=Math.round(maxH);w=Math.round(h*spanX/spanY)}W=w;H=h;const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.margin='0 auto';ctx.setTransform(d,0,0,d,0,0);draw()}
   /* --- audio --- */
   function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
   function tone(f,d,type,vol,slide){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -171,6 +178,14 @@ window.Mat3Game=function(cfg){
     cv.classList.toggle('tap',cur.mode==='tap');
     if(cur.mode==='fields'){
       cur.fields.forEach((f,i)=>{
+        const fmt0=f.fmt||M.fr;
+        if(cur.sol&&isFinite(cur.sol[f.k])&&M.needsChoice(fmt0(cur.sol[f.k]))&&!f.noChips){
+          const d=document.createElement('div');d.className='coef';vals[f.k]=NaN;
+          if(!f.opts){const alt=M.distract(cur.sol[f.k],fmt0,f.distract);f.opts=[cur.sol[f.k],...alt].sort(()=>Math.random()-.5)}
+          d.innerHTML=`<label>${f.label}</label><div class="chips"></div>`;
+          f.opts.forEach(x=>{const b=document.createElement('button');b.textContent=fmt0(x);b.dataset.v=x;b.onclick=()=>{if(busy||solved)return;d.querySelectorAll('button').forEach(q=>q.classList.remove('on'));b.classList.add('on');vals[f.k]=x;preview()};d.querySelector('.chips').appendChild(b)});
+          box.appendChild(d);return;
+        }
         const d=document.createElement('div');d.className='coef';
         d.innerHTML=`<label>${f.label}</label><div class="row"><button aria-label="diminuisci">−</button><input autocomplete="off" placeholder="?" aria-label="${f.label.replace(/<[^>]+>/g,'')}"><button aria-label="aumenta">+</button></div>`;
         const [mi,pl]=d.querySelectorAll('button'),inp=d.querySelector('input');const step=f.step||1;vals[f.k]=NaN;
@@ -223,10 +238,10 @@ window.Mat3Game=function(cfg){
     if(cur.mode==='choice') return {ok:vals.choice===cur.ans};
     return {ok:cur.fields.every(f=>M.same(vals[f.k],cur.sol[f.k]))};
   }
-  function boomAt(p,e){if(!p)return;const b=$('#boom');b.textContent=e||cfg.boom||'💥';b.style.left=X(p.x)+'px';b.style.top=Y(p.y)+'px';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+  function boomAt(p,e){if(!p)return;const b=$('#boom');b.textContent=e||cfg.boom||'💥';b.style.left=(X(p.x)+cv.offsetLeft)+'px';b.style.top=Y(p.y)+'px';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
   function fire(){
     if(busy||solved||!cur) return;
-    if(cur.mode==='fields'){for(const f of cur.fields){if(isNaN(vals[f.k])){$('#msg').innerHTML='Inserisci un valore per '+f.label+' (es. 3, −2, 1/2, 2√3).';$('#msg').className='msg ko';return}}}
+    if(cur.mode==='fields'){for(const f of cur.fields){if(isNaN(vals[f.k])){$('#msg').innerHTML=(document.querySelector('.coef .chips')?'Scegli o inserisci un valore per ':'Inserisci un valore per ')+f.label+'.';$('#msg').className='msg ko';return}}}
     if(cur.mode==='tap'&&!vals.pt) return;
     audio();shots++;hud();sfx.fire();busy=true;
     const res=check();const t=Object.assign({},vals);delete t.btn;tries.push(t);
@@ -242,7 +257,7 @@ window.Mat3Game=function(cfg){
       $('#msg').innerHTML=(cur.okMsg?cur.okMsg(vals):verbs.ok);$('#msg').className='msg ok';
       $('#tip').hidden=!cur.after;if(cur.after)$('#tip').innerHTML='📘 '+cur.after;roundEnd();hud();
     } else {
-      miss++;if(cur.mode==='choice'&&vals.btn)vals.btn.classList.add('wrong');
+      miss++;if(cur.mode==='choice'&&vals.btn)vals.btn.classList.add('wrong');$$('.chips button.on').forEach(b=>{if(cur.sol){const f=cur.fields.find(f=>Math.abs(+b.dataset.v-vals[f.k])<1e-12&&!(Math.abs(vals[f.k]-cur.sol[f.k])<1e-6));if(f)b.classList.add('wrong')}});
       if(cur.mode==='tap'){sel=null;$('#fire').disabled=true;$('#eq').innerHTML='👆 Prova un altro punto'}
       draw();sfx.miss();$('#game').classList.remove('shake');void $('#game').offsetWidth;$('#game').classList.add('shake');
       $('#msg').innerHTML=verbs.miss+' '+(res.why||'');$('#msg').className='msg ko';
@@ -253,7 +268,7 @@ window.Mat3Game=function(cfg){
   function roundEnd(){$('#fire').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶'}
   function showSol(){
     if(!cur)return;stopT();solved=true;sel=null;tries=[];
-    if(cur.mode==='fields'){cur.fields.forEach(f=>vals[f.k]=cur.sol[f.k]);$$('.coef input').forEach((inp,i)=>inp.value=(cur.fields[i].fmt||M.fr)(cur.sol[cur.fields[i].k]));preview()}
+    if(cur.mode==='fields'){cur.fields.forEach(f=>vals[f.k]=cur.sol[f.k]);$$('.coef').forEach((box,i)=>{const f=cur.fields[i],inp=box.querySelector('input');if(inp)inp.value=(f.fmt||M.fr)(cur.sol[f.k]);box.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.v-cur.sol[f.k])<1e-9))});preview()}
     if(cur.mode==='choice'){$$('#choices button')[cur.ans].classList.add('right')}
     if(cur.mode==='tap'){$('#eq').innerHTML='Il punto giusto era <span>'+(cur.selLabel?cur.selLabel(cur.ans):M.P(cur.ans))+'</span>'}
     draw();$('#tip').innerHTML='💡 <b>Soluzione</b><ol>'+cur.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('#tip').hidden=false;$('#msg').textContent='';roundEnd();

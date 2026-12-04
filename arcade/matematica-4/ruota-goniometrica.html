@@ -13,7 +13,7 @@ const LV=[
   const d=pick(DEGS);const r=G.R(d);
   return {mode:'fields',fields:[{k:'r',label:'α (rad)',fmt:M3.frPi,step:Math.PI/12}],sol:{r},fireLabel:'🎯 RUOTA',
    preview:v=>'α = '+(isNaN(v.r)?'<span>?</span>':'<span>'+M3.frPi(v.r)+'</span>'),
-   text:`Converti <b>${G.deg(d)}</b> in radianti. (Scrivi con π, es. 3π/4)`,formula:'180° : π = α° : α<sub>r</sub> → α<sub>r</sub> = α°·π/180',
+   text:`Converti <b>${G.deg(d)}</b> in radianti: scegli la risposta giusta.`,formula:'180° : π = α° : α<sub>r</sub> → α<sub>r</sub> = α°·π/180',
    hint:'Moltiplica per π e dividi per 180, poi semplifica la frazione. Ricorda: 180° = π, 90° = π/2.',
    steps:[`α<sub>r</sub> = ${fr(d)}·π/180`,`= ${M3.frPi(r)}`],
    check:v=>{const ok=same(v.r,r);return{ok,why:ok?'':same(v.r,d*180/Math.PI)?'Hai invertito la proporzione: si moltiplica per π/180.':same(v.r,d/180)?'Manca π: scrivi ad esempio '+M3.frPi(r)+'.':''}},
