@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector Pilot · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same,samePt}=M3;
+const D=Math.PI/180,R2=x=>Math.round(x*1e9)/1e9;
+const arrow=(api,x0,y0,x1,y1,col,lab,w)=>{api.seg(x0,y0,x1,y1,col,w||4);const a=Math.atan2(y1-y0,x1-x0),L=.45;api.seg(x1,y1,x1-L*Math.cos(a-.4),y1-L*Math.sin(a-.4),col,w||4);api.seg(x1,y1,x1-L*Math.cos(a+.4),y1-L*Math.sin(a+.4),col,w||4);if(lab)api.text(lab,(x0+x1)/2+.25,(y0+y1)/2+.3,col,15)};
+const rv=(m=6,n=5)=>{let v;do v={x:ri(-m,m),y:ri(-n,n)};while(!v.x&&!v.y);return v};
+const pv=keys=>v=>keys.map(([k,l])=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fr(v[k])+'</span>')).join(' · ');
+const LV=[
+{name:'LE COMPONENTI',desc:'leggi Vx e Vy dal disegno',gen(){const V=rv();
+  return {mode:'fields',fields:[{k:'x',label:'V<sub>x</sub>'},{k:'y',label:'V<sub>y</sub>'}],sol:{x:V.x,y:V.y},fireLabel:'🚀 PILOTA',preview:pv([['x','Vx'],['y','Vy']]),
+   text:'Scrivi le componenti cartesiane del vettore <b style="color:#ffd21c">V</b> disegnato (ogni quadretto vale 1).',formula:'V = (V<sub>x</sub>; V<sub>y</sub>) · componenti con il segno',
+   hint:'Conta i quadretti dalla coda alla punta: in orizzontale ottieni Vx (negativa se va a sinistra), in verticale Vy (negativa se va in basso).',
+   steps:[`orizzontale: ${fr(V.x)}`,`verticale: ${fr(V.y)}`,`V = (${fr(V.x)}; ${fr(V.y)})`],
+   check:v=>({ok:same(v.x,V.x)&&same(v.y,V.y),why:same(v.x,V.y)&&same(v.y,V.x)?'Hai scambiato Vx e Vy.':(same(Math.abs(v.x),Math.abs(V.x))&&same(Math.abs(v.y),Math.abs(V.y)))?'Valori giusti, ma attenzione ai segni!':''}),
+   draw:api=>arrow(api,0,0,V.x,V.y,'#ffd21c','V'),drawSol:api=>{api.seg(0,0,V.x,0,'#5dff9c',3,[6,4]);api.seg(V.x,0,V.x,V.y,'#5dff9c',3,[6,4])},okMsg:()=>`🚀 V = (${fr(V.x)}; ${fr(V.y)})`};}},
+{name:'IL MODULO',desc:'|V| = √(Vx² + Vy²)',gen(){const V=rv();if(!V.x||!V.y)return null;const m=Math.hypot(V.x,V.y);
+  return {mode:'fields',fields:[{k:'m',label:'|V|'}],sol:{m},fireLabel:'🚀 PILOTA',preview:pv([['m','|V|']]),
+   text:`Il vettore ha componenti <b>V<sub>x</sub> = ${fr(V.x)}</b> e <b>V<sub>y</sub> = ${fr(V.y)}</b>. Quanto vale il suo modulo?`,formula:'|V| = √(V<sub>x</sub>² + V<sub>y</sub>²) (teorema di Pitagora)',
+   hint:'Le componenti sono i cateti di un triangolo rettangolo e il vettore è l’ipotenusa: usa Pitagora.',
+   steps:[`|V| = √(${fr(V.x*V.x)} + ${fr(V.y*V.y)}) = √${V.x*V.x+V.y*V.y}`,`= ${fr(m)}`],
+   check:v=>({ok:same(v.m,m),why:same(v.m,Math.abs(V.x)+Math.abs(V.y))?'Non si sommano le componenti: serve Pitagora.':same(v.m,m*m)?'Manca la radice quadrata!':''}),
+   draw:api=>arrow(api,0,0,V.x,V.y,'#ffd21c','V'),drawSol:api=>{api.seg(0,0,V.x,0,'#52dcff',3);api.seg(V.x,0,V.x,V.y,'#52dcff',3)},okMsg:()=>`🚀 |V| = ${fr(m)}`};}},
+{name:'COMPONENTI CON L’ANGOLO',desc:'Vx = V cos θ · Vy = V sin θ',gen(){const Vm=pick([2,4,6,8,10]),th=pick([0,30,45,60,90,120,135,150,180,210,240,270,300,330]);
+  const x=R2(Vm*Math.cos(th*D)),y=R2(Vm*Math.sin(th*D));const ask=pick(['x','y']);const v=ask==='x'?x:y;
+  return {mode:'fields',fields:[{k:'v',label:ask==='x'?'V<sub>x</sub>':'V<sub>y</sub>'}],sol:{v},fireLabel:'🚀 PILOTA',preview:pv([['v',ask==='x'?'Vx':'Vy']]),
+   text:`Un vettore di modulo <b>${Vm}</b> forma un angolo <b>θ = ${th}°</b> con l’asse x. Quanto vale <b>V<sub>${ask}</sub></b>?`,formula:'V<sub>x</sub> = V · cos θ · V<sub>y</sub> = V · sin θ',
+   hint:`Usa la trigonometria: ${ask==='x'?'la componente x è V per il coseno':'la componente y è V per il seno'} dell’angolo con l’asse x. Ricorda i valori di 30°, 45°, 60° e i segni nei quadranti.`,
+   steps:[`V<sub>${ask}</sub> = ${Vm} · ${ask==='x'?'cos':'sin'} ${th}°`,`= ${fr(v)}`],
+   check:t=>({ok:same(t.v,v),why:same(t.v,ask==='x'?y:x)&&!same(x,y)?'Hai scambiato seno e coseno: Vx usa il coseno.':same(t.v,-v)?'Segno sbagliato: guarda in che quadrante punta il vettore.':''}),
+   drawSol:api=>{arrow(api,0,0,x*.55,y*.55,'#5dff9c','V')},okMsg:()=>`🚀 V${ask} = ${fr(v)}`};}},
+{name:'SOMMA DI VETTORI',desc:'tocca la punta di a + b',gen(){const a=rv(4,3),b=rv(4,3);const s={x:a.x+b.x,y:a.y+b.y};if(Math.abs(s.x)>7||Math.abs(s.y)>5||(!s.x&&!s.y))return null;
+  return {mode:'tap',ans:s,fireLabel:'🚀 PUNTA QUI',text:`Tocca la punta del vettore somma <b>a + b</b>, con <b>a = (${fr(a.x)}; ${fr(a.y)})</b> e <b>b = (${fr(b.x)}; ${fr(b.y)})</b>, applicato nell’origine.`,
+   formula:'a + b = (a<sub>x</sub> + b<sub>x</sub>; a<sub>y</sub> + b<sub>y</sub>) · metodo punta-coda',hint:'Somma separatamente le componenti x e le componenti y (oppure metti la coda di b sulla punta di a).',
+   steps:[`x: ${fr(a.x)} + (${fr(b.x)}) = ${fr(s.x)}`,`y: ${fr(a.y)} + (${fr(b.y)}) = ${fr(s.y)}`,`a + b = (${fr(s.x)}; ${fr(s.y)})`],
+   check:v=>({ok:samePt(v.pt,s),why:samePt(v.pt,{x:a.x-b.x,y:a.y-b.y})?'Quella è la differenza a − b, non la somma.':samePt(v.pt,a)||samePt(v.pt,b)?'Quella è la punta di uno solo dei due vettori.':''}),
+   draw:api=>{arrow(api,0,0,a.x,a.y,'#52dcff','a');arrow(api,0,0,b.x,b.y,'#ff3df2','b')},drawSol:api=>{arrow(api,a.x,a.y,s.x,s.y,'#ff3df288',null,2);arrow(api,0,0,s.x,s.y,'#5dff9c','a+b')},okMsg:()=>`🚀 a + b = (${fr(s.x)}; ${fr(s.y)})`};}},
+{name:'DIFFERENZA DI VETTORI',desc:'a − b = a + (−b)',gen(){const a=rv(4,3),b=rv(4,3);const s={x:a.x-b.x,y:a.y-b.y};if(Math.abs(s.x)>7||Math.abs(s.y)>5||(!s.x&&!s.y))return null;
+  return {mode:'tap',ans:s,fireLabel:'🚀 PUNTA QUI',text:`Tocca la punta del vettore <b>a − b</b>, con <b>a = (${fr(a.x)}; ${fr(a.y)})</b> e <b>b = (${fr(b.x)}; ${fr(b.y)})</b>, applicato nell’origine.`,
+   formula:'a − b = a + (−b) · −b ha stesso modulo e direzione di b, verso opposto',hint:'Sottrai componente per componente: (a<sub>x</sub> − b<sub>x</sub>; a<sub>y</sub> − b<sub>y</sub>).',
+   steps:[`x: ${fr(a.x)} − (${fr(b.x)}) = ${fr(s.x)}`,`y: ${fr(a.y)} − (${fr(b.y)}) = ${fr(s.y)}`],
+   check:v=>({ok:samePt(v.pt,s),why:samePt(v.pt,{x:a.x+b.x,y:a.y+b.y})?'Quella è la somma: per la differenza si cambia verso a b.':samePt(v.pt,{x:-s.x,y:-s.y})?'Quello è b − a: l’ordine conta!':''}),
+   draw:api=>{arrow(api,0,0,a.x,a.y,'#52dcff','a');arrow(api,0,0,b.x,b.y,'#ff3df2','b')},drawSol:api=>{arrow(api,0,0,-b.x,-b.y,'#ff3df288','−b',2);arrow(api,0,0,s.x,s.y,'#5dff9c','a−b')},okMsg:()=>`🚀 a − b = (${fr(s.x)}; ${fr(s.y)})`};}},
+{name:'PER UNO SCALARE',desc:'k · a: modulo × |k|, verso col segno',gen(){const a=rv(3,3);const k=pick([2,3,-1,-2,1/2,-1/2,3/2]);const s={x:k*a.x,y:k*a.y};if(!Number.isInteger(s.x)||!Number.isInteger(s.y)||Math.abs(s.x)>7||Math.abs(s.y)>5)return null;
+  return {mode:'tap',ans:s,fireLabel:'🚀 PUNTA QUI',text:`Tocca la punta del vettore <b>${fr(k)} · a</b>, con <b>a = (${fr(a.x)}; ${fr(a.y)})</b>.`,
+   formula:'k · a: stessa direzione · stesso verso se k > 0, opposto se k < 0 · modulo × |k|',hint:'Moltiplica entrambe le componenti per k.',
+   steps:[`(${fr(k)}·${fr(a.x)}; ${fr(k)}·${fr(a.y)}) = (${fr(s.x)}; ${fr(s.y)})`],
+   check:v=>({ok:samePt(v.pt,s),why:samePt(v.pt,{x:-s.x,y:-s.y})?'Verso sbagliato: guarda il segno di k.':''}),
+   draw:api=>arrow(api,0,0,a.x,a.y,'#52dcff','a'),drawSol:api=>arrow(api,0,0,s.x,s.y,'#5dff9c',fr(k)+'a'),okMsg:()=>`🚀 ${fr(k)}a = (${fr(s.x)}; ${fr(s.y)})`};}},
+{name:'SCALARE O VETTORIALE?',desc:'basta un numero o serve una freccia?',gen(){
+  const G=[['massa',0],['tempo',0],['temperatura',0],['energia',0],['lavoro',0],['potenza',0],['lunghezza',0],['spazio percorso',0],['frequenza',0],['periodo',0],
+           ['spostamento',1],['velocità',1],['accelerazione',1],['forza',1],['forza peso',1],['accelerazione centripeta',1],['reazione vincolare',1]];
+  const [g,k]=pick(G);
+  return {mode:'choice',choices:['🔢 SCALARE','➡️ VETTORIALE'],ans:k,text:`La grandezza <b>${g}</b> è…`,formula:'scalare: numero + unità · vettoriale: modulo, direzione e verso',
+   hint:'Chiediti: per descriverla basta un numero con l’unità, oppure serve anche sapere in quale direzione e verso agisce?',
+   steps:[`${g}: ${k?'serve anche direzione e verso → vettoriale':'basta un numero con l’unità → scalare'}`],okMsg:()=>`🚀 ${g}: ${k?'vettoriale':'scalare'}`};}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'VECTOR<br>PILOT',levels:LV,view:{x0:-8,x1:8,y0:-6,y1:6},boom:'🚀',
+ intro:`<p>Pilota la navetta con i <b>vettori</b>: componenti, modulo, somma, differenza e prodotto per uno scalare.</p><p><small>Ogni quadretto vale 1. Scrivi i numeri o tocca il piano; quando c’è una radice scegli tra quattro risposte. Dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🚀 PILOTA',miss:'Rotta sbagliata!',ok:'🚀 PERFETTO!',unit:'Rotte ok',shots:'Tentativi'},
+ endBest:'Pilota perfetto: i vettori non hanno segreti!',endGood:'Tutte le rotte giuste. Prova a sbagliare meno!',endRetry:'Ripassa il capitolo 2 della dispensa (I vettori) e riprova.'});
+})();
+</script></body></html>

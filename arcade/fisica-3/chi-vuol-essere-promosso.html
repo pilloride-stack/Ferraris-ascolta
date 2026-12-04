@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi vuol essere promosso? · Fisica Classe III</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gioco a premi del sabato sera: suspense, luci, applausi, ma testo chiaro
+   IDEA: lo studio televisivo con la scala dei punti: ogni risposta giusta è un gradino
+   PICTURE: lo schermo con gli indizi e i quattro pulsanti a capsula, la scala dei punti accanto
+   COLOUR and TYPE: blu notte da studio, oro per luci e premi, verde e rosso per l'esito; Bebas Neue per insegne e cifre, Lexend per leggere
+   LAYOUT: titolo con luci, gioco a sinistra e scala a destra; sul telefono la scala diventa una striscia sopra il gioco */
+:root{color-scheme:dark;--bg:#050b1c;--blue:#10224a;--blue2:#1e3d7a;--edge:#6f9be0;--gold:#ffd34d;--ink:#fff;--muted:#b8c8e8;--ok:#2ecc71;--ko:#e74c3c;--sel:#ff9f1a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,#2c5aa0 0,#0b1a3a 50%,var(--bg) 100%) fixed;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:12px max(3vw,10px) 28px}
+.lights{display:flex;justify-content:center;gap:9px;margin:2px 0 4px}
+.lights i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:tw 1.6s infinite}
+.lights i:nth-child(2n){animation-delay:.8s}
+@keyframes tw{50%{opacity:.35}}
+h1{font:400 clamp(38px,7vw,64px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;margin:0;text-align:center;color:var(--gold);text-shadow:0 0 18px rgba(255,211,77,.55)}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:start}
+.prize{text-align:center;margin-bottom:10px}
+.prize span{display:inline-block;background:var(--gold);color:var(--bg);font:24px 'Bebas Neue',sans-serif;letter-spacing:1px;padding:3px 16px;border-radius:20px}
+.screen{background:linear-gradient(#13285a,#0b1a3a);border:3px solid var(--gold);border-radius:18px;padding:14px 18px;min-height:120px}
+.cl{font-size:18px;padding:6px 0;animation:in .4s ease-out}
+.cl.form{font-size:14px;color:#cfe0ff;border-top:1px dashed #6f9be0;margin-top:6px;padding-top:10px}
+.cl b{color:var(--gold);margin-right:6px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.opt{position:relative;font:600 18px/1.2 Lexend,sans-serif;text-align:left;color:#fff;background:linear-gradient(#1e3d7a,#10224a);border:2px solid var(--edge);border-radius:40px;padding:13px 18px;min-height:56px;cursor:pointer}
+.opt b{color:var(--gold);margin-right:10px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.sel{background:linear-gradient(#ffb347,#e67e00);border-color:#fff;color:#1b0f00}.opt.sel b{color:#1b0f00}
+.opt.right{background:linear-gradient(#3be07f,#1e9e52);border-color:#fff;color:#002611;animation:blink .35s 4}.opt.right b{color:#002611}
+.opt.wrong{background:linear-gradient(#ff6b5a,#c0392b);border-color:#fff}
+.opt.gone{display:none}
+@keyframes blink{50%{filter:brightness(1.5)}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.life{font:20px 'Bebas Neue',sans-serif;letter-spacing:1px;color:#fff;background:var(--blue);border:2px solid var(--gold);border-radius:30px;padding:8px 16px;min-height:44px;cursor:pointer}
+.life:disabled{opacity:.3;text-decoration:line-through;cursor:default}
+.go{font:24px 'Bebas Neue',sans-serif;letter-spacing:1px;background:var(--gold);color:var(--bg);border:0;border-radius:30px;padding:10px 26px;min-height:48px;cursor:pointer;box-shadow:0 0 16px rgba(255,211,77,.5)}
+.go.alt{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.msg{text-align:center;min-height:28px;margin-top:10px;font-weight:600;color:var(--muted)}
+.msg.ok{color:var(--ok)}.msg.ko{color:#ff8a7a}
+.bio{background:rgba(255,211,77,.1);border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;margin-top:10px}
+.poll{display:flex;gap:10px;align-items:flex-end;justify-content:center;height:120px;margin-top:12px}
+.poll div{width:52px;text-align:center;font-size:13px}.poll i{display:block;background:var(--gold);border-radius:4px 4px 0 0;margin-bottom:4px;transition:height .8s}
+.ladder{list-style:none;margin:0;padding:8px;background:rgba(5,11,28,.7);border:2px solid var(--blue2);border-radius:14px;display:flex;flex-direction:column-reverse;gap:2px}
+.ladder li{display:flex;justify-content:space-between;font:20px/1.25 'Bebas Neue',sans-serif;letter-spacing:1px;padding:3px 10px;border-radius:12px;color:var(--muted)}
+.ladder li.safe{color:#fff}
+.ladder li.cur{background:var(--sel);color:#1b0f00}
+.ladder li.done{color:var(--gold)}
+.end{text-align:center;background:linear-gradient(#13285a,#0b1a3a);border:3px solid var(--gold);border-radius:18px;padding:20px 16px}
+.end h2{font:52px/1 'Bebas Neue',sans-serif;color:var(--gold);margin:6px 0;letter-spacing:2px}
+.rev{text-align:left;max-width:620px;margin:12px auto;padding-left:20px}.rev li{margin:5px 0}.rev b{color:var(--gold)}
+.rules{color:var(--muted);font-size:15px;margin-top:22px;border-top:1px solid var(--blue2);padding-top:12px}.rules b{color:#fff}
+@media (prefers-reduced-motion:reduce){.lights i,.opt.right,.cl{animation:none}}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.ladder{flex-direction:row;overflow-x:auto;order:-1;padding:6px}.ladder li{flex:none;font-size:17px;padding:2px 9px}.ladder li span:last-child:before{content:'·';margin:0 6px 0 0;opacity:.7}.ladder li span:first-child{margin-right:6px}}
+@media(max-width:480px){.opts{grid-template-columns:1fr;gap:9px}.opt{min-height:50px;font-size:17px}.cl{font-size:17px}.lights{display:none}}
+
+.mus{position:fixed;top:10px;right:10px;z-index:50;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:rgba(5,11,28,.85);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 0 10px rgba(255,211,77,.35)}
+.mus.off{opacity:.6;box-shadow:none}
+@media(max-width:760px){.mus{top:auto;bottom:14px;right:12px;width:42px;height:42px;font-size:18px}}
+</style></head><body><div class="wrap"><button class="mus" id="mus" type="button" aria-label="Musica: attiva" title="Musica">🔊</button>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h1>Chi vuol essere promosso?</h1>
+<p class="sub">Fisica · Classe III · Meccanica: rispondi a 10 domande e sali in cima alla scala</p>
+<div class="stage" id="game">
+ <div>
+  <div class="prize" id="prize"></div>
+  <div class="screen" id="clues"></div>
+  <div class="opts" id="opts"></div>
+  <div class="msg" id="msg" role="status">Scegli una risposta.</div>
+  <div class="bar" id="act"></div>
+  <div class="bar"><button class="life" id="l50" type="button">50:50</button><button class="life" id="lInd" type="button">📘 Formulario</button></div>
+  <div id="extra"></div>
+ </div>
+ <ol class="ladder" id="ladder"></ol>
+</div>
+<div class="end" id="end" hidden><h2 id="endT"></h2><p id="endP"></p><ol class="rev" id="rev"></ol><button class="go" id="again" type="button">Nuova partita</button></div>
+<section class="rules"><b>Come si gioca</b><ul>
+<li>Ogni domanda riguarda la dispensa di fisica della classe III: grandezze e SI, vettori, cinematica, moto circolare, dinamica, peso e leve, lavoro ed energia. Scegli la risposta e confermala.</li>
+<li>Ogni risposta giusta fa salire di un gradino. I gradini evidenziati (1.000 e 32.000 punti) sono soglie di sicurezza: se sbagli, riparti dall'ultima soglia raggiunta e la partita finisce.</li>
+<li>Hai due aiuti, ognuno usabile una sola volta: <b>50:50</b> toglie due risposte sbagliate, <b>📘 Formulario</b> mostra le formule della dispensa su quell'argomento. Puoi anche ritirarti e tenere i punti.</li>
+<li>Il tasto 🔊 in alto a destra accende o spegne la musica.</li>
+<li>Alla fine trovi tutte le domande con la risposta giusta e la spiegazione.</li></ul></section>
+</div><script>
+{
+
+const MUS=(()=>{let on=true;try{on=localStorage.getItem('arcade-musica')!=='off'}catch(e){}
+ let ctx=null,out=null,want=false,run=false,iv=null,next=0,step=0,bpm=100,fast=false;
+ const btn=document.getElementById('mus');
+ const paint=()=>{btn.textContent=on?'🔊':'🔇';btn.classList.toggle('off',!on);btn.setAttribute('aria-label','Musica: '+(on?'attiva':'spenta'))};paint();
+ function init(){if(ctx)return true;try{ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);return true}catch(e){return false}}
+ function note(f,t,d,type,g,lp){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  let last=o;if(lp){const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);last=fl}
+  last.connect(v);v.connect(out);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+Math.min(.02,d/4));v.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}
+ const CH=[[110,130.8,164.8],[116.5,138.6,174.6],[110,130.8,164.8],[103.8,123.5,155.6]];
+ function play(s,t){const sp=60/bpm/4,bar=Math.floor(s/16)%4;
+  if(s%8===0)note(55,t,.28,'sine',.5);if(s%8===2)note(52,t,.2,'sine',.32);
+  if(s%4===0)note(fast?2400:1800,t,.035,'square',fast?.05:.03,6000);
+  if(fast&&s%2===1)note(2400,t,.025,'square',.025,6000);
+  if(s%16===0)CH[bar].forEach(f=>note(f*2,t,sp*16*.95,'triangle',.035,900));
+  if(s%16===12)note(CH[bar][2]*4,t,sp*3,'sine',.03)}
+ function sched(){if(!run)return;while(next<ctx.currentTime+.15){play(step,next);next+=60/bpm/4;step=(step+1)%64}}
+ function go(){if(!on||!want||run||!init())return;if(ctx.state!=='running'){ctx.resume();if(ctx.state!=='running')return}
+  run=true;next=ctx.currentTime+.05;step=0;iv=setInterval(sched,40)}
+ function halt(){run=false;clearInterval(iv)}
+ const unlock=()=>{if(init()&&ctx.state!=='running')ctx.resume().then(go,()=>{});else go()};
+ document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+ btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('arcade-musica',on?'on':'off')}catch(e){}paint();on?go():halt()});
+ return{
+  start(b){bpm=b||100;fast=false;want=true;go()},
+  stop(){want=false;halt()},
+  fast(f){fast=f;bpm=f?Math.max(bpm,150):bpm},
+  speed(b){bpm=b},
+  win(){if(!on||!init()||ctx.state!=='running')return;const t=ctx.currentTime;[523.3,659.3,784,1046.5].forEach((f,k)=>note(f,t+k*.08,.22,'square',.05,3500));[523.3,659.3,784].forEach(f=>note(f,t+.32,.6,'triangle',.06,4000));note(130.8,t+.32,.6,'sine',.35)},
+  lose(){if(!on||!init()||ctx.state!=='running')return;const t=ctx.currentTime;[392,370,349.2,311.1].forEach((f,k)=>note(f,t+k*.22,k===3?.8:.22,'sawtooth',.05,1200));note(77.8,t+.66,.8,'sine',.3)},
+  big(){if(!on||!init()||ctx.state!=='running')return;const t=ctx.currentTime;const m=[523.3,659.3,784,1046.5,784,1046.5];m.forEach((f,k)=>note(f,t+k*.11,.2,'square',.05,4000));[523.3,659.3,784,1046.5].forEach(f=>note(f,t+.7,1.1,'triangle',.06,5000));note(65.4,t+.7,1.1,'sine',.4);for(let k=0;k<8;k++)note(2600,t+.7+k*.06,.03,'square',.015,8000)},
+  roll(){if(!on||!init()||ctx.state!=='running')return;const t=ctx.currentTime;for(let k=0;k<18;k++)note(1500,t+k*.065,.04,'square',.012+k*.003,5000);note(55,t,1.2,'sine',.4)}
+ }})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const TOPF={
+G:"Grandezze: 7 fondamentali SI (m, kg, s, A, K, mol, cd) · le altre sono derivate · prefissi: M 10⁶, k 10³, d 10⁻¹, c 10⁻², m 10⁻³, μ 10⁻⁶",
+V:"Vettori: modulo, direzione, verso · Vx = V cos θ, Vy = V sin θ · |V| = √(Vx² + Vy²) · somma: punta-coda o parallelogramma, oppure per componenti",
+C:"Cinematica: MRU x = x₀ + v t · vm = Δx/Δt · am = Δv/Δt · MUA v = v₀ + a t, x = x₀ + v₀ t + ½ a t² · Torricelli v² = v₀² + 2aΔx",
+O:"Moto circolare uniforme: f = 1/T · v = 2πr/T · ω = 2π/T · v = ω r · a꜀ = v²/r verso il centro · forza centrifuga apparente",
+D:"Dinamica: 1° principio (inerzia) · F = m a · azione e reazione su corpi diversi · piano inclinato: P∥ = P sin α, P⊥ = P cos α · equilibrio: ΣF = 0",
+P:"Peso e leve: P = m g, g ≈ 9,81 m/s² · caduta libera: v = g t, h = ½ g t² · leva: Fm·bm = Fr·br · 1° genere fulcro in mezzo, 2° resistenza in mezzo, 3° forza motrice in mezzo",
+E:"Lavoro ed energia: W = F d cos θ (J) · P = W/t (W) · Ec = ½ m v² · Ep = m g h · Em = Ec + Ep costante senza attriti"};
+const Q=[
+[1,'G',"Quale di queste è una grandezza fondamentale del Sistema Internazionale?","il tempo","la velocità","la forza","l'energia","Le sette fondamentali sono lunghezza, massa, tempo, corrente, temperatura, quantità di sostanza, intensità luminosa."],
+[1,'G',"L'unità di misura SI della massa è:","il chilogrammo (kg)","il grammo (g)","il newton (N)","la libbra","La massa si misura in chilogrammi."],
+[1,'G',"Il prefisso «chilo» (k) moltiplica l'unità per:","1000","100","0,001","1 000 000","chilo = 10³."],
+[2,'G',"Quante sono le grandezze fondamentali del SI?","7","5","3","10","Lunghezza, massa, tempo, corrente elettrica, temperatura, quantità di sostanza, intensità luminosa."],
+[2,'G',"La velocità è una grandezza:","derivata","fondamentale","adimensionale","non misurabile","Si ottiene dal rapporto tra lunghezza e tempo."],
+[2,'G',"3 mm corrispondono a:","0,003 m","0,03 m","0,3 m","3000 m","milli = 10⁻³."],
+[3,'G',"Il prefisso μ (micro) vale:","10⁻⁶","10⁻³","10⁶","10⁻⁹","micro = 0,000 001."],
+[3,'G',"L'unità SI della temperatura termodinamica è:","il kelvin (K)","il grado Celsius (°C)","il joule (J)","la candela (cd)","Nel SI la temperatura si misura in kelvin."],
+[1,'V',"Quale di queste grandezze è vettoriale?","la forza","la massa","il tempo","l'energia","Per la forza servono modulo, direzione e verso."],
+[1,'V',"Quali sono i tre elementi che caratterizzano un vettore?","modulo, direzione e verso","lunghezza, massa e tempo","origine, fine e colore","valore, unità e segno","Un vettore è un segmento orientato: modulo, direzione, verso."],
+[2,'V',"Un vettore ha componenti Vx = 3 e Vy = 4. Il suo modulo è:","5","7","12","1","|V| = √(9 + 16) = 5."],
+[2,'V',"Lo spostamento è:","il vettore dalla posizione iniziale a quella finale","la lunghezza della traiettoria","sempre uguale allo spazio percorso","una grandezza scalare","Lo spostamento non dipende dal percorso seguito."],
+[2,'V',"La somma di due vettori si calcola:","sommando separatamente le componenti x e y","sommando i moduli","moltiplicando le componenti","sottraendo i moduli","Somma per componenti (o graficamente con punta-coda / parallelogramma)."],
+[3,'V',"Un vettore di modulo 10 forma 60° con l'asse x. La componente Vx vale:","5","5√3","10","8,66√3","Vx = V cos 60° = 10 · 1/2 = 5."],
+[3,'V',"Moltiplicando un vettore per k = −2 si ottiene un vettore:","di verso opposto e modulo doppio","di verso uguale e modulo doppio","di verso opposto e modulo dimezzato","perpendicolare","k < 0 inverte il verso; il modulo si moltiplica per |k|."],
+[3,'V',"Il modulo dello spostamento rispetto allo spazio percorso è:","minore o uguale","sempre maggiore","sempre uguale","sempre zero","Lo spazio percorso è sempre ≥ del modulo dello spostamento."],
+[1,'C',"Nel moto rettilineo uniforme la velocità è:","costante","sempre crescente","sempre nulla","variabile","MRU: velocità costante in modulo, direzione e verso."],
+[1,'C',"La legge oraria del moto rettilineo uniforme è:","x = x₀ + v t","x = ½ a t²","v = v₀ + a t","v² = 2aΔx","Posizione iniziale più velocità per tempo."],
+[2,'C',"Un'auto percorre 120 m in 6 s. La velocità media è:","20 m/s","720 m/s","0,05 m/s","126 m/s","vm = Δx / Δt = 120 / 6."],
+[2,'C',"L'accelerazione si misura in:","m/s²","m/s","N","km/h","Variazione di velocità (m/s) al secondo."],
+[2,'C',"Nel grafico v-t del moto uniformemente accelerato:","c'è una retta inclinata","c'è una retta orizzontale","c'è una parabola","c'è una retta verticale","La pendenza della retta è l'accelerazione."],
+[2,'C',"Nel moto uniformemente accelerato il grafico x-t è:","una parabola","una retta","un'iperbole","una circonferenza","x = x₀ + v₀ t + ½ a t² è di secondo grado in t."],
+[3,'C',"Un'auto parte da ferma con a = 2 m/s². Dopo 5 s ha velocità:","10 m/s","25 m/s","2,5 m/s","7 m/s","v = 0 + 2 · 5 = 10 m/s (esempio della dispensa)."],
+[3,'C',"L'equazione di Torricelli è utile quando:","non si conosce o non interessa il tempo","il moto è uniforme","l'accelerazione è variabile","si conosce solo il tempo","v² = v₀² + 2aΔx non contiene t."],
+[3,'C',"La velocità istantanea è:","la velocità in un preciso istante","la media su tutto il viaggio","sempre uguale a quella media","lo spazio diviso il tempo totale","Si ottiene con intervalli Δt sempre più piccoli (es. il tachimetro)."],
+[1,'O',"Nel moto circolare uniforme il modulo della velocità è:","costante","sempre crescente","nullo","variabile","Uniforme: modulo costante."],
+[1,'O',"Il periodo T è:","il tempo per compiere un giro completo","il numero di giri al secondo","il raggio della circonferenza","la velocità angolare","La frequenza invece conta i giri al secondo."],
+[2,'O',"Periodo e frequenza sono legati da:","f = 1/T","f = T","f = 2πT","f = T²","Sono uno il reciproco dell'altra."],
+[2,'O',"Il moto circolare uniforme è accelerato perché:","cambia continuamente la direzione della velocità","cambia il modulo della velocità","la traiettoria è rettilinea","non agiscono forze","C'è l'accelerazione centripeta."],
+[2,'O',"L'accelerazione centripeta è diretta:","verso il centro","verso l'esterno","tangente alla traiettoria","verso l'alto","Per questo si chiama centripeta."],
+[2,'O',"La velocità tangenziale vale:","v = 2πr / T","v = T / 2πr","v = r / T","v = 2πT / r","In un periodo si percorre l'intera circonferenza."],
+[3,'O',"L'accelerazione centripeta vale:","v² / r","v / r","v · r","r / v²","a꜀ = v² / r."],
+[3,'O',"La forza centrifuga è:","una forza apparente, percepita da chi ruota","una forza reale verso il centro","la forza peso","una forza che compie lavoro","Per un osservatore inerziale esiste solo la forza centripeta."],
+[3,'O',"Velocità tangenziale e angolare sono legate da:","v = ω r","v = ω / r","v = ω r²","v = 2πω","A parità di ω, più lontano dal centro si va più veloci."],
+[1,'D',"Il primo principio della dinamica è detto anche:","principio d'inerzia","principio di azione e reazione","legge di gravitazione","principio di Archimede","Senza forza risultante lo stato di moto non cambia."],
+[1,'D',"La forza si misura in:","newton (N)","joule (J)","watt (W)","kg","1 N = 1 kg·m/s²."],
+[2,'D',"Il secondo principio della dinamica si scrive:","F = m a","F = m / a","F = m v","F = m g h","Accelerazione proporzionale alla forza risultante."],
+[2,'D',"Se su un corpo la somma delle forze è nulla, il corpo:","resta fermo o si muove di moto rettilineo uniforme","si ferma sempre","accelera","cade","Condizione di equilibrio / principio d'inerzia."],
+[2,'D',"Azione e reazione non si annullano perché:","agiscono su corpi diversi","hanno moduli diversi","hanno lo stesso verso","una è apparente","Terzo principio della dinamica."],
+[2,'D',"A parità di forza, un corpo di massa maggiore ha accelerazione:","minore","maggiore","uguale","nulla","a = F/m: la massa misura l'inerzia."],
+[3,'D',"Sul piano inclinato la componente del peso parallela al piano è:","P sin α","P cos α","P tan α","P","È la componente che fa scivolare il corpo."],
+[3,'D',"Sul piano inclinato la componente perpendicolare P⊥ è equilibrata da:","la reazione normale del piano","la componente parallela","l'attrito","nessuna forza","La reazione vincolare equilibra P⊥."],
+[3,'D',"Una forza di 24 N agisce su 6 kg. L'accelerazione è:","4 m/s²","144 m/s²","18 m/s²","30 m/s²","a = F/m = 24/6."],
+[1,'P',"La forza peso si calcola con:","P = m g","P = m / g","P = ½ m g²","P = m v","g ≈ 9,81 m/s² vicino alla superficie terrestre."],
+[1,'P',"Il fulcro di una leva è:","il punto fisso attorno a cui ruota","la forza motrice","il carico","il braccio","La leva è un'asta che ruota attorno al fulcro."],
+[2,'P',"Galileo dimostrò che, senza attrito dell'aria, i corpi cadono:","tutti con la stessa accelerazione","più veloci se più pesanti","più veloci se più leggeri","a velocità costante","Nel vuoto un sasso e una piuma toccano terra insieme."],
+[2,'P',"La condizione di equilibrio della leva è:","Fm · bm = Fr · br","Fm = Fr","Fm · br = Fr · bm","Fm + Fr = 0","Il prodotto forza × braccio è uguale dalle due parti."],
+[2,'P',"Le forbici sono una leva di:","primo genere","secondo genere","terzo genere","nessun genere","Il fulcro sta tra forza motrice e resistenza."],
+[2,'P',"La carriola è una leva di:","secondo genere","primo genere","terzo genere","quarto genere","La resistenza (il carico) sta tra il fulcro (la ruota) e la forza motrice."],
+[3,'P',"Le pinzette sono una leva di:","terzo genere","primo genere","secondo genere","nessun genere","La forza motrice sta tra il fulcro e la resistenza."],
+[3,'P',"Un corpo cade da fermo per 2 s (g = 9,81 m/s²). La sua velocità è:","19,62 m/s","9,81 m/s","39,24 m/s","4,9 m/s","v = g t = 9,81 · 2."],
+[3,'P',"Un corpo di 10 kg pesa circa:","98,1 N","10 N","0,98 N","981 N","P = m g = 10 · 9,81."],
+[1,'E',"Il lavoro si misura in:","joule (J)","watt (W)","newton (N)","pascal (Pa)","1 J = 1 N · 1 m."],
+[1,'E',"L'energia cinetica dipende da:","massa e velocità","massa e altezza","forza e tempo","solo dalla velocità","Ec = ½ m v²."],
+[2,'E',"Il lavoro di una forza perpendicolare allo spostamento è:","nullo","massimo","negativo","uguale a F · d","cos 90° = 0."],
+[2,'E',"La potenza si misura in:","watt (W)","joule (J)","newton (N)","metri (m)","1 W = 1 J/s."],
+[2,'E',"L'energia potenziale gravitazionale vale:","m g h","½ m v²","F d","m a","Dipende dall'altezza rispetto a un riferimento."],
+[2,'E',"Se la velocità di un corpo raddoppia, la sua energia cinetica:","quadruplica","raddoppia","si dimezza","resta uguale","Ec è proporzionale a v²."],
+[3,'E',"Senza attriti, in un corpo che cade:","Ep diminuisce, Ec aumenta e la somma resta costante","Ep ed Ec aumentano","l'energia meccanica diminuisce","Ec diminuisce","Conservazione dell'energia meccanica."],
+[3,'E',"Una forza di 20 N sposta un corpo di 3 m nella stessa direzione. Il lavoro è:","60 J","23 J","6,67 J","17 J","W = F d cos 0° = 60 J."],
+[3,'E',"Una macchina compie 600 J in 3 s. La potenza è:","200 W","1800 W","603 W","597 W","P = W / t."],
+[3,'E',"L'energia meccanica è:","la somma di energia cinetica e potenziale","la differenza tra Ec ed Ep","il prodotto di Ec ed Ep","solo l'energia cinetica","Em = Ec + Ep."]
+];
+
+const DATA=Q.map(([d,t,q,a,w1,w2,w3,sp])=>({d,t,q,a,w:[w1,w2,w3],sp}));
+const LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000],SAFE=[4,9];
+let deck,step,shown,opts,sel,locked,used,log;
+let ac=null;function tone(f,d,t='sine',g=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;o.connect(v);v.connect(ac.destination);const n=ac.currentTime;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch(e){}}
+function pick(){const by=d=>shuffle(DATA.filter(p=>p.d===d));const a=by(1),b=by(2),c=by(3);
+ const plan=[1,1,1,2,2,2,2,3,3,3],src={1:a,2:b,3:c},res=[];
+ for(const d of plan){let p=src[d].shift()||b.shift()||a.shift()||c.shift();res.push(p)}return res}
+function start(){deck=pick();step=0;used={};log=[];$('end').hidden=true;$('game').hidden=false;['l50','lInd'].forEach(i=>$(i).disabled=false);turn()}
+function ladder(){$('ladder').innerHTML=LADDER.map((v,k)=>`<li class="${k===step?'cur':''} ${k<step?'done':''} ${SAFE.includes(k)?'safe':''}"><span>${k+1}</span><span>${fmt(v)}</span></li>`).join('');
+ const c=$('ladder').querySelector('.cur');if(c&&matchMedia('(max-width:760px)').matches)c.scrollIntoView({inline:'center',block:'nearest'})}
+function turn(){const p=deck[step];shown=2;sel=null;locked=false;
+ opts=shuffle([p.a,...p.w]);
+ $('prize').innerHTML=`<span>Domanda ${step+1} · ${fmt(LADDER[step])} punti</span>`;
+ $('opts').innerHTML=opts.map((o,k)=>`<button class="opt" type="button" data-o="${esc(o)}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('');
+ $('msg').textContent='Scegli una risposta.';$('msg').className='msg';$('extra').innerHTML='';
+ $('act').innerHTML=step>0?`<button class="go alt" id="quit" type="button">Mi ritiro con ${fmt(LADDER[step-1])} punti</button>`:'';
+ clues();ladder();MUS.start(88+step*6)}
+function clues(){const p=deck[step];$('clues').innerHTML=`<div class="cl">${esc(p.q)}</div>`+(shown>2?`<div class="cl form"><b>📘</b>${esc(TOPF[p.t])}</div>`:'')}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||locked||b.classList.contains('gone'))return;
+ document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.o;tone(440,.15,'triangle');
+ $('msg').textContent='È la tua risposta definitiva?';$('msg').className='msg';
+ $('act').innerHTML=`<button class="go" id="conf" type="button">Sì, confermo</button><button class="go alt" id="undo" type="button">Ci ripenso</button>`;$('act').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('act').addEventListener('click',e=>{const id=e.target.id;
+ if(id==='undo'){sel=null;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));turnBar();$('msg').textContent='Scegli una risposta.'}
+ if(id==='conf')confirm();
+ if(id==='quit'){finish(LADDER[step-1],'Ti sei ritirato!')}
+ if(id==='nx'){step++;if(step>=LADDER.length)finish(LADDER[9],'Hai vinto!');else turn()}
+ if(id==='fin'){const safe=SAFE.filter(s=>s<step).pop();finish(safe===undefined?0:LADDER[safe],'Risposta sbagliata')}});
+function turnBar(){$('act').innerHTML=step>0?`<button class="go alt" id="quit" type="button">Mi ritiro con ${fmt(LADDER[step-1])} punti</button>`:''}
+function confirm(){if(locked||!sel)return;locked=true;$('act').innerHTML='';$('msg').textContent='Vediamo…';MUS.stop();MUS.roll();
+ setTimeout(()=>{const p=deck[step],ok=sel===p.a;
+  document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.o===p.a)b.classList.add('right');else if(b.dataset.o===sel)b.classList.add('wrong')});
+  log.push({nome:p.q,bio:p.a+'. '+p.sp,ok});
+  $('extra').innerHTML=`<div class="bio"><b>💡 ${esc(p.a)}</b>: ${esc(p.sp)}</div>`;
+  if(ok){step===9?MUS.big():MUS.win();$('msg').textContent=step===9?'Incredibile: tutta la scala!':`Esatto! Hai ${fmt(LADDER[step])} punti${SAFE.includes(step)?' e sei al sicuro fino a qui':''}.`;$('msg').className='msg ok';
+   $('act').innerHTML=`<button class="go" id="nx" type="button">${step===9?'Vedi il risultato':'Prossima domanda'}</button>`}
+  else{MUS.lose();$('msg').textContent=`No, la risposta giusta era: ${p.a}.`;$('msg').className='msg ko';$('act').innerHTML=`<button class="go" id="fin" type="button">Vedi il risultato</button>`}
+  $('act').querySelector('button').focus({preventScroll:true});$('act').scrollIntoView({block:'nearest',behavior:'smooth'})},1300)}
+$('l50').addEventListener('click',()=>{if(locked)return;const p=deck[step];$('l50').disabled=true;
+ const wrong=shuffle([...document.querySelectorAll('.opt')].filter(b=>b.dataset.o!==p.a&&b.dataset.o!==sel)).slice(0,2);wrong.forEach(b=>b.classList.add('gone'))});
+$('lInd').addEventListener('click',()=>{if(locked)return;$('lInd').disabled=true;shown=4;clues()});
+function finish(pts,title){MUS.stop();$('game').hidden=true;$('end').hidden=false;
+ let best=0;try{best=+localStorage.getItem('cvep-fisica3-III')||0;if(pts>best){localStorage.setItem('cvep-fisica3-III',pts)}}catch(e){}
+ $('endT').textContent=fmt(pts)+' punti';
+ $('endP').textContent=title+'. '+(pts>best?'Nuovo record personale!':`Il tuo record è ${fmt(Math.max(best,pts))} punti.`)+' Ecco le domande che hai incontrato:';
+ $('rev').innerHTML=log.map(l=>`<li><b>${esc(l.nome)}</b>${l.ok?'':' (da ripassare)'}: ${esc(l.bio)}</li>`).join('');
+ window.scrollTo({top:0,behavior:'smooth'})}
+$('again').addEventListener('click',start);
+start();
+}
+</script></body></html>

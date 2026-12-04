@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop Zone · Ferraris Arcade</title>
+<script src="../matematica-3/mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,same}=M3;const dec=M3.dec;const g=9.81;
+const pv=(k,l,u,f)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+(f||fr)(v[k])+'</span>')+' '+u;
+const close=(a,b)=>Math.abs(a-b)<=Math.max(.006,Math.abs(b)*1e-4);
+const road=(api,x0,v,lab)=>{api.seg(-6,-1.5,6,-1.5,'#bfe7ff',3);for(let x=-6;x<=6;x+=2){api.seg(x,-1.7,x,-1.3,'#bfe7ff',2);api.text(String(x*10),x-.2,-2.3,'#6fa0c4',11)}api.emoji('🚗',{x:x0,y:-.8},34);if(lab)api.text(lab,-5.8,2.6,'#fff',14)};
+const tower=(api,h,t)=>{api.seg(-3,-3.5,3,-3.5,'#bfe7ff',3);api.seg(-2,-3.5,-2,3,'#52dcff',6);api.emoji('🪂',{x:0,y:2.2},40);api.seg(0,1.6,0,-3.3,'#ffd21c',2,[6,6]);if(h!==undefined)api.text(h,0.4,-.5,'#ffd21c',14)};
+const LV=[
+{name:'MOTO RETTILINEO UNIFORME',desc:'x = x₀ + v · t',gen(){
+  const x0=pick([0,0,10,20,50,100]),v=pick([2,3,4,5,8,10,12,15,20,-5,-10]),t=pick([2,3,4,5,6,8,10]);const x=x0+v*t;const ask=pick(['x','t','v']);const val={x,t,v}[ask];const u={x:'m',t:'s',v:'m/s'}[ask];
+  if(ask==='t'&&v<0)return null;
+  const giv={x:`x₀ = ${fr(x0)} m, v = ${fr(v)} m/s e t = ${t} s`,t:`x₀ = ${fr(x0)} m, v = ${fr(v)} m/s e la posizione finale x = ${fr(x)} m`,v:`x₀ = ${fr(x0)} m e dopo t = ${t} s la posizione è x = ${fr(x)} m`}[ask];
+  return {mode:'fields',fields:[{k:'v',label:`${ask} (${u})`}],sol:{v:val},fireLabel:'🪂 VAI',preview:pv('v',ask,u),text:`Moto rettilineo uniforme: <b>${giv}</b>. Trova <b>${ask}</b>.`,formula:'legge oraria: x = x₀ + v · t',
+   hint:{x:'Sostituisci nella legge oraria: posizione iniziale più velocità per tempo.',t:'Ricava t dalla legge oraria: t = (x − x₀) / v.',v:'Ricava v: v = (x − x₀) / t.'}[ask],
+   steps:[{x:`x = ${fr(x0)} + (${fr(v)}) · ${t}`,t:`t = (${fr(x)} − ${fr(x0)}) / ${fr(v)}`,v:`v = (${fr(x)} − ${fr(x0)}) / ${t}`}[ask]+` = ${fr(val)} ${u}`],
+   check:y=>({ok:same(y.v,val),why:ask==='x'&&same(y.v,v*t)&&x0?'Hai dimenticato la posizione iniziale x₀.':''}),draw:api=>road(api,-5,v,'v = costante'),okMsg:()=>`🪂 ${ask} = ${fr(val)} ${u}`};}},
+{name:'VELOCITÀ E ACCELERAZIONE MEDIA',desc:'v<sub>m</sub> = Δx/Δt · a<sub>m</sub> = Δv/Δt',gen(){
+  if(Math.random()<.5){const x1=ri(0,20)*5,dx=pick([20,30,40,60,90,100,120,150]),dt=pick([2,3,4,5,6,10]);const vm=dx/dt;if(!Number.isInteger(vm*10))return null;
+    return {mode:'fields',fields:[{k:'v',label:'v<sub>m</sub> (m/s)',fmt:dec}],sol:{v:vm},fireLabel:'🪂 VAI',preview:pv('v','vm','m/s',dec),text:`Un’auto passa da <b>x = ${x1} m</b> a <b>x = ${x1+dx} m</b> in <b>${dt} s</b>. Qual è la velocità media?`,formula:'v<sub>m</sub> = Δx / Δt',
+     hint:'Calcola lo spostamento (posizione finale − iniziale) e dividilo per il tempo.',steps:[`Δx = ${x1+dx} − ${x1} = ${dx} m`,`v<sub>m</sub> = ${dx} / ${dt} = ${dec(vm)} m/s`],check:y=>({ok:close(y.v,vm),why:close(y.v,(x1+dx)/dt)?'Usa lo spostamento Δx, non la posizione finale.':''}),draw:api=>road(api,-3,1),okMsg:()=>`🪂 v<sub>m</sub> = ${dec(vm)} m/s`}}
+  const v1=pick([0,5,10,15,20,30]),v2=pick([0,10,20,25,30,40]);if(v1===v2)return null;const dt=pick([2,4,5,10]);const am=(v2-v1)/dt;
+  return {mode:'fields',fields:[{k:'v',label:'a<sub>m</sub> (m/s²)',fmt:dec}],sol:{v:am},fireLabel:'🪂 VAI',preview:pv('v','am','m/s²',dec),text:`La velocità passa da <b>${v1} m/s</b> a <b>${v2} m/s</b> in <b>${dt} s</b>. Qual è l’accelerazione media?`,formula:'a<sub>m</sub> = Δv / Δt',
+   hint:'Variazione di velocità (finale − iniziale) diviso il tempo. Se la velocità diminuisce, l’accelerazione è negativa.',steps:[`Δv = ${v2} − ${v1} = ${v2-v1} m/s`,`a<sub>m</sub> = ${v2-v1} / ${dt} = ${dec(am)} m/s²`],check:y=>({ok:close(y.v,am),why:close(y.v,-am)?'Segno sbagliato: Δv = finale − iniziale.':''}),draw:api=>road(api,0,1),okMsg:()=>`🪂 a<sub>m</sub> = ${dec(am)} m/s²`};}},
+{name:'MOTO UNIFORMEMENTE ACCELERATO',desc:'v = v₀ + a t · x = v₀ t + ½ a t²',gen(){
+  const v0=pick([0,0,2,4,5,10]),a=pick([1,2,3,4,5,-2]),t=pick([2,3,4,5,6,10]);const v=v0+a*t,x=v0*t+a*t*t/2;if(v<0||x<0)return null;const ask=pick(['v','x']);const val=ask==='v'?v:x;
+  return {mode:'fields',fields:[{k:'v',label:ask==='v'?'v (m/s)':'x (m)',fmt:dec}],sol:{v:val},fireLabel:'🪂 VAI',preview:pv('v',ask,ask==='v'?'m/s':'m',dec),
+   text:`Un corpo parte da x₀ = 0 con <b>v₀ = ${v0} m/s</b> e accelerazione costante <b>a = ${fr(a)} m/s²</b>. ${ask==='v'?'Che velocità ha':'Quanto spazio ha percorso'} dopo <b>t = ${t} s</b>?`,formula:ask==='v'?'v = v₀ + a · t':'x = x₀ + v₀ · t + ½ · a · t²',
+   hint:ask==='v'?'Legge della velocità: alla velocità iniziale aggiungi a·t.':'Legge oraria del MUA: attento al ½ e al t².',steps:[ask==='v'?`v = ${v0} + (${fr(a)}) · ${t} = ${dec(v)} m/s`:`x = ${v0} · ${t} + ½ · (${fr(a)}) · ${t}² = ${dec(x)} m`],
+   check:y=>({ok:close(y.v,val),why:ask==='x'&&close(y.v,v0*t+a*t*t)?'Hai dimenticato il ½ davanti ad a·t².':ask==='x'&&close(y.v,v0*t+a*t/2)?'Il tempo va al quadrato: ½ a t².':''}),draw:api=>road(api,-4,1,'a = costante'),okMsg:()=>`🪂 ${ask} = ${dec(val)} ${ask==='v'?'m/s':'m'}`};}},
+{name:'EQUAZIONE DI TORRICELLI',desc:'v² = v₀² + 2 a Δx',gen(){
+  const v0=pick([0,0,2,4,6]),a=pick([1,2,3,4,5,8]),dx=pick([2,4,5,8,9,10,12,16,18,25]);const v2=v0*v0+2*a*dx;const v=Math.sqrt(v2);if(!Number.isInteger(v))return null;
+  return {mode:'fields',fields:[{k:'v',label:'v (m/s)'}],sol:{v},fireLabel:'🪂 VAI',preview:pv('v','v','m/s'),text:`Un corpo con <b>v₀ = ${v0} m/s</b> accelera con <b>a = ${a} m/s²</b> per <b>Δx = ${dx} m</b>. Che velocità raggiunge? (senza usare il tempo)`,formula:'v² = v₀² + 2 · a · Δx',
+   hint:'L’equazione di Torricelli lega velocità e spostamento senza il tempo. Alla fine fai la radice quadrata.',steps:[`v² = ${v0}² + 2 · ${a} · ${dx} = ${v2}`,`v = √${v2} = ${v} m/s`],check:y=>({ok:same(y.v,v),why:same(y.v,v2)?'Quello è v²: manca la radice.':''}),draw:api=>road(api,-2,1),okMsg:()=>`🪂 v = ${v} m/s`};}},
+{name:'CADUTA LIBERA',desc:'v = g t · h = ½ g t² (g = 9,81 m/s²)',gen(){
+  const ask=pick(['v','h']);const t=ask==='h'?pick([1,2,3,4,5,6]):pick([1,2,3,4,5,1.5,2.5,0.5]);const v=g*t,h=g*t*t/2;const val=ask==='v'?v:h;
+  return {mode:'fields',fields:[{k:'v',label:ask==='v'?'v (m/s)':'h (m)',fmt:dec}],sol:{v:val},fireLabel:'🪂 LANCIA',preview:pv('v',ask,ask==='v'?'m/s':'m',dec),
+   text:`Un oggetto cade da fermo, senza attrito dell’aria. ${ask==='v'?'Che velocità ha':'Di quanti metri è sceso'} dopo <b>t = ${dec(t)} s</b>? (g = 9,81 m/s², decimali con la virgola)`,formula:'caduta libera da fermo: v = g · t · h = ½ · g · t²',
+   hint:'È un moto uniformemente accelerato con a = g e v₀ = 0.',steps:[ask==='v'?`v = 9,81 · ${dec(t)} = ${dec(v)} m/s`:`h = ½ · 9,81 · ${dec(t)}² = ${dec(h)} m`],
+   check:y=>({ok:close(y.v,val),why:ask==='h'&&close(y.v,g*t*t)?'Manca il ½.':ask==='v'&&close(y.v,10*t)?'Usa g = 9,81 m/s².':''}),draw:api=>tower(api,'t = '+dec(t)+' s'),okMsg:()=>`🪂 ${ask} = ${dec(val)} ${ask==='v'?'m/s':'m'}`};}},
+{name:'UNITÀ E PREFISSI SI',desc:'le 7 grandezze fondamentali · da km a μs',gen(){
+  if(Math.random()<.5){const F=[['lunghezza','metro (m)'],['massa','chilogrammo (kg)'],['tempo','secondo (s)'],['corrente elettrica','ampere (A)'],['temperatura termodinamica','kelvin (K)'],['quantità di sostanza','mole (mol)'],['intensità luminosa','candela (cd)'],['forza','newton (N)'],['energia e lavoro','joule (J)'],['potenza','watt (W)'],['velocità','metro al secondo (m/s)'],['accelerazione','metro al secondo quadrato (m/s²)']];
+    const [gq,u]=pick(F);const ch=M3.shuffle([u,...M3.shuffle(F.filter(x=>x[1]!==u).map(x=>x[1])).slice(0,3)]);
+    return {mode:'choice',choices:ch,ans:ch.indexOf(u),text:`Qual è l’unità di misura SI della grandezza <b>${gq}</b>?`,formula:'7 fondamentali: m, kg, s, A, K, mol, cd · le altre sono derivate',hint:'Ripassa lo schema delle sette grandezze fondamentali e le unità derivate (N, J, W…).',steps:[`${gq}: ${u}`],okMsg:()=>`🪂 ${gq}: ${u}`}}
+  const P=[['k',3],['M',6],['c',-2],['m',-3],['μ',-6],['d',-1]];const [p,e]=pick(P);const u=pick(['m','s','g','J','W']);if(p==='k'&&u==='g'&&Math.random()<.5)return null;const n=pick([2,3,5,7,12,25,1.5,4.2]);const val=n*Math.pow(10,e);
+  return {mode:'fields',fields:[{k:'v',label:'valore in '+u,fmt:x=>{const s=String(Math.round(x*1e9)/1e9);return s.replace('.',',')}}],sol:{v:val},fireLabel:'🪂 CONVERTI',preview:pv('v',dec(n)+' '+p+u,u,x=>String(Math.round(x*1e9)/1e9).replace('.',',')),
+   text:`Converti <b>${dec(n)} ${p}${u}</b> in <b>${u}</b>. (decimali con la virgola, es. 0,005)`,formula:'M = 10⁶ · k = 10³ · d = 10⁻¹ · c = 10⁻² · m = 10⁻³ · μ = 10⁻⁶',
+   hint:`Il prefisso ${p} vale 10^${e}: moltiplica ${dec(n)} per ${Math.pow(10,e).toLocaleString('it-IT')}.`,steps:[`${dec(n)} ${p}${u} = ${dec(n)} · 10^${e} ${u}`,`= ${String(Math.round(val*1e9)/1e9).replace('.',',')} ${u}`],
+   check:y=>({ok:Math.abs(y.v-val)<=Math.abs(val)*1e-9+1e-12,why:Math.abs(y.v-n*Math.pow(10,-e))<1e-9?'Hai diviso invece di moltiplicare (o viceversa).':''}),okMsg:()=>`🪂 ${dec(n)} ${p}${u} = ${String(Math.round(val*1e9)/1e9).replace('.',',')} ${u}`};}}
+];
+Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'DROP<br>ZONE',levels:LV,view:{x0:-6.5,x1:6.5,y0:-4,y1:4,plain:true},boom:'🪂',
+ intro:`<p>Lanci, frenate e cadute libere: la <b>cinematica</b> del moto rettilineo, uniforme e uniformemente accelerato, più le unità SI.</p><p><small>Scrivi i risultati con la virgola per i decimali (es. 19,62). Dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🪂 VAI',miss:'Atterraggio sbagliato!',ok:'🪂 PERFETTO!',unit:'Lanci ok',shots:'Tentativi'},
+ endBest:'Paracadutista perfetto: la cinematica non ha segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa i capitoli 1, 3, 4 e 7 della dispensa e riprova.'});
+})();
+</script></body></html>
