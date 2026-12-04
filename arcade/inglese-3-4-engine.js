@@ -3,6 +3,9 @@ const query=new URLSearchParams(location.search);
 const trackId=window.ARCADE_TRACK||query.get("track")||"iii";
 const gameId=window.ARCADE_GAME||query.get("game")||"millionaire";
 const bank=window.ARCADE_BANKS?.[trackId];
+const allowedTracks=["iii","afm","su","es3","es4"];
+const allowedGames=["millionaire","cause","truefalse","timeline"];
+const hasBank=Object.prototype.hasOwnProperty.call(window.ARCADE_BANKS||{},trackId);
 const gameNames={millionaire:"Chi vuol essere promosso?",cause:"Causa ed effetto",truefalse:"Vero o falso",timeline:"Viaggiatore nel tempo"};
 const gameInfo={
  millionaire:{icon:"🏆",sub:"Scala la classifica, usa gli aiuti e conquista la promozione."},
@@ -12,7 +15,7 @@ const gameInfo={
 };
 const app=document.querySelector("#game");
 const hub={iii:"../inglese-3/index.html",afm:"../inglese-4-afm/index.html",su:"../inglese-4-scienze-umane/index.html",es3:"../espanol-3/index.html",es4:"../espanol-4/index.html"};
-if(!bank||!gameNames[gameId]){app.innerHTML="<p>Gioco non disponibile.</p>";return;}
+if(!allowedTracks.includes(trackId)||!allowedGames.includes(gameId)||!hasBank||!bank){app.innerHTML="<p>Gioco non disponibile.</p>";return;}
 let state=null,timer=null,audio=null,musicOn=true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
