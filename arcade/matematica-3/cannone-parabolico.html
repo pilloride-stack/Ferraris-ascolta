@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cannone Parabolico · Ferraris Arcade</title>
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:radial-gradient(circle at 50% 0,#155b98,#020711 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.app{position:relative;width:100%;max-width:860px;margin:auto;padding:10px;overflow:hidden}
+.tools{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:6px}
+.menu{border:1px solid #62a9d6;border-radius:8px;background:#06264a;color:#fff;padding:10px 13px;font-weight:900;cursor:pointer}
+.menu.exit{border-color:#ffd21c;color:#ffd21c}
+.brand{text-align:center;color:#bfe7ff;letter-spacing:5px;font-size:12px;margin-top:52px}
+h1{margin:6px;text-align:center;color:#ffd21c;font-size:clamp(34px,7.5vw,66px);font-style:italic;line-height:.85;text-shadow:0 6px #765900,0 0 30px #ffd21c66}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.hud div{min-width:0;overflow:hidden;text-align:center;background:#06264a;border:1px solid #3a7cac;border-radius:8px;padding:7px;font-size:clamp(11px,2.4vw,14px)}
+.hud b{display:block;color:#ffd21c;font-size:22px}
+.game{position:relative;border:2px solid #ffd21c;border-radius:17px;overflow:hidden;background:#020915}
+.mission{text-align:center;padding:12px 12px 10px;background:linear-gradient(90deg,#06172c,#0b478c,#06172c)}
+.mission small{color:#52dcff;letter-spacing:3px;font-weight:900}
+.mission strong{display:block;font-size:clamp(16px,3.6vw,22px);margin-top:6px;line-height:1.35}
+.mission .formula{display:inline-block;margin-top:8px;border:1px solid #4a92c1;border-radius:20px;padding:4px 12px;background:#03152a;color:#bfe7ff;font-size:13px}
+.stage{position:relative}
+canvas{display:block;width:100%;touch-action:manipulation}
+.boom{position:absolute;font-size:54px;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.boom.on{animation:boom .8s ease-out forwards}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 12px 4px}
+.coef{background:#061b31;border:1px solid #4a92c1;border-radius:10px;padding:8px;text-align:center}
+.coef.locked{opacity:.75;border-style:dashed}
+.coef label{display:block;color:#ffd21c;font-weight:1000;font-size:20px;font-style:italic;margin-bottom:5px}
+.coef .row{display:flex;gap:4px;align-items:center}
+.coef button{flex:0 0 36px;height:40px;border:1px solid #62a9d6;border-radius:8px;background:#0b478c;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+.coef input{min-width:0;flex:1;height:40px;border:1px solid #3a7cac;border-radius:8px;background:#020c18;color:#fff;text-align:center;font-size:19px;font-weight:900}
+.coef.locked input{color:#bfe7ff}
+.coef.locked button{visibility:hidden}
+.coef small{display:block;margin-top:5px;color:#7fb4d6;font-size:11px;letter-spacing:1px}
+.eq{text-align:center;font-size:clamp(18px,4.2vw,24px);font-weight:900;padding:8px;color:#fff}
+.eq span{color:#ffd21c}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 12px 12px}
+.primary{border:0;border-radius:8px;background:#ffd21c;color:#06305e;padding:14px 26px;font-weight:1000;font-size:17px;box-shadow:0 5px #806400;cursor:pointer}
+.primary:active{transform:translateY(3px);box-shadow:0 2px #806400}
+.secondary{border:1px solid #62a9d6;border-radius:8px;background:#06264a;color:#fff;padding:12px 16px;font-weight:900;cursor:pointer}
+.secondary[hidden],.primary[hidden]{display:none}
+.msg{text-align:center;padding:4px 14px 10px;font-weight:900;color:#cfe9f8;min-height:24px}
+.msg.ok{color:#5dff9c}.msg.ko{color:#ff7a8a}
+.tip{margin:0 12px 14px;border-left:4px solid #ffd21c;background:#061b31;border-radius:8px;padding:10px 12px;line-height:1.45;color:#d7eaf8;font-size:15px}
+.tip[hidden]{display:none}
+.tip ol{margin:6px 0 0;padding-left:20px}
+.overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:start center;text-align:center;padding:18px 15px;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(circle,#0b478cf4,#01040afd 72%)}
+.overlay[hidden]{display:none}
+.game.menu-on>:not(.overlay){display:none}.game.menu-on>.overlay{position:relative;inset:auto;min-height:420px}
+.card{width:min(640px,100%)}
+.card h2{margin:10px 0 14px;font-size:clamp(40px,9vw,76px);line-height:.85;color:#ffd21c;font-style:italic;text-shadow:0 7px #705400}
+.card p{max-width:600px;margin:10px auto;line-height:1.45}
+.card small{color:#bfe7ff}
+.modes{display:grid;gap:9px;width:min(520px,100%);margin:16px auto}
+.modes button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #4a92c1;border-radius:10px;background:#061b31;color:#fff;padding:11px 13px;cursor:pointer;font-size:15px}
+.modes button:hover{border-color:#ffd21c}
+.modes button b{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffd21c;color:#06305e;font-size:16px}
+.modes button.camp{background:#ffd21c;color:#06305e;font-weight:1000;border-color:#ffd21c}
+.modes button.camp b{background:#06305e;color:#ffd21c}
+.modes em{display:block;font-style:normal;color:#7fb4d6;font-size:12px;margin-top:2px}
+.modes button.camp em{color:#06305e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stats div{background:#06264a;border:1px solid #3a7cac;border-radius:8px;padding:10px}
+.stats b{display:block;color:#ffd21c;font-size:30px}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+@media(max-width:640px){
+.brand{margin-top:4px}
+.tools{position:static;justify-content:center;margin:7px 0}.menu{padding:9px 11px}
+.hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls{gap:6px;padding:10px 8px 4px}
+.coef{padding:6px 5px}.coef .row{flex-wrap:wrap}.coef input{order:-1;flex:1 0 100%;font-size:17px;height:38px}.coef button{flex:1 1 0;height:36px;font-size:20px}
+.brand{letter-spacing:3px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="tools"><button class="menu" id="home">INIZIO</button><button class="menu" id="audio" role="switch" aria-checked="true">AUDIO ON</button><button class="menu exit" id="exit">ESCI</button></div>
+<div class="brand">FERRARIS ARCADE · MATEMATICA III</div>
+<h1>CANNONE<br>PARABOLICO</h1>
+<section class="hud">
+<div>Livello<b id="hLvl">–</b></div>
+<div>Bersaglio<b id="hTgt">–</b></div>
+<div>Colpiti<b id="hHit">0</b></div>
+<div>Colpi sparati<b id="hShot">0</b></div>
+</section>
+<section class="game menu-on" id="game">
+<div class="mission" id="mission"><small id="mTag">MISSIONE</small><strong id="mText">Scegli una missione</strong><span class="formula" id="mFormula"></span></div>
+<div class="stage" id="stage"><canvas id="cv"></canvas><div class="boom" id="boom">💥</div></div>
+<div class="eq" id="eq">y = ax² + bx + c</div>
+<div class="controls" id="controls"></div>
+<div class="actions">
+<button class="primary" id="fire">🔥 FUOCO!</button>
+<button class="secondary" id="sol" hidden>Mostra soluzione</button>
+<button class="primary" id="next" hidden>AVANTI ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="tip" id="tip" hidden></div>
+
+<div class="overlay" id="start"><div class="card">
+<h2>CANNONE<br>PARABOLICO</h2>
+<p>Il tuo cannone spara lungo una parabola <b>y = ax² + bx + c</b>. Scegli i coefficienti giusti e colpisci il bersaglio.</p>
+<p><small>Calcola su carta, inserisci a, b e c (anche frazioni, es. −1/2) e premi FUOCO. Se sbagli, vedi la tua traiettoria e un suggerimento.</small></p>
+<div class="modes" id="modes"></div>
+</div></div>
+
+<div class="overlay" id="end" hidden><div class="card">
+<h2 id="endTitle">MISSIONE<br>COMPIUTA</h2>
+<div class="stats"><div>Bersagli<b id="eHit">0</b></div><div>Colpi<b id="eShot">0</b></div><div>Precisione<b id="eAcc">0%</b></div></div>
+<p id="endText"></p>
+<div class="actions"><button class="primary" id="again">NUOVA MISSIONE</button></div>
+</div></div>
+</section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const EPS=1e-9;
+/* ---------- utilità numeriche ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fr(x){ // frazione leggibile
+  if(Math.abs(x)<EPS) return '0';
+  const s=x<0?'−':''; x=Math.abs(x);
+  for(let d=1;d<=16;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-7){return s+(d===1?n:n+'/'+d)}}
+  return s+(Math.round(x*100)/100).toString().replace('.',',');
+}
+function parse(t){
+  t=String(t).trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+  if(t==='') return NaN;
+  const m=t.match(/^([+-]?\d*\.?\d+)\/([+-]?\d*\.?\d+)$/);
+  if(m){const d=parseFloat(m[2]);return d===0?NaN:parseFloat(m[1])/d}
+  if(/^[+-]?\d*\.?\d+$/.test(t)) return parseFloat(t);
+  return NaN;
+}
+function eqStr(a,b,c,hi){
+  const w=(v,k)=>hi&&hi.includes(k)?'<span>'+v+'</span>':v;
+  let s='y = ';
+  const term=(v,x,first,k)=>{
+    if(isNaN(v)) return (first?'':' + ')+k+x;
+    if(Math.abs(v)<EPS) return '';
+    let sign=v<0?(first?'−':' − '):(first?'':' + ');
+    let av=Math.abs(v), num=(x&&Math.abs(av-1)<EPS)?'':fr(av);if(x&&num.includes('/'))num='('+num+')';
+    return sign+num+x;
+  };
+  let parts=[[a,'x²','a'],[b,'x','b'],[c,'','c']],first=true,out='';
+  for(const [v,x,k] of parts){const t=term(v,x,first,k);if(t){out+=w(t,k);first=false}}
+  return s+(out||'0');
+}
+const P=(x,y)=>'('+fr(x)+'; '+fr(y)+')';
+/* ---------- livelli (dalla dispensa "Parabola") ---------- */
+const LEVELS=[
+ {n:1,name:'IL COEFFICIENTE c',desc:'a e b sono dati: trova c',sez:'Passaggio per un punto'},
+ {n:2,name:'CENTRA IL VERTICE',desc:'a è dato: porta il vertice sul bersaglio',sez:'Coordinate del vertice'},
+ {n:3,name:'FUOCO E DIRETTRICE',desc:'trova la parabola da fuoco e direttrice',sez:'Definizione PF = Pd'},
+ {n:4,name:'DOPPIO BERSAGLIO',desc:'a è dato: colpisci due bersagli',sez:'Sistema in b e c'},
+ {n:5,name:'TRE BANDIERE',desc:'trova a, b, c per tre punti',sez:'Parabola per tre punti'},
+ {n:6,name:'SFIORA IL LASER',desc:'tocca il laser senza tagliarlo',sez:'Tangenza: Δ = 0'}
+];
+const inView=(x,y)=>x>=0.5&&x<=8.5&&y>=0.5&&y<=11;
+function gen(l){
+  for(let tries=0;tries<500;tries++){
+    const r=GEN[l]();
+    if(r) {r.lvl=l;return r}
+  }
+}
+const GEN={
+ 1(){
+  const a=pick([-1,-1,-1/2]);const b=ri(3,7);const c=ri(0,4);
+  const x=a===-1?ri(1,6):pick([2,4,6]);const y=a*x*x+b*x+c;
+  if(!inView(x,y)) return null;
+  return {sol:{a,b,c},given:{a:true,b:true},targets:[{x,y}],
+   text:`Con a = ${fr(a)} e b = ${b}, trova c per colpire il bersaglio in P${P(x,y)}.`,
+   formula:'P(x₀; y₀) ∈ parabola ⇔ y₀ = a·x₀² + b·x₀ + c',
+   hint:'Sostituisci le coordinate di P nell’equazione y = ax² + bx + c: resta un’equazione di primo grado in c.',
+   steps:[`${fr(y)} = ${fr(a)}·${x}² + ${b}·${x} + c`,`${fr(y)} = ${fr(a*x*x+b*x)} + c`,`c = ${fr(c)}`]};
+ },
+ 2(){
+  const a=pick([-1,-1,-1/2,-2,1]);
+  const xv=(a===-1/2)?pick([2,4,6]):ri(1,6);
+  const yv=a<0?ri(4,10):ri(1,3);
+  const b=-2*a*xv,c=yv+a*xv*xv;
+  return {sol:{a,b,c},given:{a:true},targets:[{x:xv,y:yv,v:true}],
+   text:`Con a = ${fr(a)}, trova b e c in modo che il <b>vertice</b> della traiettoria sia sul bersaglio V${P(xv,yv)}.`,
+   formula:'V(−b/2a ; −Δ/4a)',
+   hint:'Usa x<sub>V</sub> = −b/(2a) per trovare b; poi imponi il passaggio per il vertice per trovare c (la dispensa consiglia di non usare −Δ/4a).',
+   steps:[`−b/(2·${fr(a)}) = ${xv} → b = ${fr(b)}`,`passaggio per V: ${yv} = ${fr(a)}·${xv}² + ${fr(b)}·${xv} + c`,`c = ${fr(c)}`]};
+ },
+ 3(){
+  const a=pick([-1/2,-1/4,-1]);
+  const xv=a===-1?ri(1,6):pick([2,4,6]);
+  const yv=ri(5,9);const k=1/(4*a);// distanza con segno vertice→fuoco
+  const F={x:xv,y:yv+k},d=yv-k;
+  const b=-2*a*xv,c=yv+a*xv*xv;
+  return {sol:{a,b,c},given:{},targets:[],focus:F,directrix:d,vx:{x:xv,y:yv},
+   text:`Il bersaglio è definito da fuoco F${P(F.x,F.y)} e direttrice y = ${fr(d)}. Trova a, b e c.`,
+   formula:'PF = Pd   ·   F(−b/2a ; (1−Δ)/4a)   ·   d: y = −(1+Δ)/4a',
+   hint:'Il vertice sta a metà tra fuoco e direttrice. La distanza vertice-fuoco vale |1/(4a)| e la parabola è rivolta verso il fuoco: se il fuoco è sotto la direttrice, a < 0.',
+   steps:[`vertice: V(${fr(xv)}; (${fr(F.y)} + ${fr(d)})/2) = V${P(xv,yv)}`,`distanza fuoco-direttrice = ${fr(Math.abs(2*k))} = 1/(2|a|) → a = ${fr(a)}`,`b = −2a·x<sub>V</sub> = ${fr(b)}`,`c = y<sub>V</sub> − a·x<sub>V</sub>² − b·x<sub>V</sub> = ${fr(c)}`]};
+ },
+ 4(){
+  const a=pick([-1,-1/2]);const b=ri(3,8);const c=ri(-2,4);
+  const xs=a===-1?[1,2,3,4,5,6,7]:[2,4,6];
+  const x1=pick(xs);let x2=pick(xs);if(x2===x1) return null;
+  const p=[x1,x2].sort((u,v)=>u-v).map(x=>({x,y:a*x*x+b*x+c}));
+  if(!p.every(q=>inView(q.x,q.y))) return null;
+  return {sol:{a,b,c},given:{a:true},targets:p,
+   text:`Con a = ${fr(a)}, trova b e c per colpire entrambi i bersagli: A${P(p[0].x,p[0].y)} e B${P(p[1].x,p[1].y)}.`,
+   formula:'sostituisci A e B → sistema di primo grado in b, c',
+   hint:'Metti le coordinate di A e di B in y = ax² + bx + c: ottieni due equazioni in b e c. Risolvi il sistema (per sottrazione è velocissimo).',
+   steps:[`A: ${fr(p[0].y)} = ${fr(a*p[0].x**2)} + ${p[0].x}b + c`,`B: ${fr(p[1].y)} = ${fr(a*p[1].x**2)} + ${p[1].x}b + c`,`sottraendo: b = ${fr(b)}, quindi c = ${fr(c)}`]};
+ },
+ 5(){
+  const a=pick([-1,-1/2]);const b=ri(3,8);const c=ri(-2,4);
+  const xs=a===-1?[0,1,2,3,4,5,6,7]:[0,2,4,6,8];
+  const ch=[];while(ch.length<3){const x=pick(xs);if(!ch.includes(x))ch.push(x)}
+  ch.sort((u,v)=>u-v);
+  const p=ch.map(x=>({x,y:a*x*x+b*x+c}));
+  if(!p.every(q=>q.x>=0&&q.x<=8.5&&q.y>=0.5&&q.y<=11)) return null;
+  const L=['A','B','C'];
+  return {sol:{a,b,c},given:{},targets:p,
+   text:`Trova a, b e c per colpire le tre bandiere: ${p.map((q,i)=>L[i]+P(q.x,q.y)).join(', ')}.`,
+   formula:'tre punti → sistema di tre equazioni in a, b, c',
+   hint:'Sostituisci uno alla volta i tre punti in y = ax² + bx + c: ottieni un sistema di tre equazioni in a, b, c. Se un punto ha x = 0, ti dà subito c!',
+   steps:p.map((q,i)=>`${L[i]}: ${fr(q.y)} = ${fr(q.x*q.x)}a + ${q.x}b + c`).concat([`soluzione: a = ${fr(a)}, b = ${fr(b)}, c = ${fr(c)}`])};
+ },
+ 6(){
+  const a=-1;const b=ri(3,8);const m=pick([-1,0,1,2]);
+  if((b-m)%2) return null;
+  const xt=(b-m)/2;if(xt<1||xt>5) return null;
+  const yt=ri(4,10);const q=yt-m*xt;const c=q+(b-m)**2/(4*a);
+  return {sol:{a,b,c},given:{a:true,b:true},targets:[],line:{m,q},touch:{x:xt,y:yt},
+   text:`Con a = ${fr(a)} e b = ${b}, trova c perché la traiettoria <b>sfiori</b> il laser y = ${m===0?'':(m===1?'x':m===-1?'−x':m+'x')}${m===0?fr(q):(q<0?' − '+fr(-q):' + '+fr(q))} senza tagliarlo.`,
+   formula:'retta tangente ⇔ Δ = 0',
+   hint:'Metti a sistema retta e parabola: ax² + (b − m)x + (c − q) = 0. Poni Δ = (b − m)² − 4a(c − q) = 0 e ricava c.',
+   steps:[`${fr(a)}x² + ${fr(b-m)}x + (c − ${fr(q)}) = 0`,`Δ = ${fr((b-m)**2)} − 4·(${fr(a)})·(c − ${fr(q)}) = 0`,`c = ${fr(c)} (punto di contatto ${P(xt,yt)})`]};
+ }
+};
+/* ---------- stato ---------- */
+let mode=null,queue=[],cur=null,idx=0,hits=0,shots=0,miss=0,solved=false,busy=false,sound=true,ac=null;
+const vals={a:-1,b:0,c:0};
+/* ---------- grafica ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0;
+const V={x0:-1,x1:9,y0:-1,y1:12};
+function resize(){
+  const r=cv.parentElement.getBoundingClientRect();W=r.width;H=Math.min(Math.round(W*.78),520);
+  const d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw();
+}
+const X=x=>(x-V.x0)/(V.x1-V.x0)*W, Y=y=>H-(y-V.y0)/(V.y1-V.y0)*H;
+let trails=[];// traiettorie già sparate
+function grid(){
+  ctx.fillStyle='#020915';ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1;
+  for(let x=Math.ceil(V.x0);x<=V.x1;x++){ctx.strokeStyle=x===0?'#bfe7ff':'#0f2d4a';ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),H);ctx.stroke()}
+  for(let y=Math.ceil(V.y0);y<=V.y1;y++){ctx.strokeStyle=y===0?'#bfe7ff':'#0f2d4a';ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(W,Y(y));ctx.stroke()}
+  ctx.fillStyle='#5f8fb3';ctx.font=`${W<500?10:12}px Arial`;ctx.textAlign='center';
+  for(let x=1;x<=8;x++) ctx.fillText(x,X(x),Y(0)+13);
+  ctx.textAlign='right';
+  for(let y=2;y<=11;y+=1) ctx.fillText(y,X(0)-4,Y(y)+4);
+  ctx.fillStyle='#bfe7ff';ctx.textAlign='left';ctx.fillText('x',W-12,Y(0)-6);ctx.fillText('y',X(0)+6,12);
+}
+function curve(a,b,c,color,width,dash,upto){
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash||[]);ctx.beginPath();
+  let started=false;const end=upto===undefined?V.x1:upto;
+  for(let x=V.x0;x<=end;x+=0.02){const y=a*x*x+b*x+c;if(y<V.y0-3||y>V.y1+3){started=false;continue}
+    if(!started){ctx.moveTo(X(x),Y(y));started=true}else ctx.lineTo(X(x),Y(y))}
+  ctx.stroke();ctx.restore();
+}
+function target(x,y,label,hit){
+  const px=X(x),py=Y(y);
+  ctx.save();
+  if(hit){ctx.fillStyle='#5dff9c';ctx.beginPath();ctx.arc(px,py,9,0,7);ctx.fill();}
+  else{
+    [[16,'#ff526a'],[11,'#fff'],[6,'#ff526a']].forEach(([r,c])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill()});
+  }
+  ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='left';ctx.fillText(label,px+18,py-10);
+  ctx.restore();
+}
+function draw(ball){
+  if(!W) return;
+  grid();
+  if(!cur){return}
+  if(cur.directrix!==undefined){
+    ctx.save();ctx.strokeStyle='#52dcff';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y(cur.directrix));ctx.lineTo(W,Y(cur.directrix));ctx.stroke();
+    ctx.fillStyle='#52dcff';ctx.font='bold 12px Arial';ctx.textAlign='right';ctx.fillText('d: y = '+fr(cur.directrix),W-8,Y(cur.directrix)-6);ctx.restore();
+    const f=cur.focus;ctx.save();ctx.fillStyle='#ffd21c';ctx.shadowColor='#ffd21c';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),7,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='#ffd21c';ctx.font='bold 12px Arial';ctx.fillText('F'+P(f.x,f.y),X(f.x)+10,Y(f.y)+16);
+  }
+  if(cur.line){
+    const {m,q}=cur.line;ctx.save();ctx.strokeStyle='#ff3df2';ctx.shadowColor='#ff3df2';ctx.shadowBlur=10;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(X(V.x0),Y(m*V.x0+q));ctx.lineTo(X(V.x1),Y(m*V.x1+q));ctx.stroke();ctx.restore();
+  }
+  trails.forEach((t,i)=>curve(t.a,t.b,t.c,i===trails.length-1&&!ball?'#ff9f43':'#ff9f4355',2,[5,5]));
+  if(solved&&cur.show){curve(cur.sol.a,cur.sol.b,cur.sol.c,'#5dff9c',3)}
+  const L=cur.targets.length===1?(cur.targets[0].v?['V']:['P']):(cur.targets.length===2?['A','B']:['A','B','C']);
+  cur.targets.forEach((t,i)=>target(t.x,t.y,L[i]+P(t.x,t.y),solved));
+  if(solved&&cur.vx){target(cur.vx.x,cur.vx.y,'V'+P(cur.vx.x,cur.vx.y),true)}
+  if(solved&&cur.touch){target(cur.touch.x,cur.touch.y,'T'+P(cur.touch.x,cur.touch.y),true)}
+  // cannone
+  ctx.font=`${W<500?28:36}px Arial`;ctx.textAlign='left';ctx.fillText('💣',4,H-8);
+  if(ball){
+    curve(ball.a,ball.b,ball.c,'#ffd21c',3,null,ball.x);
+    const by=ball.a*ball.x*ball.x+ball.b*ball.x+ball.c;
+    ctx.save();ctx.fillStyle='#fff';ctx.shadowColor='#ffd21c';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(X(ball.x),Y(by),7,0,7);ctx.fill();ctx.restore();
+  }
+}
+/* ---------- audio ---------- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,type,vol,slide){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sfx={fire(){tone(160,.35,'sawtooth',.2,40)},hit(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.18),i*90))},miss(){tone(220,.4,'square',.08,110)}};
+/* ---------- controlli ---------- */
+function buildControls(){
+  const box=$('#controls');box.innerHTML='';
+  ['a','b','c'].forEach(k=>{
+    const locked=!!cur.given[k];
+    const step=k==='a'?0.25:1;
+    const d=document.createElement('div');d.className='coef'+(locked?' locked':'');
+    d.innerHTML=`<label>${k}</label><div class="row"><button aria-label="diminuisci ${k}">−</button><input aria-label="valore di ${k}" ${locked?'readonly':''} autocomplete="off"><button aria-label="aumenta ${k}">+</button></div><small>${locked?'DATO':'DA TROVARE'}</small>`;
+    const [mi,pl]=d.querySelectorAll('button'),inp=d.querySelector('input');
+    vals[k]=locked?cur.sol[k]:NaN;
+    inp.value=locked?fr(vals[k]):'';inp.placeholder='?';
+    const set=v=>{vals[k]=Math.round(v*10000)/10000;inp.value=fr(vals[k]);showEq()};
+    const base=()=>isNaN(vals[k])?0:vals[k];
+    mi.onclick=()=>{if(!busy&&!solved)set(base()-step)};pl.onclick=()=>{if(!busy&&!solved)set(base()+step)};
+    inp.oninput=()=>{vals[k]=parse(inp.value);showEq()};
+    inp.onblur=()=>{const v=parse(inp.value);vals[k]=v;inp.value=isNaN(v)?'':fr(v);showEq()};
+    inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur();fire()}};
+    box.appendChild(d);
+  });
+  showEq();
+}
+function showEq(){const free=['a','b','c'].filter(k=>!cur.given[k]);$('#eq').innerHTML=eqStr(vals.a,vals.b,vals.c,free)}
+/* ---------- partita ---------- */
+function hud(){
+  $('#hLvl').textContent=cur?cur.lvl:'–';
+  $('#hTgt').textContent=queue.length?(idx+1)+'/'+queue.length:'–';
+  $('#hHit').textContent=hits;$('#hShot').textContent=shots;
+}
+function begin(m){
+  mode=m;hits=0;shots=0;idx=0;
+  queue=m==='camp'?[1,1,2,2,3,3,4,4,5,5,6,6]:Array(6).fill(+m);
+  $('#start').hidden=true;$('#end').hidden=true;menu(false);load();
+}
+function load(){
+  cur=gen(queue[idx]);trails=[];miss=0;solved=false;busy=false;
+  const L=LEVELS[cur.lvl-1];
+  $('#mTag').textContent='LIVELLO '+L.n+' · '+L.name;
+  $('#mText').innerHTML=cur.text;$('#mFormula').innerHTML='📘 '+cur.formula;
+  $('#msg').textContent='';$('#msg').className='msg';$('#tip').hidden=true;
+  $('#fire').hidden=false;$('#next').hidden=true;$('#sol').hidden=true;
+  buildControls();hud();draw();
+}
+function check(){
+  const {a,b,c}=vals,s=cur.sol;
+  if(Math.abs(a)<EPS) return {ok:false,why:'Con a = 0 la parabola degenera in una retta: il cannone non disegna nessuna parabola!'};
+  const ok=Math.abs(a-s.a)<1e-6&&Math.abs(b-s.b)<1e-6&&Math.abs(c-s.c)<1e-6;
+  if(ok) return {ok:true};
+  let why='';
+  if(cur.lvl===2||cur.lvl===3){
+    const xv=-b/(2*a),yv=a*xv*xv+b*xv+c;why=`Il vertice della tua traiettoria è in V${P(xv,yv)}.`;
+    if(cur.lvl===3){const f=1/(4*a);why+=` Il tuo fuoco è in ${P(xv,yv+f)}, la tua direttrice è y = ${fr(yv-f)}.`}
+    else if(Math.abs(a-s.a)>1e-6) why+=' Attenzione: a è dato!';
+  } else if(cur.lvl===6){
+    const {m,q}=cur.line;const D=(b-m)**2-4*a*(c-q);
+    why=D>0?`Δ = ${fr(D)} > 0: la traiettoria taglia il laser in due punti (retta secante). 💥 Laser colpito!`:`Δ = ${fr(D)} < 0: la traiettoria non tocca il laser (retta esterna).`;
+  } else {
+    why=cur.targets.map((t,i)=>{const y=a*t.x*t.x+b*t.x+c;const n=cur.targets.length===1?'il bersaglio':(['A','B','C'][i]);
+      if(Math.abs(y-t.y)<1e-6) return `✔ ${n} colpito`;
+      return `per x = ${fr(t.x)} passi a quota ${fr(y)}: ${n} è a quota ${fr(t.y)} (${y<t.y?'troppo basso':'troppo alto'})`}).join(' · ');
+  }
+  return {ok:false,why};
+}
+function boomAt(x,y,emoji){const b=$('#boom');b.textContent=emoji||'💥';b.style.left=X(x)+'px';b.style.top=Y(y)+'px';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function fire(){
+  if(busy||solved||!cur) return;
+  for(const k of ['a','b','c']){const inp=$$('.coef input')[['a','b','c'].indexOf(k)];const v=parse(inp.value);if(isNaN(v)){$('#msg').textContent='Inserisci un valore per '+k+' (es. 3, −2, 1/2).';$('#msg').className='msg ko';return}vals[k]=v}
+  audio();busy=true;shots++;hud();sfx.fire();
+  const res=check();const {a,b,c}=vals;
+  const t0=performance.now(),dur=1500;
+  // dove si ferma la palla: al primo impatto col terreno dopo il vertice, o fine schermo
+  const step=now=>{
+    const p=Math.min(1,(now-t0)/dur);const x=V.x0+(V.x1-V.x0)*p;
+    draw({a,b,c,x});
+    if(p<1) requestAnimationFrame(step); else done(res);
+  };
+  requestAnimationFrame(step);
+}
+function done(res){
+  busy=false;
+  if(res.ok){
+    solved=true;hits++;cur.show=true;trails=[];draw();sfx.hit();
+    const pts=cur.targets.length?cur.targets:[cur.touch||cur.vx];pts.forEach((t,i)=>setTimeout(()=>boomAt(t.x,t.y,cur.lvl===6?'✨':'💥'),i*180));
+    $('#msg').innerHTML='🎯 CENTRATO! '+eqStr(vals.a,vals.b,vals.c);$('#msg').className='msg ok';
+    $('#tip').hidden=true;$('#fire').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶';
+    hud();
+  } else {
+    miss++;trails.push({...vals});draw();sfx.miss();
+    $('#game').classList.remove('shake');void $('#game').offsetWidth;$('#game').classList.add('shake');
+    if(cur.lvl===6&&res.why.includes('secante')&&cur.line){const {m,q}=cur.line,{a,b,c}=vals;const A=a,B=b-m,C=c-q,D=B*B-4*A*C;const x1=(-B-Math.sqrt(D))/(2*A);boomAt(x1,m*x1+q,'⚡')}
+    $('#msg').innerHTML='Mancato! '+res.why;$('#msg').className='msg ko';
+    $('#tip').innerHTML='💡 '+cur.hint;$('#tip').hidden=false;
+    if(miss>=2) $('#sol').hidden=false;
+  }
+}
+function showSol(){
+  solved=true;cur.show=true;
+  ['a','b','c'].forEach(k=>vals[k]=cur.sol[k]);
+  $$('.coef input').forEach((inp,i)=>inp.value=fr(cur.sol[['a','b','c'][i]]));showEq();draw();
+  $('#tip').innerHTML='💡 <b>Soluzione</b><ol>'+cur.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('#tip').hidden=false;
+  $('#msg').innerHTML='Ecco la traiettoria giusta (in verde): '+eqStr(cur.sol.a,cur.sol.b,cur.sol.c);$('#msg').className='msg';
+  $('#fire').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶';
+}
+function next(){idx++;if(idx<queue.length) load(); else finish()}
+function finish(){
+  $('#eHit').textContent=hits+'/'+queue.length;$('#eShot').textContent=shots;
+  const acc=shots?Math.round(hits/shots*100):0;$('#eAcc').textContent=acc+'%';
+  $('#endTitle').innerHTML=hits===queue.length?'MISSIONE<br>COMPIUTA':'FINE<br>MISSIONE';
+  $('#endText').textContent=hits===queue.length?(acc>=80?'Mira infallibile: la parabola non ha segreti per te!':'Tutti i bersagli abbattuti. Prova a usare meno colpi!'):'Ripassa la dispensa sulla parabola e riprova: ogni bersaglio è un esercizio d’esame.';
+  $('#end').hidden=false;menu(true);window.scrollTo(0,0);
+}
+function menu(on){$('#game').classList.toggle('menu-on',on);if(!on)setTimeout(resize,0)}
+function home(){menu(true);cur=null;trails=[];queue=[];$('#end').hidden=true;$('#start').hidden=false;$('#mTag').textContent='MISSIONE';$('#mText').textContent='Scegli una missione';$('#mFormula').innerHTML='';$('#controls').innerHTML='';$('#eq').textContent='y = ax² + bx + c';$('#msg').textContent='';$('#tip').hidden=true;hud();draw()}
+const $$=s=>document.querySelectorAll(s);
+/* ---------- menu ---------- */
+const modes=$('#modes');
+modes.innerHTML=`<button class="camp" data-mode="camp"><b>★</b><span>CAMPAGNA COMPLETA<em>12 bersagli, dal coefficiente c alla tangente</em></span></button>`+
+ LEVELS.map(l=>`<button data-mode="${l.n}"><b>${l.n}</b><span>${l.name}<em>${l.desc} · ${l.sez}</em></span></button>`).join('');
+$$('[data-mode]').forEach(b=>b.onclick=()=>{audio();begin(b.dataset.mode)});
+$('#fire').onclick=fire;$('#next').onclick=next;$('#sol').onclick=showSol;$('#again').onclick=home;$('#home').onclick=home;
+$('#audio').onclick=()=>{sound=!sound;$('#audio').textContent=sound?'AUDIO ON':'AUDIO OFF';$('#audio').setAttribute('aria-checked',sound);if(sound)audio()};
+$('#exit').onclick=()=>{if(window.opener&&!window.opener.closed){window.close();return}if(document.referrer&&document.referrer!==location.href){location.href=document.referrer;return}if(history.length>1){history.back();return}home();$('#msg').textContent='Apri il gioco dal menu Arcade per poter tornare alla pagina precedente.'};
+window.addEventListener('resize',resize);resize();hud();
+})();
+</script>
+</body>
+</html>
