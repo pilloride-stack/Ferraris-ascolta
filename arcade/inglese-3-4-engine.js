@@ -9,7 +9,7 @@
   const modes = [
     { id: "all", icon: "✦", name: "Missione completa", text: "Un percorso misto su tutti gli argomenti." },
     { id: "vocab", icon: "⌁", name: "Word Attack", text: "Lessico, definizioni e collocazioni." },
-    { id: "grammar", icon: "⌘", name: "Grammar Lab", text: "Strutture, trasformazioni e uso della lingua." },
+    { id: "grammar", icon: "⌘", name: cfg.focusModeName || "Grammar Lab", text: cfg.focusModeText || "Strutture, trasformazioni e uso della lingua." },
     { id: "culture", icon: "▣", name: cfg.cultureMode || "Culture Quest", text: "Storia, letteratura e contenuti d’indirizzo." },
     { id: "boss", icon: "★", name: "Boss Challenge", text: "Dieci domande miste con conto alla rovescia." }
   ];
@@ -27,7 +27,8 @@
     root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
   }
   function start(mode) {
-    let pool = cfg.questions.filter(q => mode === "all" || mode === "boss" || q.type === mode);
+    const filterType = mode === "grammar" ? (cfg.focusModeType || "grammar") : mode;
+    let pool = cfg.questions.filter(q => mode === "all" || mode === "boss" || q.type === filterType);
     if (pool.length < 5) pool = cfg.questions;
     const round = shuffle(pool).slice(0, Math.min(10, pool.length));
     state = { mode, round, at: 0, score: 0, hits: 0, locked: false, seconds: mode === "boss" ? 60 : null };
