@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lo Scassinatore · Ferraris Arcade</title>
+<script src="mat4-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,rad,deg,F,NAME,KSC,KTG,ANG,solve,term,same,shuffle}=G4;
+const Q=['I','II','III','IV'];
+const quad=d=>Q[Math.floor(d/90)];
+const val=(f,d)=>F[f](d);
+const vstr=(f,d)=>{const v=val(f,d);return isFinite(v)?fr(v):'non esiste'};
+const nonAxis=ANG.filter(d=>d%90&&(d%30===0||d%45===0));
+const whyF=fs=>d=>'A '+rad(d)+': '+fs.map(f=>NAME[f]+' = '+vstr(f,d)).join(', ')+'.';
+const listRad=a=>a.map(rad).join(', ');
+const LV=[
+{name:'DAI RADIANTI AI GRADI',desc:'la combinazione è in radianti, la manopola in gradi',gen(){
+  const d=pick(ANG.filter(x=>x));
+  return {ans:[d],labels:'axes-deg',readout:'deg',proj:false,
+   text:`La combinazione è <b>${rad(d)}</b> radianti. Gira la manopola sull’angolo giusto e fai CLIC.`,
+   formula:'α° = α<sub>r</sub> · 180°/π',
+   hint:'Sostituisci π con 180° e semplifica. Esempio: 5π/6 = 5 · 180°/6 = 150°.',
+   steps:[`${rad(d)} → sostituisci π con 180°`,(()=>{const g=G4.gcd(d,180),n=d/g,q=180/g;return n===1&&q===1?'α° = 180°':`α° = ${n===1?'':n+' · '}180°${q>1?' / '+q:''} = ${d}°`})()],
+   why:a=>`La manopola è su ${a}°, ma ${rad(d)} = ${d}°.`};
+}},
+{name:'GRADI, RADIANTI, CENTESIMALI',desc:'conversioni tra le tre unità di misura',gen(){
+  const k=ri(0,1);
+  if(k===0){const d=pick(ANG.filter(x=>x));return {ans:[d],labels:'axes-rad',readout:'rad',proj:false,
+   text:`La combinazione è <b>${d}°</b>. La manopola però segna i radianti: trova l’angolo giusto.`,
+   formula:'α<sub>r</sub> = α° · π/180°',
+   hint:'Moltiplica per π e dividi per 180°, poi semplifica la frazione. Esempio: 150° = 150π/180 = 5π/6.',
+   steps:[`α<sub>r</sub> = ${d}° · π/180°`,`α<sub>r</sub> = ${rad(d)}`],why:a=>`La manopola è su ${rad(a)}, ma ${d}° = ${rad(d)}.`}}
+  const d=pick(ANG.filter(x=>x&&x%45===0));const c=d*200/180;
+  return {ans:[d],labels:'axes-deg',readout:'deg',proj:false,
+   text:`La combinazione è in gradi centesimali: <b>${c}ᶜ</b>. Gira la manopola (in gradi sessagesimali).`,
+   formula:'180° : 200ᶜ = α° : αᶜ  →  α° = αᶜ · 180/200',
+   hint:'L’angolo giro misura 400ᶜ e 360°: moltiplica per 180 e dividi per 200 (cioè per 9/10).',
+   steps:[`α° = ${c}ᶜ · 180/200`,`α° = ${d}°`],why:a=>`La manopola è su ${a}°, ma ${c}ᶜ = ${d}°.`};
+}},
+{name:'VALORI NOTI',desc:'dal valore della funzione all’angolo',gen(){
+  const d=pick(nonAxis);const f=pick(['sen','cos','tg']);const v=val(f,d);
+  return {ans:[d],labels:'rad',readout:'both',tan:f==='tg',small:f==='tg',
+   text:`Combinazione: <b>${NAME[f]} α = ${fr(v)}</b> con α nel <b>${quad(d)} quadrante</b>.`,
+   formula:'tabella dei valori noti + segni nei quadranti',
+   hint:`Cerca nella tabella l’angolo del I quadrante con ${NAME[f]} = ${fr(Math.abs(v))}, poi portalo nel ${quad(d)} quadrante con gli angoli associati (π − α, π + α, 2π − α).`,
+   steps:[`${NAME[f]} α₀ = ${fr(Math.abs(v))} → α₀ = ${rad(Math.min(d%180,180-d%180))}`,`nel ${quad(d)} quadrante: α = ${rad(d)} (${d}°)`],
+   why:a=>{const w=val(f,a);return `A ${rad(a)}: ${NAME[f]} = ${isFinite(w)?fr(w):'non esiste'}${isFinite(w)&&same(w,v)?', valore giusto ma quadrante sbagliato!':'.'}`}};
+}},
+{name:'EQUAZIONI ELEMENTARI',desc:'trova tutte le soluzioni in [0, 2π)',gen(){
+  const f=pick(['sen','sen','cos','cos','tg']);const k=pick(f==='tg'?KTG:KSC);const a=solve(f,k);if(!a.length)return null;
+  const forms=[[1,-k]];
+  if(same(Math.abs(k),.5))forms.push([2,-2*k]);if(same(Math.abs(k),Math.sqrt(3)/2))forms.push([2,-2*k]);if(same(Math.abs(k),Math.SQRT2/2))forms.push([2,-2*k],[Math.SQRT2,-Math.SQRT2*k]);
+  if(same(Math.abs(k),Math.sqrt(3)/3))forms.push([3,-3*k],[Math.sqrt(3),-Math.sqrt(3)*k]);
+  const [c,b]=pick(forms);const eq=c===1?NAME[f]+' x = '+fr(k):term(c,f,b)+' = 0';
+  const per=f==='tg'?'kπ':'2kπ';
+  return {ans:a,labels:'rad',readout:'both',tan:f==='tg',small:f==='tg',guides:[{f,k}],
+   text:`Apri la cassaforte: trova <b>tutte</b> le soluzioni di <b>${eq}</b> con 0 ≤ x &lt; 2π.`,
+   formula:f==='sen'?'retta y = k: intersezioni con la circonferenza':f==='cos'?'retta x = k: intersezioni con la circonferenza':'retta per l’origine e il punto T(1; k)',
+   hint:f==='tg'?'La tangente ha periodo π: trovata una soluzione, l’altra è dopo mezzo giro.':`${NAME[f]} x = ${fr(k)}: guarda dove la retta tratteggiata taglia la circonferenza. Di solito le soluzioni sono due, ${f==='sen'?'simmetriche rispetto all’asse y (α e π − α)':'simmetriche rispetto all’asse x (α e 2π − α)'}.`,
+   steps:[c===1?eq:`${eq} → ${NAME[f]} x = ${fr(k)}`,`x = ${a.map(rad).join(' ∨ x = ')}`,`tutte le soluzioni: ${a.map(d=>d?rad(d)+' + '+per:per).filter((s,i)=>f!=='tg'||i===0).join(' ∨ ')}`],
+   why:whyF([f])};
+}},
+{name:'EQUAZIONI DI SECONDO GRADO',desc:'poni t = sen x (o cos x, tg x) e risolvi',gen(){
+  const f=pick(['sen','cos','tg']);let eq,roots,t2;
+  if(ri(0,3)===0){const k2=pick(f==='tg'?[[1,3],[3,1],[1,1]]:[[4,3],[2,1],[4,1]]);const [A,B]=k2;eq=`${A===1?'':A}${NAME[f]}²x − ${B} = 0`;const r=Math.sqrt(B/A);roots=[-r,r];t2=`t² = ${fr(B/A)} → t = ± ${fr(r)}`}
+  else{const C=f==='tg'?[[-1,1],[0,1],[1,1]]:[[-1,1],[-1,2],[0,1],[1,2],[1,1],[2,1],[-2,1]];
+    let [p,q]=shuffle(C).slice(0,2);const r1=p[0]/p[1],r2=q[0]/q[1];if(r1===r2)return null;
+    const A=p[1]*q[1],B=-(p[0]*q[1]+q[0]*p[1]),Cc=p[0]*q[0];const g=Math.abs(G4.gcd(G4.gcd(A,B),Cc))||1;
+    const sg=pick([1,-1]);const a=sg*A/g,b=sg*B/g,c=sg*Cc/g;
+    const t=(v,s,first)=>{if(!v)return '';const n=Math.abs(v)===1&&s?'':Math.abs(v);return (first?(v<0?'−':''):(v<0?' − ':' + '))+n+s};
+    eq=t(a,NAME[f]+'²x',true)+t(b,NAME[f]+' x')+t(c,'')+' = 0';roots=[Math.min(r1,r2),Math.max(r1,r2)];
+    t2=`${t(a,'t²',true)}${t(b,'t')}${t(c,'')} = 0 → t = ${fr(roots[0])} ∨ t = ${fr(roots[1])}`}
+  const ok=roots.filter(r=>f==='tg'||Math.abs(r)<=1+1e-9);const a=[...new Set(ok.flatMap(r=>solve(f,r)))].sort((x,y)=>x-y);if(!a.length)return null;
+  const bad=roots.filter(r=>!ok.includes(r));
+  return {ans:a,labels:'rad',readout:'both',tan:f==='tg',small:f==='tg',
+   text:`Cassaforte blindata: <b>${eq}</b>, con 0 ≤ x &lt; 2π.`,
+   formula:`poni t = ${NAME[f]} x → equazione di secondo grado in t`,
+   hint:`Poni t = ${NAME[f]} x e risolvi l’equazione in t. Poi risolvi le equazioni elementari ${NAME[f]} x = t₁ e ${NAME[f]} x = t₂.${f!=='tg'?' Attenzione: seno e coseno stanno sempre tra −1 e 1!':''}`,
+   steps:[t2].concat(ok.map(r=>`${NAME[f]} x = ${fr(r)} → x = ${solve(f,r).map(rad).join(' ∨ x = ')}`)).concat(bad.map(r=>`${NAME[f]} x = ${fr(r)} è impossibile (${NAME[f]} x sta tra −1 e 1)`)),
+   why:a=>{const w=val(f,a);return `A ${rad(a)}: ${NAME[f]} x = ${isFinite(w)?fr(w):'non esiste'}, che non è soluzione in t.`}};
+}},
+{name:'COMBINAZIONE DOPPIA',desc:'due condizioni insieme: il sistema',gen(){
+  const d=pick(nonAxis.concat([0,90,180,270]));const k=ri(0,2);let ph,steps,fs;
+  const s=val('sen',d),c=val('cos',d);
+  if(k===0){ph=[`sen x = ${fr(s)}`,`cos x = ${fr(c)}`];fs=['sen','cos']}
+  else if(k===1){if(!isFinite(val('tg',d)))return null;const t=val('tg',d);ph=[`tg x = ${fr(t)}`,`sen x ${s>0?'&gt;':'&lt;'} 0`];fs=['tg','sen'];if(same(s,0))return null}
+  else{if(same(c,0))return null;ph=[`sen x = ${fr(s)}`,`cos x ${c>0?'&gt;':'&lt;'} 0`];fs=['sen','cos']}
+  const t1=k===1?d2=>same(val('tg',d2),val('tg',d)):d2=>same(val('sen',d2),s);
+  const t2=k===0?d2=>same(val('cos',d2),c):k===1?d2=>(val('sen',d2)>0)===(s>0)&&!same(val('sen',d2),0):d2=>(val('cos',d2)>0)===(c>0)&&!same(val('cos',d2),0);
+  const A=ANG.filter(t1),B=ANG.filter(d2=>t1(d2)&&t2(d2));if(B.length!==1)return null;
+  return {ans:B,labels:'rad',readout:'both',tan:k===1,small:k===1,
+   text:`Doppia combinazione: <b>{ ${ph[0]} ; ${ph[1]} }</b> con 0 ≤ x &lt; 2π.`,
+   formula:'risolvi la prima, poi tieni solo le soluzioni che rispettano la seconda',
+   hint:'Trova le soluzioni della prima equazione e controlla quale rispetta anche la seconda condizione: guarda il quadrante!',
+   steps:[`${ph[0]} → x = ${A.map(rad).join(' ∨ x = ')}`,`${ph[1].replace(/&gt;/g,'>').replace(/&lt;/g,'<')} → resta x = ${rad(B[0])}`],
+   why:whyF(fs)};
+}}
+];
+Mat4Game({mode:'dial',title:'LO<br>SCASSINATORE',levels:LV,boom:'🔓',perLevel:5,campaignEach:2,
+ verbs:{unit:'Aperte',target:'Cassaforte',shots:'Clic',miss:'Allarme! 🚨',ok:'🔓 CASSAFORTE APERTA!'},
+ intro:`<p>Il caveau del Ferraris è pieno di casseforti. La manopola è la <b>circonferenza goniometrica</b>: girala col dito (o con ↺ ↻) e fai <b>CLIC</b> su ogni angolo della combinazione.</p><p>Il raggio <span style="color:#52dcff">azzurro</span> è il coseno, quello <span style="color:#ff3df2">fucsia</span> è il seno, l’<span style="color:#ff9f43">arancio</span> la tangente.</p><p><small>Se sbagli scatta l’allarme e ricevi un suggerimento; dopo due errori puoi vedere la soluzione. Gli esercizi seguono le dispense di goniometria.</small></p>`,
+ endBest:'Mani d’oro: nessuna cassaforte goniometrica ti resiste!',endGood:'Tutte aperte! Prova a far scattare meno allarmi.',endRetry:'Ripassa la tabella dei valori noti e gli angoli associati, poi riprova.'});
+})();
+</script></body></html>

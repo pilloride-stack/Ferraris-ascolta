@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dipingi l’Arco · Ferraris Arcade</title>
+<script src="mat4-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,rad,F,NAME,KSC,KTG,ANG,term,same,REL,strict,solText,shuffle}=G4;
+const esc=s=>s.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const C1='#ffd21c',CA='#52dcff',CB='#ff3df2';
+const RELS=['>','≥','<','≤'];
+const sets=test=>({seg:ANG.map(d=>test(d+7.5)===true),pt:ANG.map(d=>test(d)===true)});
+const HINT={
+ sen:'Il seno è l’<b>ordinata</b>: traccia la retta y = k. Con &gt; prendi l’arco <b>sopra</b> la retta, con &lt; quello <b>sotto</b>. Estremi pieni con ≥ e ≤, vuoti con &gt; e &lt;.',
+ cos:'Il coseno è l’<b>ascissa</b>: traccia la retta x = k. Con &gt; prendi l’arco a <b>destra</b> della retta, con &lt; quello a <b>sinistra</b>. Estremi pieni con ≥ e ≤, vuoti con &gt; e &lt;.',
+ tg:'La tangente si legge sulla retta x = 1: congiungi l’origine con T(1; k). tg x &gt; k dove il raggio prolungato incontra la retta x = 1 <b>sopra</b> T. In π/2 e 3π/2 la tangente non esiste: lì gli estremi sono sempre <b>vuoti</b>.'};
+/* forma "c·f x + b" con soluzione f x = k */
+function form(f,k){const c=f==='tg'?(same(Math.abs(k),Math.sqrt(3)/3)?3:1):(same(k,0)?1:2);return {c,b:-c*k,f,k}}
+function disp(s,o){if(s===1)return term(o.c,o.f,o.b);if(same(o.b,0))return '−'+term(o.c,o.f,0);return fr(-o.b)+' − '+(o.c===1?'':fr(o.c)+' ')+NAME[o.f]+' x'}
+const value=(s,o)=>d=>{const v=F[o.f](d);return isFinite(v)?s*(o.c*v+o.b):NaN};
+function elem(f,rel,k,color){
+  const test=d=>{const v=F[f](d);if(!isFinite(v))return undefined;return REL[rel](v-k)};
+  const lab=`${NAME[f]} x ${rel} ${fr(k)}`;
+  return {label:esc(lab),short:esc(lab),test,color,guides:[{f,k}],hint:HINT[f],txt:lab};
+}
+function elemSteps(P,f){const s=sets(P.test),k=fr(P.guides[0].k);return [`${P.txt}: ${f==='sen'?'retta y = '+k:f==='cos'?'retta x = '+k:'punto T(1; '+k+')'}`,`soluzione in [0, 2π): ${solText(s.seg,s.pt)}`,`tutte le soluzioni: aggiungi + ${f==='tg'?'kπ (periodo π)':'2kπ'}`]}
+function single(f,wantFull){
+  const k=pick(f==='tg'?KTG:KSC),rel=pick(RELS);const P=elem(f,rel,k,C1);const s=sets(P.test);
+  const n=s.seg.filter(Boolean).length;if(!wantFull&&(n===0||n===24)&&Math.random()<.7)return null;
+  return {phases:[P],text:`Dipingi sulla circonferenza le soluzioni di <b>${esc(P.txt)}</b>.`,
+   formula:f==='sen'?'seno = ordinata del punto':f==='cos'?'coseno = ascissa del punto':'tangente = ordinata di T sulla retta x = 1',
+   hint:HINT[f],steps:elemSteps(P,f),small:f==='tg',okMsg:n===0&&!s.pt.some(Boolean)?'🎯 Esatto: impossibile, nessun arco!':'🎨 Arco perfetto!'};
+}
+function tpoly(a,b,c,fn){const sq=fn==='t'?'t²':fn+'²x',li=fn==='t'?'t':fn+' x';const t=(x,s,first)=>{if(!x)return '';const n=Math.abs(x)===1&&s?'':fr(Math.abs(x));return (first?(x<0?'−':''):(x<0?' − ':' + '))+n+s};return t(a,sq,true)+t(b,li)+t(c,'')}
+const LV=[
+{name:'SENO',desc:'disequazioni elementari con sen x',gen:()=>single('sen')},
+{name:'COSENO',desc:'disequazioni elementari con cos x',gen:()=>single('cos')},
+{name:'TANGENTE',desc:'tg x e i punti dove non esiste',gen:()=>single('tg')},
+{name:'SECONDO GRADO',desc:'poni t = sen x, cos x o tg x',gen(){
+  const f=pick(['sen','cos','tg']);let a,b,c,r1,r2;
+  if(ri(0,3)===0){const [A,B]=pick(f==='tg'?[[1,3],[3,1],[1,1]]:[[4,3],[2,1],[4,1],[1,1]]);a=A;b=0;c=-B;r2=Math.sqrt(B/A);r1=-r2}
+  else{const C=f==='tg'?[[-1,1],[0,1],[1,1]]:[[-1,1],[-1,2],[0,1],[1,2],[1,1],[2,1],[-2,1]];const [p,q]=shuffle(C).slice(0,2);
+    const A=p[1]*q[1],B=-(p[0]*q[1]+q[0]*p[1]),Cc=p[0]*q[0];const g=Math.abs(G4.gcd(G4.gcd(A,B),Cc))||1;a=A/g;b=B/g;c=Cc/g;r1=Math.min(p[0]/p[1],q[0]/q[1]);r2=Math.max(p[0]/p[1],q[0]/q[1])}
+  if(same(r1,r2))return null;
+  const rel=pick(RELS);const sg=pick([1,1,-1]);if(sg<0){a=-a;b=-b;c=-c}
+  const relEff=a>0?rel:G4.flip[rel];
+  const test=d=>{const t=F[f](d);if(!isFinite(t))return undefined;return REL[rel](a*t*t+b*t+c)};
+  const s=sets(test);const n=s.seg.filter(Boolean).length;if(n===0&&!s.pt.some(Boolean)||n===24)return null;
+  const fx=NAME[f]+' x';const disTxt=tpoly(a,b,c,NAME[f]);const ttxt=tpoly(a,b,c,'t');
+  const ne=!strict(relEff)?'≤':'<';
+  const tint=(relEff==='<'||relEff==='≤')?`${fr(r1)} ${ne} t ${ne} ${fr(r2)}`:`t ${ne==='≤'?'≤':'<'} ${fr(r1)} ∨ t ${ne==='≤'?'≥':'>'} ${fr(r2)}`;
+  const P={label:esc(disTxt+' '+rel+' 0'),short:esc(disTxt+' '+rel+' 0'),test,color:C1,guides:[],
+    hint:`Poni t = ${fx} e risolvi la disequazione di secondo grado in t (radici t₁ = ${fr(r1)}, t₂ = ${fr(r2)}). Poi passa alla circonferenza: ${f==='sen'?'rette y = t₁ e y = t₂':f==='cos'?'rette x = t₁ e x = t₂':'punti T(1; t₁) e T(1; t₂)'}.${f!=='tg'?' Ricorda: −1 ≤ '+fx+' ≤ 1.':''}`};
+  return {phases:[P],small:f==='tg',text:`Dipingi le soluzioni di <b>${esc(disTxt)} ${esc(rel)} 0</b>.`,formula:`t = ${fx} → disequazione di secondo grado in t`,hint:P.hint,
+   steps:[`t = ${fx}: ${ttxt} ${rel} 0`,`radici t₁ = ${fr(r1)}, t₂ = ${fr(r2)} → ${tint}`,`sulla circonferenza: ${solText(s.seg,s.pt)}`]};
+}},
+{name:'FRATTE',desc:'segno di N, segno di D, poi il quoziente',gen(){
+  const f1=pick(['sen','cos','tg']),f2=pick(['sen','cos','cos','tg']);
+  const k1=pick((f1==='tg'?KTG:KSC).filter(k=>Math.abs(k)<1-1e-9||f1==='tg'));const k2=pick((f2==='tg'?KTG:KSC).filter(k=>Math.abs(k)<1-1e-9||f2==='tg'));
+  const o1=form(f1,k1),o2=form(f2,k2);const s1=pick([1,1,-1]),s2=pick([1,1,1,-1]);
+  const rel=pick(RELS);const Ns=disp(s1,o1),Ds=disp(s2,o2);const N=value(s1,o1),D=value(s2,o2);
+  const test=d=>{const n=N(d),q=D(d);if(!isFinite(n)||!isFinite(q)||Math.abs(q)<1e-9)return undefined;return REL[rel](n/q)};
+  const s=sets(test);const cnt=s.seg.filter(Boolean).length;if(cnt===0||cnt===24)return null;
+  const nr=(rel==='≥'||rel==='≤')?'≥':'>';
+  const PN={label:'N '+nr+' 0',short:esc(Ns+' '+nr+' 0'),color:CA,guides:[{f:f1,k:k1}],hint:HINT[f1]+(s1<0?' Attenzione: il coefficiente di '+NAME[f1]+' x è negativo, ricava '+NAME[f1]+' x e capovolgi il verso!':''),test:d=>{const v=N(d);return isFinite(v)?REL[nr](v):undefined}};
+  const PD={label:'D &gt; 0',short:esc(Ds+' > 0'),color:CB,guides:[{f:f2,k:k2}],hint:HINT[f2]+' Il denominatore va studiato sempre con &gt; 0 (estremi vuoti).',test:d=>{const v=D(d);return isFinite(v)?REL['>'](v):undefined}};
+  const PF={label:'N/D '+esc(rel)+' 0',short:'N/D '+esc(rel)+' 0',color:C1,guides:[],test,
+    hint:`Grafico dei segni: guarda i due anelli interni. La frazione è positiva dove N e D sono <b>entrambi</b> positivi o <b>entrambi</b> negativi${rel==='<'||rel==='≤'?' e negativa dove hanno segno opposto':''}. Dove D = 0 o dove non esiste la tangente l’estremo è sempre <b>vuoto</b>.`};
+  const sN=sets(PN.test),sD=sets(PD.test);
+  return {phases:[PN,PD,PF],small:f1==='tg'||f2==='tg',
+   text:`Dipingi le soluzioni di <span class="frc"><span>${esc(Ns)}</span><span>${esc(Ds)}</span></span> <b>${esc(rel)} 0</b>`,
+   formula:'studia il segno di N e di D, poi il grafico dei segni',hint:PF.hint,
+   steps:[`N: ${Ns} ${nr} 0 → ${solText(sN.seg,sN.pt)}`,`D: ${Ds} > 0 → ${solText(sD.seg,sD.pt)}`,`grafico dei segni, N/D ${rel} 0 → ${solText(s.seg,s.pt)}`,'escludi i punti in cui D = 0'],okMsg:'🎨 Frazione dipinta alla perfezione!'};
+}},
+{name:'SISTEMI',desc:'due archi, poi la loro intersezione',gen(){
+  const [fa,fb]=shuffle(['sen','cos','tg']).slice(0,2);
+  const A=elem(fa,pick(RELS),pick((fa==='tg'?KTG:KSC).filter(k=>Math.abs(k)<1-1e-9||fa==='tg')),CA),B=elem(fb,pick(RELS),pick((fb==='tg'?KTG:KSC).filter(k=>Math.abs(k)<1-1e-9||fb==='tg')),CB);
+  const test=d=>A.test(d)===true&&B.test(d)===true;const s=sets(test),sa=sets(A.test),sb=sets(B.test);
+  const cnt=s.seg.filter(Boolean).length;if(cnt===0||cnt===sa.seg.filter(Boolean).length||cnt===sb.seg.filter(Boolean).length)return null;
+  A.label='①  '+A.label;B.label='②  '+B.label;
+  const PF={label:'① e ②',short:'① e ② insieme',color:C1,guides:[],test,hint:'Nel sistema servono <b>entrambe</b> le condizioni: colora solo dove l’anello azzurro e quello fucsia sono colorati tutti e due. Un estremo è pieno solo se è pieno in tutti e due gli anelli.'};
+  return {phases:[A,B,PF],small:fa==='tg'||fb==='tg',
+   text:`Dipingi le soluzioni del sistema <b>{ ${esc(A.txt)} ; ${esc(B.txt)} }</b>`,formula:'risolvi le due disequazioni, poi prendi l’intersezione',hint:PF.hint,
+   steps:[`① ${A.txt} → ${solText(sa.seg,sa.pt)}`,`② ${B.txt} → ${solText(sb.seg,sb.pt)}`,`intersezione → ${solText(s.seg,s.pt)}`],okMsg:'🎨 Sistema risolto: intersezione perfetta!'};
+}}
+];
+Mat4Game({mode:'paint',title:'DIPINGI<br>L’ARCO',levels:LV,boom:'🎨',perLevel:5,campaignEach:2,
+ css:'.frc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-weight:900;margin:0 4px}.frc>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 2px}.frc>span:last-child{padding-top:2px}',
+ verbs:{unit:'Archi',shots:'Verifiche',miss:'Non ancora!',ok:'🎨 ARCO PERFETTO!'},
+ intro:`<p>Le disequazioni goniometriche si risolvono… col pennello! Col dito <b>colora gli archi</b> della circonferenza goniometrica che sono soluzione, poi sistema gli <b>estremi</b>: pallino pieno se è incluso, vuoto se è escluso.</p><p>Nelle fratte e nei sistemi gli archi diventano più d’uno: prima l’<span style="color:#52dcff">azzurro</span>, poi il <span style="color:#ff3df2">fucsia</span>, infine l’arco <span style="color:#ffd21c">giallo</span> della soluzione.</p><p><small>Le rette tratteggiate ti aiutano a trovare gli estremi. Se sbagli vedi in rosso cosa non va e un suggerimento; dopo due errori puoi vedere la soluzione. Gli esercizi seguono le dispense sulle disequazioni goniometriche.</small></p>`,
+ endBest:'Pennello d’oro: le disequazioni goniometriche non hanno segreti per te!',endGood:'Tutti gli archi dipinti! Prova a sbagliare meno verifiche.',endRetry:'Ripassa le dispense sulle disequazioni goniometriche e riprova.'});
+})();
+</script></body></html>
