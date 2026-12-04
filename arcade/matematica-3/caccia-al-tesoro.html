@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caccia al Tesoro Cartesiana · Ferraris Arcade</title>
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:radial-gradient(circle at 50% 0,#155b98,#020711 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.app{position:relative;width:100%;max-width:860px;margin:auto;padding:10px;overflow:hidden}
+.tools{position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:6px}
+.menu{border:1px solid #62a9d6;border-radius:8px;background:#06264a;color:#fff;padding:10px 13px;font-weight:900;cursor:pointer}
+.menu.exit{border-color:#ffd21c;color:#ffd21c}
+.brand{text-align:center;color:#bfe7ff;letter-spacing:5px;font-size:12px;margin-top:52px}
+h1{margin:6px;text-align:center;color:#ffd21c;font-size:clamp(28px,6.3vw,62px);font-style:italic;line-height:.85;text-shadow:0 6px #765900,0 0 30px #ffd21c66}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.hud div{min-width:0;overflow:hidden;text-align:center;background:#06264a;border:1px solid #3a7cac;border-radius:8px;padding:7px;font-size:clamp(11px,2.4vw,14px)}
+.hud b{display:block;color:#ffd21c;font-size:22px}
+.game{position:relative;border:2px solid #ffd21c;border-radius:17px;overflow:hidden;background:#020915}
+.mission{text-align:center;padding:12px 12px 10px;background:linear-gradient(90deg,#06172c,#0b478c,#06172c)}
+.mission small{color:#52dcff;letter-spacing:3px;font-weight:900}
+.mission strong{display:block;font-size:clamp(16px,3.6vw,22px);margin-top:6px;line-height:1.35}
+.mission .formula{display:inline-block;margin-top:8px;border:1px solid #4a92c1;border-radius:20px;padding:4px 12px;background:#03152a;color:#bfe7ff;font-size:13px}
+.scroll{margin:0 auto;font-size:13px;color:#ffe9a8;letter-spacing:2px;font-weight:900;padding-top:6px}
+.stage{position:relative}
+canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair}
+.boom{position:absolute;font-size:50px;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.boom.on{animation:boom 1s ease-out forwards}
+.pick{text-align:center;font-size:clamp(17px,4vw,22px);font-weight:900;padding:10px 8px 4px;min-height:38px}
+.pick span{color:#ffd21c}
+.lock{display:flex;gap:8px;justify-content:center;align-items:center;padding:8px 12px 2px}
+.lock[hidden]{display:none}
+.lock label{color:#ffd21c;font-weight:900;font-size:18px}
+.lock input{width:150px;height:46px;border:2px solid #ffd21c;border-radius:10px;background:#020c18;color:#fff;text-align:center;font-size:22px;font-weight:900}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 12px 12px}
+.primary{border:0;border-radius:8px;background:#ffd21c;color:#06305e;padding:14px 26px;font-weight:1000;font-size:17px;box-shadow:0 5px #806400;cursor:pointer}
+.primary:active{transform:translateY(3px);box-shadow:0 2px #806400}
+.primary:disabled{opacity:.45;cursor:default}
+.secondary{border:1px solid #62a9d6;border-radius:8px;background:#06264a;color:#fff;padding:12px 16px;font-weight:900;cursor:pointer}
+.secondary[hidden],.primary[hidden]{display:none}
+.msg{text-align:center;padding:4px 14px 10px;font-weight:900;color:#cfe9f8;min-height:24px;line-height:1.4}
+.msg.ok{color:#5dff9c}.msg.ko{color:#ff7a8a}
+.tip{margin:0 12px 14px;border-left:4px solid #ffd21c;background:#061b31;border-radius:8px;padding:10px 12px;line-height:1.45;color:#d7eaf8;font-size:15px}
+.tip[hidden]{display:none}
+.tip ol{margin:6px 0 0;padding-left:20px}
+.overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:start center;text-align:center;padding:18px 15px;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(circle,#0b478cf4,#01040afd 72%)}
+.overlay[hidden]{display:none}
+.game.menu-on>:not(.overlay){display:none}.game.menu-on>.overlay{position:relative;inset:auto;min-height:420px}
+.card{width:min(640px,100%)}
+.card h2{margin:10px 0 14px;font-size:clamp(36px,8.5vw,70px);line-height:.85;color:#ffd21c;font-style:italic;text-shadow:0 7px #705400}
+.card p{max-width:600px;margin:10px auto;line-height:1.45}
+.card small{color:#bfe7ff}
+.modes{display:grid;gap:9px;width:min(520px,100%);margin:16px auto}
+.modes button{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #4a92c1;border-radius:10px;background:#061b31;color:#fff;padding:11px 13px;cursor:pointer;font-size:15px}
+.modes button:hover{border-color:#ffd21c}
+.modes button b{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffd21c;color:#06305e;font-size:16px}
+.modes button.camp{background:#ffd21c;color:#06305e;font-weight:1000;border-color:#ffd21c}
+.modes button.camp b{background:#06305e;color:#ffd21c}
+.modes em{display:block;font-style:normal;color:#7fb4d6;font-size:12px;margin-top:2px}
+.modes button.camp em{color:#06305e}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stats div{background:#06264a;border:1px solid #3a7cac;border-radius:8px;padding:10px}
+.stats b{display:block;color:#ffd21c;font-size:30px}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}60%{opacity:1}100%{transform:translate(-50%,-80%) scale(1.7);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .25s 2}
+@media(max-width:640px){
+.tools{position:static;justify-content:center;margin:7px 0}.menu{padding:9px 11px}
+.brand{margin-top:4px;letter-spacing:3px}
+.hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="tools"><button class="menu" id="home">INIZIO</button><button class="menu" id="audio" role="switch" aria-checked="true">AUDIO ON</button><button class="menu exit" id="exit">ESCI</button></div>
+<div class="brand">FERRARIS ARCADE · MATEMATICA III</div>
+<h1>CACCIA AL TESORO<br>CARTESIANA</h1>
+<section class="hud">
+<div>Livello<b id="hLvl">–</b></div>
+<div>Mappa<b id="hTgt">–</b></div>
+<div>Tesori<b id="hHit">0</b></div>
+<div>Scavi<b id="hShot">0</b></div>
+</section>
+<section class="game menu-on" id="game">
+<div class="mission"><small id="mTag">MISSIONE</small><div class="scroll">📜 INDIZIO</div><strong id="mText"></strong><span class="formula" id="mFormula"></span></div>
+<div class="stage"><canvas id="cv"></canvas><div class="boom" id="boom">💰</div></div>
+<div class="pick" id="pick"></div>
+<div class="lock" id="lock" hidden><label for="code">🔒</label><input id="code" inputmode="decimal" autocomplete="off" placeholder="?"></div>
+<div class="actions">
+<button class="primary" id="dig">⛏ SCAVA QUI</button>
+<button class="secondary" id="sol" hidden>Mostra soluzione</button>
+<button class="primary" id="next" hidden>AVANTI ▶</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="tip" id="tip" hidden></div>
+
+<div class="overlay" id="start"><div class="card">
+<h2>CACCIA AL<br>TESORO</h2>
+<p>Ogni mappa nasconde un tesoro. Leggi l’indizio, fai i calcoli e <b>tocca sulla mappa</b> il punto dove scavare.</p>
+<p><small>Negli ultimi livelli trovi un forziere chiuso: la combinazione è il risultato di un calcolo (distanza o area). Se sbagli, ricevi un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>
+<div class="modes" id="modes"></div>
+</div></div>
+
+<div class="overlay" id="end" hidden><div class="card">
+<h2 id="endTitle">BOTTINO<br>COMPLETO</h2>
+<div class="stats"><div>Tesori<b id="eHit">0</b></div><div>Scavi<b id="eShot">0</b></div><div>Precisione<b id="eAcc">0%</b></div></div>
+<p id="endText"></p>
+<div class="actions"><button class="primary" id="again">NUOVA CACCIA</button></div>
+</div></div>
+</section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fr(x){
+  if(Math.abs(x)<1e-9) return '0';
+  const s=x<0?'−':'';x=Math.abs(x);
+  for(let d=1;d<=12;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-7) return s+(d===1?n:n+'/'+d)}
+  return s+String(Math.round(x*100)/100).replace('.',',');
+}
+function parse(t){
+  t=String(t).trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+  if(!t) return NaN;
+  const m=t.match(/^([+-]?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m) return parseFloat(m[1])/parseFloat(m[2]);
+  return /^[+-]?\d*\.?\d+$/.test(t)?parseFloat(t):NaN;
+}
+const P=(p)=>'('+fr(p.x)+'; '+fr(p.y)+')';
+const XR=[-8,8],YR=[-6,6];
+const inR=p=>p.x>=XR[0]&&p.x<=XR[1]&&p.y>=YR[0]&&p.y<=YR[1];
+const rp=(m=7,n=5)=>({x:ri(-m,m),y:ri(-n,n)});
+const same=(a,b)=>a&&b&&Math.abs(a.x-b.x)<1e-9&&Math.abs(a.y-b.y)<1e-9;
+const quad=p=>p.x>0?(p.y>0?'I':'IV'):(p.y>0?'II':'III');
+/* ---------- livelli (dispensa "Geometria analitica: assi e punti") ---------- */
+const LEVELS=[
+ {n:1,name:'COORDINATE E SIMMETRIE',desc:'quadranti, simmetrici rispetto agli assi e all’origine'},
+ {n:2,name:'PUNTO MEDIO',desc:'punto medio ed estremo mancante'},
+ {n:3,name:'PARTI PROPORZIONALI',desc:'il punto che divide AB nel rapporto k'},
+ {n:4,name:'BARICENTRO',desc:'baricentro e terzo vertice'},
+ {n:5,name:'FORZIERE: DISTANZA',desc:'la combinazione è una distanza'},
+ {n:6,name:'FORZIERE: AREA',desc:'area con Sarrus e allineamento'}
+];
+const GEN={
+ 1(){
+  const t=pick(['plain','x','y','O','O']);
+  if(t==='plain'){
+    const p=rp(7,5);if(!p.x||!p.y) return null;
+    return {kind:'pt',ans:p,pts:{},text:`Il tesoro è nel <b>${quad(p)} quadrante</b>, con ascissa ${fr(p.x)} e ordinata ${fr(p.y)}.`,
+     formula:'P(x; y): prima l’ascissa x, poi l’ordinata y',hint:'L’ascissa si legge sull’asse orizzontale x, l’ordinata sull’asse verticale y. Nel II quadrante x è negativa, nel III sono negative entrambe, nel IV è negativa la y.',
+     traps:[{p:{x:p.y,y:p.x},m:'Hai scambiato ascissa e ordinata!'}],steps:[`x = ${fr(p.x)} (spostati ${p.x>0?'a destra':'a sinistra'})`,`y = ${fr(p.y)} (spostati ${p.y>0?'in alto':'in basso'})`,`tesoro in ${P(p)}`]};
+  }
+  const p=rp(7,5);if(!p.x||!p.y) return null;
+  const S={x:{x:p.x,y:-p.y},y:{x:-p.x,y:p.y},O:{x:-p.x,y:-p.y}};
+  const nm={x:'all’asse x',y:'all’asse y',O:'all’origine O'};
+  const rule={x:'cambia segno solo la y',y:'cambia segno solo la x',O:'cambiano segno sia x sia y'};
+  const traps=Object.keys(S).filter(k=>k!==t).map(k=>({p:S[k],m:`Questo è il simmetrico rispetto ${nm[k]}, non ${nm[t]}.`}));
+  traps.push({p,m:'Hai scavato proprio su P: il tesoro è nel suo simmetrico!'});
+  return {kind:'pt',ans:S[t],pts:{P:p},text:`Il tesoro è nel <b>simmetrico di P${P(p)} rispetto ${nm[t]}</b>.`,
+   formula:'asse x: (x; −y) · asse y: (−x; y) · origine: (−x; −y)',hint:`Nella simmetria rispetto ${nm[t]} ${rule[t]}.`,traps,
+   steps:[`P${P(p)}`,`simmetria rispetto ${nm[t]}: ${rule[t]}`,`tesoro in ${P(S[t])}`]};
+ },
+ 2(){
+  if(Math.random()<.5){
+    const A=rp(),B=rp();if(same(A,B)||(A.x+B.x)%2||(A.y+B.y)%2) return null;
+    const M={x:(A.x+B.x)/2,y:(A.y+B.y)/2};
+    return {kind:'pt',ans:M,pts:{A,B},seg:[['A','B']],text:`Il tesoro è nel <b>punto medio del segmento AB</b>, con A${P(A)} e B${P(B)}.`,
+     formula:'M( (x₁+x₂)/2 ; (y₁+y₂)/2 )',hint:'Fai la media delle ascisse e la media delle ordinate: somma e dividi per 2. Attenzione ai segni!',
+     traps:[{p:{x:(B.x-A.x)/2,y:(B.y-A.y)/2},m:'Hai fatto la differenza delle coordinate: per il punto medio si sommano!'}],
+     steps:[`x<sub>M</sub> = (${fr(A.x)} + ${fr(B.x)})/2 = ${fr(M.x)}`,`y<sub>M</sub> = (${fr(A.y)} + ${fr(B.y)})/2 = ${fr(M.y)}`,`tesoro in M${P(M)}`]};
+  }
+  const A=rp(),M=rp(5,4);const B={x:2*M.x-A.x,y:2*M.y-A.y};if(same(A,M)||!inR(B)) return null;
+  return {kind:'pt',ans:B,pts:{A,M},seg:[['A','M']],text:`M${P(M)} è il punto medio di AB e A${P(A)}. Il tesoro è nell’<b>altro estremo B</b>.`,
+   formula:'x₂ = 2x<sub>M</sub> − x₁ · y₂ = 2y<sub>M</sub> − y₁',hint:'B è il simmetrico di A rispetto a M: da A a M e poi ancora lo stesso spostamento oltre M.',
+   traps:[{p:{x:(A.x+M.x)/2,y:(A.y+M.y)/2},m:'Hai calcolato il punto medio di AM, ma M è già il punto medio: B sta oltre M!'}],
+   steps:[`x<sub>B</sub> = 2·(${fr(M.x)}) − (${fr(A.x)}) = ${fr(B.x)}`,`y<sub>B</sub> = 2·(${fr(M.y)}) − (${fr(A.y)}) = ${fr(B.y)}`,`tesoro in B${P(B)}`]};
+ },
+ 3(){
+  const [kn,kd]=pick([[1,3],[2,3],[1,4],[3,4],[1,3],[2,3]]);const k=kn/kd;
+  const A=rp(7,5);const ux=ri(-4,4),uy=ri(-3,3);if(!ux&&!uy) return null;
+  const B={x:A.x+ux*kd,y:A.y+uy*kd};if(!inR(B)) return null;
+  const Pp={x:A.x+k*(B.x-A.x),y:A.y+k*(B.y-A.y)};const W={x:B.x+k*(A.x-B.x),y:B.y+k*(A.y-B.y)};
+  const traps=[];if(!same(W,Pp)) traps.push({p:W,m:'Hai misurato la frazione partendo da B: il rapporto è AP/AB, si parte da A!'});
+  return {kind:'pt',ans:Pp,pts:{A,B},seg:[['A','B']],text:`Il tesoro è nel punto P del segmento AB tale che <b>AP/AB = ${kn}/${kd}</b>, con A${P(A)} e B${P(B)}.`,
+   formula:'x<sub>P</sub> = x₁ + k·(x₂ − x₁) · y<sub>P</sub> = y₁ + k·(y₂ − y₁)',hint:`Parti da A e percorri ${kn}/${kd} dello spostamento da A a B, separatamente in x e in y.`,traps,
+   steps:[`x<sub>P</sub> = ${fr(A.x)} + ${kn}/${kd}·(${fr(B.x)} − (${fr(A.x)})) = ${fr(Pp.x)}`,`y<sub>P</sub> = ${fr(A.y)} + ${kn}/${kd}·(${fr(B.y)} − (${fr(A.y)})) = ${fr(Pp.y)}`,`tesoro in P${P(Pp)}`]};
+ },
+ 4(){
+  const G=rp(4,3),A=rp(),B=rp();const C={x:3*G.x-A.x-B.x,y:3*G.y-A.y-B.y};
+  if(!inR(C)||same(A,B)||same(B,C)||same(A,C)) return null;
+  const area=Math.abs(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y))/2;if(area<6) return null;
+  const tri=[['A','B'],['B','C'],['C','A']];
+  if(Math.random()<.55){
+    return {kind:'pt',ans:G,pts:{A,B,C},seg:tri,text:`Il tesoro è nel <b>baricentro G</b> del triangolo A${P(A)}, B${P(B)}, C${P(C)}.`,
+     formula:'G( (x₁+x₂+x₃)/3 ; (y₁+y₂+y₃)/3 )',hint:'Il baricentro è l’incontro delle mediane: le sue coordinate sono la media delle tre ascisse e delle tre ordinate (dividi per 3!).',
+     traps:[],steps:[`x<sub>G</sub> = (${fr(A.x)} + ${fr(B.x)} + ${fr(C.x)})/3 = ${fr(G.x)}`,`y<sub>G</sub> = (${fr(A.y)} + ${fr(B.y)} + ${fr(C.y)})/3 = ${fr(G.y)}`,`tesoro in G${P(G)}`]};
+  }
+  return {kind:'pt',ans:C,pts:{A,B,G},seg:[['A','B']],text:`G${P(G)} è il baricentro del triangolo ABC, con A${P(A)} e B${P(B)}. Il tesoro è nel <b>terzo vertice C</b>.`,
+   formula:'x₃ = 3x<sub>G</sub> − x₁ − x₂ · y₃ = 3y<sub>G</sub> − y₁ − y₂',hint:'Parti dalla formula del baricentro e ricava x₃ e y₃: moltiplica per 3 e togli le coordinate degli altri due vertici.',
+   traps:[{p:{x:2*G.x-A.x-B.x,y:2*G.y-A.y-B.y},m:'Hai moltiplicato per 2: nel baricentro si divide per 3, quindi qui si moltiplica per 3!'}],
+   steps:[`x<sub>C</sub> = 3·(${fr(G.x)}) − (${fr(A.x)}) − (${fr(B.x)}) = ${fr(C.x)}`,`y<sub>C</sub> = 3·(${fr(G.y)}) − (${fr(A.y)}) − (${fr(B.y)}) = ${fr(C.y)}`,`tesoro in C${P(C)}`]};
+ },
+ 5(){
+  const [a,b,c]=pick([[3,4,5],[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5],[12,5,13],[0,7,7],[6,0,6]]);
+  const sx=pick([1,-1]),sy=pick([1,-1]);const A=rp();const B={x:A.x+sx*a,y:A.y+sy*b};if(!inR(B)) return null;
+  const traps=[];if(a&&b){traps.push({v:a+b,m:`Hai sommato i cateti (${a} + ${b}): serve il teorema di Pitagora!`});traps.push({v:c*c,m:`Hai dimenticato la radice quadrata: ${c*c} è AB².`})}
+  return {kind:'num',ans:c,pts:{A,B},seg:[['A','B']],chest:B,text:`Il forziere è in B${P(B)}, la mappa parte da A${P(A)}. La combinazione è la <b>distanza AB</b>.`,
+   formula:'AB = √[ (x₂ − x₁)² + (y₂ − y₁)² ]',hint:'AB è l’ipotenusa del triangolo rettangolo con cateti |x₂ − x₁| e |y₂ − y₁|: usa il teorema di Pitagora.',traps,
+   steps:[`x₂ − x₁ = ${fr(B.x-A.x)}, y₂ − y₁ = ${fr(B.y-A.y)}`,`AB = √(${a*a} + ${b*b}) = √${c*c}`,`AB = ${c}`]};
+ },
+ 6(){
+  const col=Math.random()<.25;let A=rp(),B=rp(),C;
+  if(col){const ux=ri(-3,3),uy=ri(-3,3);if(!ux&&!uy) return null;const k=ri(2,3);B={x:A.x+ux,y:A.y+uy};C={x:A.x+ux*k,y:A.y+uy*k};}
+  else C=rp();
+  if(!inR(B)||!inR(C)||same(A,B)||same(B,C)||same(A,C)) return null;
+  const det=A.x*B.y+A.y*C.x+B.x*C.y-B.y*C.x-A.x*C.y-A.y*B.x;
+  if(col&&det!==0) return null;
+  const area=Math.abs(det)/2;if(!col&&(area<3||area>40)) return null;
+  const traps=[];if(det){traps.push({v:Math.abs(det),m:'Hai dimenticato di dividere per 2: l’area è METÀ del valore assoluto del determinante.'});traps.push({v:-Math.abs(det)/2,m:'Un’area non può essere negativa: prendi il valore assoluto!'})}
+  return {kind:'num',ans:area,pts:{A,B,C},seg:[['A','B'],['B','C'],['C','A']],chest:{x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3},col,
+   text:`Il forziere è al centro del triangolo A${P(A)}, B${P(B)}, C${P(C)}. La combinazione è la sua <b>area</b> (se i punti sono allineati, scrivi 0).`,
+   formula:'A = ½·| x₁y₂ + y₁x₃ + x₂y₃ − y₂x₃ − x₁y₃ − y₁x₂ |',hint:'Regola di Sarrus: ricopia a destra le prime due colonne, somma i prodotti delle diagonali che scendono verso destra e togli quelli verso sinistra. Poi valore assoluto e diviso 2. Se viene 0, i punti sono allineati.',traps,
+   steps:[`determinante = ${fr(det)}`,`area = |${fr(det)}| / 2 = ${fr(area)}`].concat(col?['area 0: i tre punti sono allineati!']:[])};
+ }
+};
+function gen(l){for(let i=0;i<800;i++){const r=GEN[l]();if(r){r.lvl=l;return r}}}
+/* ---------- stato ---------- */
+let queue=[],idx=0,cur=null,hits=0,digs=0,miss=0,solved=false,sel=null,holes=[],sound=true,ac=null;
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0;
+const X=x=>(x-XR[0]+.6)/(XR[1]-XR[0]+1.2)*W,Y=y=>H-(y-YR[0]+.6)/(YR[1]-YR[0]+1.2)*H;
+function resize(){const r=cv.parentElement.getBoundingClientRect();W=r.width;H=Math.round(W*(YR[1]-YR[0]+1.2)/(XR[1]-XR[0]+1.2));const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);draw()}
+function draw(){
+  if(!W) return;
+  const g=ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,W*.7);g.addColorStop(0,'#0a2a4d');g.addColorStop(1,'#020915');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1;
+  for(let x=XR[0];x<=XR[1];x++){ctx.strokeStyle=x===0?'#bfe7ff':'#123a5e';ctx.lineWidth=x===0?2:1;ctx.beginPath();ctx.moveTo(X(x),Y(YR[1]+.5));ctx.lineTo(X(x),Y(YR[0]-.5));ctx.stroke()}
+  for(let y=YR[0];y<=YR[1];y++){ctx.strokeStyle=y===0?'#bfe7ff':'#123a5e';ctx.lineWidth=y===0?2:1;ctx.beginPath();ctx.moveTo(X(XR[0]-.5),Y(y));ctx.lineTo(X(XR[1]+.5),Y(y));ctx.stroke()}
+  const fs=W<500?9:11;ctx.font=fs+'px Arial';ctx.fillStyle='#6fa0c4';ctx.textAlign='center';
+  for(let x=XR[0];x<=XR[1];x++) if(x&&x%2===0) ctx.fillText(x,X(x),Y(0)+fs+3);
+  ctx.textAlign='right';for(let y=YR[0];y<=YR[1];y++) if(y&&y%2===0) ctx.fillText(y,X(0)-4,Y(y)+4);
+  ctx.fillStyle='#ffffff18';ctx.font=`bold ${W<500?16:24}px Arial`;ctx.textAlign='center';
+  [['I',4,3],['II',-4,3],['III',-4,-3],['IV',4,-3]].forEach(([t,x,y])=>ctx.fillText(t,X(x),Y(y)+8));
+  if(!cur) return;
+  // segmenti
+  ctx.save();ctx.strokeStyle='#ffd21c';ctx.setLineDash([6,5]);ctx.lineWidth=2;
+  (cur.seg||[]).forEach(([a,b])=>{const p=cur.pts[a],q=cur.pts[b];ctx.beginPath();ctx.moveTo(X(p.x),Y(p.y));ctx.lineTo(X(q.x),Y(q.y));ctx.stroke()});ctx.restore();
+  // buche sbagliate
+  holes.forEach(h=>{ctx.save();ctx.strokeStyle='#ff526a';ctx.lineWidth=3;const x=X(h.x),y=Y(h.y),r=W<500?6:8;ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);ctx.stroke();ctx.restore()});
+  // punti dati
+  Object.entries(cur.pts).forEach(([n,p])=>{
+    ctx.save();ctx.fillStyle=n==='G'||n==='M'?'#52dcff':'#ffd21c';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(X(p.x),Y(p.y),5.5,0,7);ctx.fill();ctx.restore();
+    ctx.fillStyle='#fff';ctx.font=`bold ${W<500?11:13}px Arial`;const right=p.x>4;ctx.textAlign=right?'right':'left';ctx.fillText(n+P(p),X(p.x)+(right?-7:7),Y(p.y)-7);
+  });
+  if(cur.kind==='num'){ctx.font=`${W<500?24:32}px Arial`;ctx.textAlign='center';ctx.fillText(solved?'💰':'🧰',X(cur.chest.x),Y(cur.chest.y)+10)}
+  if(sel&&!solved){ctx.save();ctx.strokeStyle='#ff526a';ctx.lineWidth=3;const x=X(sel.x),y=Y(sel.y),r=W<500?9:12;ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);ctx.stroke();ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.stroke();ctx.restore()}
+  if(solved&&cur.kind==='pt'){ctx.font=`${W<500?24:32}px Arial`;ctx.textAlign='center';ctx.fillText('💰',X(cur.ans.x),Y(cur.ans.y)+10)}
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!cur||solved||cur.kind!=='pt') return;
+  const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const x=Math.round(XR[0]-.6+px/W*(XR[1]-XR[0]+1.2)),y=Math.round(YR[0]-.6+(H-py)/H*(YR[1]-YR[0]+1.2));
+  sel={x:Math.max(XR[0],Math.min(XR[1],x)),y:Math.max(YR[0],Math.min(YR[1],y))};
+  $('#pick').innerHTML='Scavi in <span>'+P(sel)+'</span>';$('#dig').disabled=false;tone(660,.06,'triangle',.08);draw();
+});
+/* ---------- audio ---------- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,type,vol,slide){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sfx={dig(){[0,120,240].forEach(t=>setTimeout(()=>tone(140,.09,'square',.1,90),t))},hit(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.17),i*85))},miss(){tone(200,.4,'sawtooth',.08,90)}};
+/* ---------- partita ---------- */
+function hud(){$('#hLvl').textContent=cur?cur.lvl:'–';$('#hTgt').textContent=queue.length?(idx+1)+'/'+queue.length:'–';$('#hHit').textContent=hits;$('#hShot').textContent=digs}
+function menu(on){$('#game').classList.toggle('menu-on',on);if(!on)setTimeout(resize,0)}
+function begin(m){hits=0;digs=0;idx=0;queue=m==='camp'?[1,1,2,2,3,3,4,4,5,5,6,6]:Array(6).fill(+m);$('#start').hidden=true;$('#end').hidden=true;menu(false);load()}
+function load(){
+  cur=gen(queue[idx]);miss=0;solved=false;sel=null;holes=[];
+  const L=LEVELS[cur.lvl-1];$('#mTag').textContent='LIVELLO '+L.n+' · '+L.name;
+  $('#mText').innerHTML=cur.text;$('#mFormula').innerHTML='📘 '+cur.formula;
+  $('#msg').textContent='';$('#msg').className='msg';$('#tip').hidden=true;
+  $('#next').hidden=true;$('#sol').hidden=true;$('#dig').hidden=false;
+  if(cur.kind==='pt'){$('#lock').hidden=true;$('#dig').textContent='⛏ SCAVA QUI';$('#dig').disabled=true;$('#pick').innerHTML='👆 Tocca la mappa nel punto dove scavare'}
+  else{$('#lock').hidden=false;$('#code').value='';$('#dig').textContent='🔓 APRI IL FORZIERE';$('#dig').disabled=false;$('#pick').innerHTML='Inserisci la combinazione'}
+  hud();draw();
+}
+function boomAt(p,e){const b=$('#boom');b.textContent=e;b.style.left=X(p.x)+'px';b.style.top=Y(p.y)+'px';b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function dig(){
+  if(!cur||solved) return;audio();
+  let ok,why='';
+  if(cur.kind==='pt'){
+    if(!sel) return;digs++;sfx.dig();ok=same(sel,cur.ans);
+    if(!ok){const t=cur.traps.find(t=>t.p&&same(t.p,sel));why=t?t.m:'Qui c’è solo sabbia!';holes.push(sel);sel=null;$('#dig').disabled=true;$('#pick').innerHTML='👆 Scegli un altro punto'}
+  } else {
+    const v=parse($('#code').value);if(isNaN(v)){$('#msg').textContent='Scrivi un numero (anche 7,5 o 15/2).';$('#msg').className='msg ko';return}
+    digs++;sfx.dig();ok=Math.abs(v-cur.ans)<1e-6;
+    if(!ok){const t=cur.traps.find(t=>t.v!==undefined&&Math.abs(t.v-v)<1e-6);why=t?t.m:'Combinazione sbagliata: il forziere resta chiuso.'}
+  }
+  hud();
+  if(ok){
+    solved=true;hits++;hud();draw();setTimeout(sfx.hit,250);boomAt(cur.kind==='pt'?cur.ans:cur.chest,'💰');
+    $('#msg').innerHTML=cur.kind==='pt'?'🏴‍☠️ TESORO TROVATO in '+P(cur.ans)+'!':'🏴‍☠️ FORZIERE APERTO! La combinazione era '+fr(cur.ans)+(cur.col?' (punti allineati)':'')+'.';$('#msg').className='msg ok';
+    $('#tip').hidden=true;$('#pick').innerHTML='';finishRound();
+  } else {
+    miss++;draw();setTimeout(sfx.miss,250);
+    $('#game').classList.remove('shake');void $('#game').offsetWidth;$('#game').classList.add('shake');
+    $('#msg').innerHTML='Niente! '+why;$('#msg').className='msg ko';$('#tip').innerHTML='💡 '+cur.hint;$('#tip').hidden=false;
+    if(miss>=2) $('#sol').hidden=false;
+  }
+}
+function finishRound(){$('#dig').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶'}
+function showSol(){
+  solved=true;sel=null;draw();
+  if(cur.kind==='num') $('#code').value=fr(cur.ans);
+  $('#pick').innerHTML=cur.kind==='pt'?'Il tesoro era in <span>'+P(cur.ans)+'</span>':'La combinazione era <span>'+fr(cur.ans)+'</span>';
+  $('#tip').innerHTML='💡 <b>Soluzione</b><ol>'+cur.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('#tip').hidden=false;
+  $('#msg').textContent='';finishRound();
+}
+function next(){idx++;if(idx<queue.length) load(); else finish()}
+function finish(){
+  $('#eHit').textContent=hits+'/'+queue.length;$('#eShot').textContent=digs;const acc=digs?Math.round(hits/digs*100):0;$('#eAcc').textContent=acc+'%';
+  $('#endTitle').innerHTML=hits===queue.length?'BOTTINO<br>COMPLETO':'FINE<br>DELLA CACCIA';
+  $('#endText').textContent=hits===queue.length?(acc>=80?'Navigatore esperto: il piano cartesiano è la tua mappa!':'Tutti i tesori trovati. Prova a scavare meno buche!'):'Ripassa la dispensa “Assi e punti” e riparti: ogni tesoro è un esercizio d’esame.';
+  $('#end').hidden=false;menu(true);window.scrollTo(0,0);
+}
+function home(){menu(true);cur=null;queue=[];$('#end').hidden=true;$('#start').hidden=false;hud()}
+$('#modes').innerHTML=`<button class="camp" data-mode="camp"><b>★</b><span>CAMPAGNA COMPLETA<em>12 mappe, dalle coordinate all’area</em></span></button>`+LEVELS.map(l=>`<button data-mode="${l.n}"><b>${l.n}</b><span>${l.name}<em>${l.desc}</em></span></button>`).join('');
+$$('[data-mode]').forEach(b=>b.onclick=()=>{audio();begin(b.dataset.mode)});
+$('#dig').onclick=dig;$('#next').onclick=next;$('#sol').onclick=showSol;$('#again').onclick=home;$('#home').onclick=home;
+$('#code').onkeydown=e=>{if(e.key==='Enter')dig()};
+$('#audio').onclick=()=>{sound=!sound;$('#audio').textContent=sound?'AUDIO ON':'AUDIO OFF';$('#audio').setAttribute('aria-checked',sound);if(sound)audio()};
+$('#exit').onclick=()=>{if(window.opener&&!window.opener.closed){window.close();return}if(document.referrer&&document.referrer!==location.href){location.href=document.referrer;return}if(history.length>1){history.back();return}home()};
+addEventListener('resize',resize);resize();hud();
+})();
+</script>
+</body>
+</html>
