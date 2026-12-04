@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cecchino della Retta · Ferraris Arcade</title>
+<script src="mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,P,same,samePt,lin,line}=M3;
+const nice=v=>[1,2,3,4].some(d=>Math.abs(Math.round(v*d)-v*d)<1e-9);
+const inR=p=>p.x>=-7&&p.x<=7&&p.y>=-5&&p.y<=5;
+const rp=()=>({x:ri(-7,7),y:ri(-5,5)});
+const LINE_FIELDS=[{k:'m',label:'m',step:1/2},{k:'q',label:'q'}];
+const pv=v=>'y = '+M3.pv([[v.m,'x','m'],[v.q,'','q']]);
+const impl=(a,b,c)=>lin([[a,'x'],[b,'y'],[c,'']])+' = 0';
+// disegno comune: il laser dell'utente
+function laser(api,t,last){api.line(t.m,t.q,last?'#ff9f43':'#ff9f4355',last?3:2,last?null:[6,5],last)}
+function hitInfo(pts,v,names){
+  return pts.map((p,i)=>{const y=v.m*p.x+v.q;if(same(y,p.y))return `✔ ${names[i]} colpito`;return `per x = ${fr(p.x)} il laser passa a quota ${fr(y)}, ${names[i]} è a quota ${fr(p.y)}`}).join(' · ');
+}
+const LV=[
+{name:'RETTA PER DUE PUNTI',desc:'trova m e q del laser che colpisce A e B',gen(){
+  const A=rp(),B=rp();if(A.x===B.x||samePt(A,B)) return null;
+  const m=(B.y-A.y)/(B.x-A.x),q=A.y-m*A.x;if(!nice(m)||!nice(q)||Math.abs(q)>8) return null;
+  return {mode:'fields',fields:LINE_FIELDS,sol:{m,q},preview:pv,
+   text:`Spara un laser che colpisca entrambi i bersagli A${P(A)} e B${P(B)}.`,
+   formula:'m = (y₂ − y₁)/(x₂ − x₁) · y − y₁ = m(x − x₁)',
+   hint:'Calcola prima il coefficiente angolare m con la formula; poi metti m e le coordinate di A nel fascio y − y₁ = m(x − x₁) e ricava q.',
+   steps:[`m = (${fr(B.y)} − (${fr(A.y)}))/(${fr(B.x)} − (${fr(A.x)})) = ${fr(m)}`,`y − (${fr(A.y)}) = ${fr(m)}(x − (${fr(A.x)}))`,`${line(m,q)}`],
+   check:v=>({ok:same(v.m,m)&&same(v.q,q),why:hitInfo([A,B],v,['A','B'])}),
+   drawTry:laser,draw:(api,s)=>{api.target(A,'A'+P(A),s.solved);api.target(B,'B'+P(B),s.solved)},
+   drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),boomAt:()=>[A,B]};
+}},
+{name:'FORME DELLA RETTA',desc:'dalla forma implicita o segmentaria alla esplicita',gen(){
+  if(Math.random()<.6){
+    const a=ri(-5,5),b=pick([-4,-3,-2,-1,1,2,3,4]),c=ri(-8,8);if(!a&&!c) return null;if(M3.gcd(M3.gcd(a,b),c)!==1) return null;
+    const m=-a/b,q=-c/b;if(!nice(m)||!nice(q)||Math.abs(q)>5) return null;
+    return {mode:'fields',fields:LINE_FIELDS,sol:{m,q},preview:pv,
+     text:`Il bersaglio è la retta r: <b>${impl(a,b,c)}</b>. Sovrapponi il laser scrivendola in forma esplicita.`,
+     formula:'ax + by + c = 0 → m = −a/b · q = −c/b',
+     hint:'Isola y: porta ax e c dall’altra parte cambiando segno, poi dividi tutto per b (attento al segno di b!).',
+     steps:[`${lin([[b,'y']])} = ${lin([[-a,'x'],[-c,'']])}`,`m = −a/b = ${fr(m)}, q = −c/b = ${fr(q)}`,line(m,q)],
+     check:v=>({ok:same(v.m,m)&&same(v.q,q),why:same(v.m,-m)&&same(v.q,-q)?'Hai sbagliato i segni: m = −a/b e q = −c/b.':(same(v.m,-b/a)?'Hai invertito la frazione: m = −a/b, non −b/a.':'')}),
+     drawTry:laser,drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),okMsg:()=>'🎯 Laser sovrapposto a r!'};
+  }
+  const p=pick([-6,-4,-3,-2,2,3,4,6]),qq=pick([-5,-4,-3,-2,2,3,4,5]);const m=-qq/p,q=qq;if(!nice(m)) return null;
+  return {mode:'fields',fields:LINE_FIELDS,sol:{m,q},preview:pv,
+   text:`Il bersaglio è la retta in forma segmentaria <b>x/${p<0?'('+fr(p)+')':p} + y/${qq<0?'('+fr(qq)+')':qq} = 1</b>. Scrivila in forma esplicita.`,
+   formula:'x/p + y/q = 1: incontra l’asse x in p e l’asse y in q',
+   hint:'La retta passa per (p; 0) e (0; q): q è già l’ordinata all’origine, e m = −q/p.',
+   steps:[`passa per (${fr(p)}; 0) e (0; ${fr(qq)})`,`m = (${fr(qq)} − 0)/(0 − (${fr(p)})) = ${fr(m)}`,line(m,q)],
+   drawTry:laser,draw:(api,s)=>{api.dot({x:p,y:0},'#52dcff');api.dot({x:0,y:qq},'#52dcff')},drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),okMsg:()=>'🎯 Laser sovrapposto alla retta!'};
+}},
+{name:'PARALLELE E PERPENDICOLARI',desc:'il laser per P parallelo o perpendicolare a r',gen(){
+  const m0=pick([-3,-2,-1,-1/2,1/2,1,2,3,2/3,-2/3,3/2]),q0=ri(-3,3);const Pp=rp();if(same(m0*Pp.x+q0,Pp.y)) return null;
+  const per=Math.random()<.55;const m=per?-1/m0:m0,q=Pp.y-m*Pp.x;if(!nice(q)||Math.abs(q)>9) return null;
+  return {mode:'fields',fields:LINE_FIELDS,sol:{m,q},preview:pv,
+   text:`Spara dal bersaglio P${P(Pp)} un laser <b>${per?'perpendicolare':'parallelo'}</b> alla retta r: ${line(m0,q0)}.`,
+   formula:per?'perpendicolari: m₁ · m₂ = −1 (antireciproci)':'parallele: stesso coefficiente angolare',
+   hint:per?'Il coefficiente angolare della perpendicolare è l’antireciproco: capovolgi la frazione e cambia segno. Poi usa y − y₀ = m(x − x₀) con P.':'Il laser parallelo ha lo stesso m di r. Poi usa y − y₀ = m(x − x₀) con le coordinate di P per trovare q.',
+   steps:[`m<sub>r</sub> = ${fr(m0)} → m = ${fr(m)}`,`y − (${fr(Pp.y)}) = ${fr(m)}(x − (${fr(Pp.x)}))`,line(m,q)],
+   check:v=>{const ok=same(v.m,m)&&same(v.q,q);let why='';if(!ok){if(!same(v.m,m))why=per?(same(v.m,1/m0)?'Hai fatto il reciproco ma non hai cambiato segno!':same(v.m,-m0)?'Hai cambiato segno ma non hai capovolto la frazione!':`Il tuo laser ha m = ${fr(v.m)}: non è perpendicolare a r.`):`Il tuo laser ha m = ${fr(v.m)}, ma r ha m = ${fr(m0)}.`;else why=`La direzione è giusta, ma il laser non passa per P: per x = ${fr(Pp.x)} è a quota ${fr(v.m*Pp.x+v.q)}.`}return {ok,why}},
+   drawTry:laser,draw:(api,s)=>{api.line(m0,q0,'#ff3df2',3,null,true);api.text('r',-7.6,m0*-7.6+q0+.4,'#ff3df2');api.target(Pp,'P'+P(Pp),s.solved)},
+   drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),boomAt:()=>Pp};
+}},
+{name:'ASSE DEL SEGMENTO',desc:'perpendicolare ad AB nel punto medio',gen(){
+  const A=rp(),B=rp();if(A.x===B.x||A.y===B.y) return null;if((A.x+B.x)%2||(A.y+B.y)%2) return null;
+  const Mm={x:(A.x+B.x)/2,y:(A.y+B.y)/2},mAB=(B.y-A.y)/(B.x-A.x),m=-1/mAB,q=Mm.y-m*Mm.x;if(!nice(m)||!nice(q)||Math.abs(q)>8) return null;
+  return {mode:'fields',fields:LINE_FIELDS,sol:{m,q},preview:pv,
+   text:`Taglia il segmento A${P(A)} B${P(B)} lungo il suo <b>asse</b>: il laser deve passare per il punto medio ed essere perpendicolare ad AB.`,
+   formula:'M punto medio · m<sub>asse</sub> = −1/m<sub>AB</sub>',
+   hint:'1) Calcola il punto medio M di AB. 2) Calcola m<sub>AB</sub> e prendi l’antireciproco. 3) Metti tutto in y − y<sub>M</sub> = m(x − x<sub>M</sub>).',
+   steps:[`M${P(Mm)}`,`m<sub>AB</sub> = ${fr(mAB)} → m<sub>asse</sub> = ${fr(m)}`,line(m,q)],
+   check:v=>{const ok=same(v.m,m)&&same(v.q,q);if(ok)return{ok};const onM=same(v.m*Mm.x+v.q,Mm.y);return{ok,why:!same(v.m,m)?`Il laser non è perpendicolare ad AB (m = ${fr(v.m)}).`:(onM?'':'Il laser è perpendicolare ma non passa per il punto medio di AB.')}},
+   drawTry:laser,draw:(api,s)=>{api.seg(A.x,A.y,B.x,B.y,'#ffd21c',2,[6,5]);api.dot(A,'#ffd21c','A'+P(A));api.dot(B,'#ffd21c','B'+P(B));if(s.solved)api.dot(Mm,'#5dff9c','M'+P(Mm))},
+   drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),boomAt:()=>Mm};
+}},
+{name:'INTERSEZIONE',desc:'tocca il punto in cui si incontrano due rette',gen(){
+  const C=rp();const m1=pick([-3,-2,-1,-1/2,1/2,1,2,3]),m2=pick([-3,-2,-1,-1/2,1/2,1,2,3]);if(same(m1,m2)) return null;
+  const q1=C.y-m1*C.x,q2=C.y-m2*C.x;if(!nice(q1)||!nice(q2)) return null;
+  // in forma implicita con coefficienti interi
+  const toImp=(m,q)=>{let d=[1,2,3,4].find(d=>same(Math.round(m*d),m*d)&&same(Math.round(q*d),q*d));let a=-m*d,b=d,c=-q*d;if(a<0){a=-a;b=-b;c=-c}return impl(a,b,c)};
+  return {mode:'tap',ans:C,text:`Le rette r: <b>${toImp(m1,q1)}</b> e s: <b>${toImp(m2,q2)}</b> si incrociano in un punto. Toccalo sul piano!`,
+   formula:'metti a sistema le due equazioni',fireLabel:'🎯 SPARA QUI',
+   hint:'Ricava y da entrambe le equazioni (o usa sostituzione/riduzione), risolvi il sistema: la soluzione (x; y) è il punto d’incontro.',
+   steps:[`r: ${line(m1,q1)}`,`s: ${line(m2,q2)}`,`${lin([[m1,'x'],[q1,'']])} = ${lin([[m2,'x'],[q2,'']])} → x = ${fr(C.x)}, y = ${fr(C.y)}`,`P${P(C)}`],
+   drawSol:api=>{api.line(m1,q1,'#ff3df2',2);api.line(m2,q2,'#52dcff',2);api.dot(C,'#5dff9c','P'+P(C))},
+   check:v=>{const ok=samePt(v.pt,C);if(ok)return{ok};const p=v.pt;const onR=same(m1*p.x+q1,p.y),onS=same(m2*p.x+q2,p.y);return{ok,why:onR?'Questo punto sta su r ma non su s.':onS?'Questo punto sta su s ma non su r.':(samePt(p,{x:C.y,y:C.x})?'Hai scambiato x e y!':'Il punto non sta su nessuna delle due rette.')}}};
+}},
+{name:'DISTANZA PUNTO-RETTA',desc:'quanto è lontano il bersaglio dalla retta?',gen(){
+  const [a,b]=pick([[3,4],[4,3],[3,-4],[4,-3],[6,8],[8,-6],[5,12],[12,5]]);const n=Math.hypot(a,b);
+  const Pp=rp();const d=ri(1,4);const sgn=pick([1,-1]);const c=sgn*d*n-a*Pp.x-b*Pp.y;
+  const m=-a/b,q=-c/b;if(Math.abs(q)>12) return null;
+  return {mode:'fields',fields:[{k:'d',label:'d'}],sol:{d},preview:v=>'d = '+(isNaN(v.d)?'<span>?</span>':'<span>'+fr(v.d)+'</span>'),fireLabel:'📏 MISURA',
+   text:`Quanto dista il bersaglio P${P(Pp)} dalla retta r: <b>${impl(a,b,c)}</b>?`,
+   formula:'d = |a·x₀ + b·y₀ + c| / √(a² + b²)',
+   hint:'Metti le coordinate di P al posto di x e y nel primo membro, prendi il valore assoluto e dividi per √(a² + b²).',
+   steps:[`|${a}·(${fr(Pp.x)}) + ${b}·(${fr(Pp.y)}) + ${fr(c)}| = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}`,`√(${a*a} + ${b*b}) = ${fr(n)}`,`d = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}/${fr(n)} = ${d}`],
+   check:v=>{const num=Math.abs(a*Pp.x+b*Pp.y+c);return{ok:same(v.d,d),why:same(v.d,num)?'Hai dimenticato di dividere per √(a² + b²).':same(v.d,num/(a*a+b*b))?'Hai diviso per a² + b²: serve la radice!':same(v.d,-d)?'La distanza non è mai negativa: valore assoluto!':''}},
+   draw:(api,s)=>{api.line(m,q,'#ff3df2',3,null,true);api.target(Pp,'P'+P(Pp),s.solved)},
+   drawSol:api=>{const t=-(a*Pp.x+b*Pp.y+c)/(n*n);const H={x:Pp.x+a*t,y:Pp.y+b*t};api.seg(Pp.x,Pp.y,H.x,H.y,'#5dff9c',3);api.dot(H,'#5dff9c')},okMsg:v=>`🎯 Esatto: d = ${fr(d)}`};
+}},
+{name:'FASCI DI RETTE',desc:'proprio o improprio? trova il centro',gen(){
+  if(Math.random()<.6){
+    const C={x:ri(-5,5),y:ri(-4,4)};
+    const mk=()=>{const a=ri(-3,3),b=ri(-3,3);if(!a&&!b)return null;return [a,b,-a*C.x-b*C.y]};
+    const r=mk(),s=mk();if(!r||!s||r[0]*s[1]-r[1]*s[0]===0) return null;
+    const term=(p,q,v)=>p&&q?'('+lin([[p,'k'],[q,'']])+')'+v:(p?lin([[p,'k'+v]]):lin([[q,v]]));
+    const ts=[0,1,2].filter(i=>r[i]||s[i]).map(i=>term(r[i],s[i],['x','y',''][i]));
+    const eq=ts.map((t,i)=>i===0?t:(t.startsWith('−')?' − '+t.slice(1):' + '+t)).join('')+' = 0';
+    return {mode:'tap',ans:C,fireLabel:'🎯 SPARA QUI',
+     text:`Il fascio <b>${eq}</b> è un fascio proprio. Tocca il suo <b>centro</b>.`,
+     formula:'k·r + s = 0 · centro = intersezione delle generatrici',
+     hint:'Raccogli il parametro k: k·(…) + (…) = 0. Le due parentesi sono le rette generatrici: mettile a sistema e trovi il centro. (Oppure scegli due valori di k e interseca le due rette ottenute.)',
+     steps:[`k(${impl(r[0],r[1],r[2]).replace(' = 0','')}) + (${impl(s[0],s[1],s[2]).replace(' = 0','')}) = 0`,`generatrici: ${impl(...r)} e ${impl(...s)}`,`centro C${P(C)}`],
+     drawSol:api=>{[r,s].forEach((g,i)=>{if(g[1])api.line(-g[0]/g[1],-g[2]/g[1],i?'#52dcff':'#ff3df2',2);else api.vline(-g[2]/g[0],i?'#52dcff':'#ff3df2',2)});for(let k=-3;k<=3;k++){const a=r[0]*k+s[0],b=r[1]*k+s[1],c=r[2]*k+s[2];if(b)api.line(-a/b,-c/b,'#5dff9c44',1)}api.dot(C,'#5dff9c','C'+P(C))}};
+  }
+  const imp=Math.random()<.5;let eq,mtxt;
+  if(imp){const a=ri(1,4),b=pick([-3,-2,-1,1,2,3]);const p=ri(1,3),q=pick([-2,-1,1,2]),c1=ri(-5,5),c2=ri(-5,5);if(M3.gcd(a,b)!==1||(!c1&&!c2)) return null;
+    const P1=lin([[p,'k'],[q,'']]);eq=`${a===1?'':a}(${P1})x ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}(${P1})y + (${lin([[c1,'k'],[c2,'']])}) = 0`;mtxt=`m = −${a}(${P1})/(${b}(${P1})) = ${fr(-a/b)}: il parametro si semplifica`}
+  else{const a1=ri(1,3),a2=pick([-2,-1,1,2]),b1=pick([-2,-1,1,2]),b2=ri(1,3),c=ri(-5,5);if(a1*b2-a2*b1===0) return null;
+    eq=`(${lin([[a1,'k'],[a2,'']])})x + (${lin([[b1,'k'],[b2,'']])})y ${c<0?'−':'+'} ${Math.abs(c)} = 0`;mtxt=`m = −(${lin([[a1,'k'],[a2,'']])})/(${lin([[b1,'k'],[b2,'']])}): dipende da k`}
+  return {mode:'choice',choices:['Fascio PROPRIO<br><small>rette per un punto</small>','Fascio IMPROPRIO<br><small>rette parallele</small>'],ans:imp?1:0,
+   text:`Che tipo di fascio è <b>${eq}</b>?`,formula:'calcola m = −a/b: se contiene k è proprio, se k si semplifica è improprio',
+   hint:'Scrivi m = −(coefficiente di x)/(coefficiente di y). Se il parametro k resta, le rette hanno direzioni diverse (fascio proprio); se si semplifica, hanno tutte lo stesso m (fascio improprio).',
+   steps:[mtxt,imp?'stesso m per ogni k → fascio improprio':'m cambia con k → fascio proprio'],okMsg:()=>'🎯 Esatto! '+(imp?'Fascio improprio.':'Fascio proprio.')};
+}}
+];
+Mat3Game({title:'CECCHINO<br>DELLA RETTA',levels:LV,view:{x0:-8,x1:8,y0:-6,y1:6},
+ intro:`<p>Sei un cecchino col laser: ogni colpo è una retta <b>y = mx + q</b>. Calcola, inserisci m e q (anche frazioni, es. −1/2) e spara.</p><p><small>In alcune missioni devi toccare un punto sul piano o scegliere la risposta giusta. Se sbagli vedi il tuo laser e un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🔫 SPARA!',miss:'Mancato!'},
+ endBest:'Mira laser infallibile: la retta non ha segreti per te!',endGood:'Tutti i bersagli colpiti. Prova a usare meno colpi!',endRetry:'Ripassa la dispensa sulla retta e riprova: ogni bersaglio è un esercizio d’esame.'});
+})();
+</script></body></html>

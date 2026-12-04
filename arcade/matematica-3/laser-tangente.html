@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laser Tangente · Ferraris Arcade</title>
+<script src="mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,P,same,samePt,lin,line}=M3;
+const ceq=(a,b,c)=>lin([[1,'x²'],[1,'y²'],[a,'x'],[b,'y'],[c,'']])+' = 0';
+const fromCR=(al,be,r)=>({a:-2*al,b:-2*be,c:al*al+be*be-r*r});
+const nice=v=>[1,2,3,4].some(d=>Math.abs(Math.round(v*d)-v*d)<1e-9);
+const OFF=[[5,0],[-5,0],[0,5],[0,-5],[3,4],[3,-4],[-3,4],[-3,-4],[4,3],[4,-3],[-4,3],[-4,-3]];
+const ring=(api,t,last)=>api.circle(t.al,t.be,t.r,last?'#ff9f43':'#ff9f4355',last?3:2,last?null:[6,5],last);
+const LV=[
+{name:'CENTRO E RAGGIO',desc:'leggi centro e raggio dall’equazione',gen(){
+  const al=ri(-5,5),be=ri(-3,3),r=ri(1,4);const {a,b,c}=fromCR(al,be,r);
+  return {mode:'fields',fields:[{k:'al',label:'α'},{k:'be',label:'β'},{k:'r',label:'r'}],sol:{al,be,r},
+   preview:v=>`C(${isNaN(v.al)?'<span>α</span>':fr(v.al)}; ${isNaN(v.be)?'<span>β</span>':fr(v.be)}) · r = ${isNaN(v.r)?'<span>?</span>':fr(v.r)}`,fireLabel:'🎯 PROIETTA',
+   text:`Il bersaglio è la circonferenza <b>${ceq(a,b,c)}</b>. Trova centro e raggio per centrarla con l’anello laser.`,
+   formula:'α = −a/2 · β = −b/2 · r = √(α² + β² − c)',
+   hint:'Il centro ha coordinate opposte alla metà dei coefficienti di x e di y. Poi r = √(α² + β² − c).',
+   steps:[`α = −(${fr(a)})/2 = ${fr(al)}, β = −(${fr(b)})/2 = ${fr(be)}`,`r = √(${fr(al*al)} + ${fr(be*be)} − (${fr(c)})) = √${fr(r*r)} = ${r}`],
+   check:v=>{const ok=same(v.al,al)&&same(v.be,be)&&same(v.r,r);if(ok)return{ok};return{ok,why:(same(v.al,-al)&&same(v.be,-be)&&(al||be))?'Segni del centro sbagliati: α = −a/2 e β = −b/2.':(same(v.al,al)&&same(v.be,be)?(same(v.r,r*r)?'Hai dimenticato la radice quadrata nel raggio!':'Centro giusto, raggio sbagliato.'):'')}},
+   drawTry:(api,t,l)=>{ring(api,t,l);api.dot({x:t.al,y:t.be},l?'#ff9f43':'#ff9f4355')},drawSol:api=>{api.circle(al,be,r,'#5dff9c',3,null,true);api.dot({x:al,y:be},'#5dff9c','C'+P({x:al,y:be}))},boomAt:()=>({x:al,y:be})};
+}},
+{name:'SCRIVI L’EQUAZIONE',desc:'centro e un punto: trova a, b, c',gen(){
+  const al=ri(-4,4),be=ri(-3,3);const [dx,dy]=pick(OFF.concat([[0,2],[2,0],[0,-3],[-3,0],[0,4],[4,0]]));const r=Math.hypot(dx,dy);const Pp={x:al+dx,y:be+dy};
+  if(Math.abs(Pp.x)>8.5||Math.abs(Pp.y)>6.5||Math.abs(al)+r>9||Math.abs(be)+r>7.5) return null;
+  const {a,b,c}=fromCR(al,be,r);
+  return {mode:'fields',fields:[{k:'a',label:'a'},{k:'b',label:'b'},{k:'c',label:'c'}],sol:{a,b,c},preview:v=>M3.pv([[1,'x²'],[1,'y²'],[v.a,'x','a'],[v.b,'y','b'],[v.c,'','c']],0),fireLabel:'🎯 PROIETTA',
+   text:`Scrivi l’equazione x² + y² + ax + by + c = 0 della circonferenza di centro C${P({x:al,y:be})} che passa per P${P(Pp)}.`,
+   formula:'r = CP · (x − α)² + (y − β)² = r²',
+   hint:'Il raggio è la distanza CP. Poi scrivi (x − α)² + (y − β)² = r², sviluppa i quadrati e porta tutto al primo membro. Oppure: a = −2α, b = −2β, c = α² + β² − r².',
+   steps:[`r = CP = √(${fr(dx*dx)} + ${fr(dy*dy)}) = ${fr(r)}`,`(x − (${fr(al)}))² + (y − (${fr(be)}))² = ${fr(r*r)}`,ceq(a,b,c)],
+   check:v=>{const ok=same(v.a,a)&&same(v.b,b)&&same(v.c,c);if(ok)return{ok};return{ok,why:same(v.a,2*al)&&same(v.b,2*be)&&(al||be)?'Attenzione ai segni: a = −2α e b = −2β.':(same(v.a,a)&&same(v.b,b)?(same(v.c,al*al+be*be+r*r)?'In c il raggio va sottratto: c = α² + β² − r².':'a e b giusti, controlla c.'):'')}},
+   drawTry:(api,t,l)=>{const al2=-t.a/2,be2=-t.b/2,rr=al2*al2+be2*be2-t.c;if(rr>0)api.circle(al2,be2,Math.sqrt(rr),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   draw:(api,s)=>{api.dot({x:al,y:be},'#52dcff','C'+P({x:al,y:be}));api.target(Pp,'P'+P(Pp),s.solved)},drawSol:api=>api.circle(al,be,r,'#5dff9c',3,null,true),boomAt:()=>Pp};
+}},
+{name:'PER TRE PUNTI',desc:'la circonferenza che colpisce tre bersagli',gen(){
+  const al=ri(-3,3),be=ri(-2,2),r=5;const ch=M3.shuffle(OFF).slice(0,3);const pts=ch.map(([dx,dy])=>({x:al+dx,y:be+dy}));
+  if(pts.some(p=>Math.abs(p.x)>8.5||Math.abs(p.y)>6.5)) return null;
+  const {a,b,c}=fromCR(al,be,r);const L=['A','B','C'];
+  return {mode:'fields',fields:[{k:'a',label:'a'},{k:'b',label:'b'},{k:'c',label:'c'}],sol:{a,b,c},preview:v=>M3.pv([[1,'x²'],[1,'y²'],[v.a,'x','a'],[v.b,'y','b'],[v.c,'','c']],0),fireLabel:'🎯 PROIETTA',
+   text:`Trova la circonferenza x² + y² + ax + by + c = 0 che passa per ${pts.map((p,i)=>L[i]+P(p)).join(', ')}.`,
+   formula:'sostituisci i tre punti → sistema in a, b, c',
+   hint:'Sostituisci uno alla volta i tre punti in x² + y² + ax + by + c = 0: ottieni tre equazioni lineari in a, b, c. Sottrai le equazioni a due a due per eliminare c.',
+   steps:pts.map((p,i)=>`${L[i]}: ${fr(p.x*p.x+p.y*p.y)} + ${lin([[p.x,'a'],[p.y,'b'],[1,'c']])} = 0`).concat([ceq(a,b,c)]),
+   check:v=>{const ok=same(v.a,a)&&same(v.b,b)&&same(v.c,c);if(ok)return{ok};return{ok,why:pts.map((p,i)=>{const f=p.x*p.x+p.y*p.y+v.a*p.x+v.b*p.y+v.c;return same(f,0)?'✔ '+L[i]:'✘ '+L[i]}).join(' · ')}},
+   drawTry:(api,t,l)=>{const al2=-t.a/2,be2=-t.b/2,rr=al2*al2+be2*be2-t.c;if(rr>0)api.circle(al2,be2,Math.sqrt(rr),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   draw:(api,s)=>pts.forEach((p,i)=>api.target(p,L[i]+P(p),s.solved)),drawSol:api=>api.circle(al,be,r,'#5dff9c',3,null,true),boomAt:()=>pts};
+}},
+{name:'RETTA E CIRCONFERENZA',desc:'secante, tangente o esterna?',gen(){
+  const al=ri(-3,3),be=ri(-2,2),r=ri(2,4);const [na,nb]=pick([[3,4],[4,3],[3,-4],[4,-3],[0,1],[1,0]]);const n=Math.hypot(na,nb);
+  const kind=ri(0,2);const d=kind===0?r-2/5:kind===1?r:r+2/5;const sg=pick([1,-1]);const c=sg*d*n-na*al-nb*be;
+  if(!same(Math.round(c),c)) return null;const {a,b,c:cc}=fromCR(al,be,r);
+  const leq=lin([[na,'x'],[nb,'y'],[c,'']])+' = 0';
+  return {mode:'choice',choices:['SECANTE<br><small>due punti</small>','TANGENTE<br><small>un punto</small>','ESTERNA<br><small>nessun punto</small>'],ans:kind,
+   text:`Il raggio laser r: <b>${leq}</b> e lo specchio <b>${ceq(a,b,cc)}</b>: come si trovano?`,
+   formula:'d(C, r) < raggio: secante · = raggio: tangente · > raggio: esterna',
+   hint:'Trova centro e raggio della circonferenza, poi calcola la distanza del centro dalla retta e confrontala con il raggio (oppure metti a sistema e guarda il segno di Δ).',
+   steps:[`C${P({x:al,y:be})}, raggio = ${r}`,`d = |${na}·(${fr(al)}) + ${nb}·(${fr(be)}) + (${fr(c)})| / ${fr(n)} = ${fr(d)}`,`${fr(d)} ${kind===0?'<':kind===1?'=':'>'} ${r} → ${['secante','tangente','esterna'][kind]}`],
+   draw:(api,s)=>{api.circle(al,be,r,'#52dcff',3,null,true);if(nb)api.line(-na/nb,-c/nb,'#ff3df2',3,null,true);else api.vline(-c/na,'#ff3df2',3)},
+   okMsg:()=>'🎯 Esatto! Retta '+['secante','tangente','esterna'][kind]+'.'};
+}},
+{name:'LASER TANGENTE',desc:'il laser deve sfiorare lo specchio',gen(){
+  const opt=pick([[0,1,null],[3/4,4,4],[-3/4,4,4],[4/3,3,3],[-4/3,3,3]]);const m=opt[0];
+  let al,be,r;if(m===0){al=ri(-4,4);be=ri(-3,1);r=ri(2,4)}else{al=pick([-1,0,1])*opt[2];be=ri(-2,1);r=opt[1]}
+  const q=be-m*al+r*Math.sqrt(1+m*m);if(!nice(q)||q>9) return null;const {a,b,c}=fromCR(al,be,r);
+  return {mode:'fields',fields:[{k:'q',label:'q'}],sol:{q},preview:v=>'y = '+M3.pv([[m,'x'],[v.q,'','q']]),fireLabel:'🔫 SPARA!',
+   text:`Lo specchio è <b>${ceq(a,b,c)}</b>. Spara il laser <b>y = ${m?lin([[m,'x']])+' + q':'q'}</b> in modo che lo sfiori dall’alto (è la tangente più in alto).`,
+   formula:'tangente ⇔ distanza centro-retta = r  (oppure Δ = 0)',
+   hint:'Trova centro C e raggio. Imponi che la distanza di C dalla retta y = mx + q sia uguale al raggio: |mα − β + q|/√(m² + 1) = r. Delle due soluzioni prendi la q maggiore.',
+   steps:[`C${P({x:al,y:be})}, r = ${r}`,`|${fr(m)}·(${fr(al)}) − (${fr(be)}) + q| / √(${fr(m*m)} + 1) = ${r}`,`q = ${fr(q)} (l’altra tangente è q = ${fr(q-2*r*Math.sqrt(1+m*m))})`],
+   check:v=>{const d=Math.abs(m*al-be+v.q)/Math.sqrt(1+m*m);const ok=same(v.q,q);if(ok)return{ok};
+     return{ok,why:same(d,r)?'Questa è la tangente più in basso: serve quella più in alto!':d<r?'Il laser attraversa lo specchio (retta secante): distanza < raggio.':'Il laser non tocca lo specchio (retta esterna): distanza > raggio.'}},
+   drawTry:(api,t,l)=>api.line(m,t.q,l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l),draw:api=>api.circle(al,be,r,'#52dcff',3,null,true),
+   drawSol:api=>{api.line(m,q,'#5dff9c',3,null,true);const k=1/Math.sqrt(1+m*m);api.dot({x:al-m*r*k,y:be+r*k},'#5dff9c')},boomAt:()=>{const k=1/Math.sqrt(1+m*m);return {x:al-m*r*k,y:be+r*k}},boom:'✨'};
+}},
+{name:'DUE CIRCONFERENZE',desc:'riconosci la posizione reciproca',gen(){
+  const K=['ESTERNE','TANGENTI ESTERNE','SECANTI','TANGENTI INTERNE','INTERNE','CONCENTRICHE'];const kind=ri(0,5);
+  const [dx,dy]=kind===5?[0,0]:pick([[5,0],[0,5],[3,4],[4,3],[-3,4],[4,0],[0,4],[3,0],[6,0],[0,6],[-4,3]]);const d=Math.hypot(dx,dy);
+  let R,r;
+  if(kind===0){r=ri(1,2);R=d-r-ri(1,2)}else if(kind===1){r=ri(1,3);R=d-r}else if(kind===2){r=ri(2,3);R=d-r+ri(1,2)}else if(kind===3){r=ri(1,2);R=d+r}else if(kind===4){r=1;R=d+r+ri(1,2)}else{r=ri(1,3);R=r+ri(1,3)}
+  if(R<1||r<1) return null;const cls=d===0?5:d>R+r?0:d===R+r?1:d>Math.abs(R-r)?2:d===Math.abs(R-r)?3:4;if(cls!==kind) return null;
+  const C1={x:ri(-3,1),y:ri(-2,1)},C2={x:C1.x+dx,y:C1.y+dy};if(Math.abs(C2.x)>7||Math.abs(C2.y)>5||Math.abs(C1.x)+R>11||Math.abs(C1.y)+R>9) return null;
+  const e1=fromCR(C1.x,C1.y,R),e2=fromCR(C2.x,C2.y,r);
+  const rel=[`d > R + r`,`d = R + r`,`R − r < d < R + r`,`d = R − r`,`d < R − r`,`d = 0`][kind];
+  return {mode:'choice',choices:K.map(k=>k),ans:kind,
+   text:`Come sono tra loro γ₁: <b>${ceq(e1.a,e1.b,e1.c)}</b> e γ₂: <b>${ceq(e2.a,e2.b,e2.c)}</b>?`,
+   formula:'confronta la distanza dei centri d = C₁C₂ con R + r e R − r',
+   hint:'Trova centro e raggio di entrambe, calcola la distanza tra i centri e confrontala con la somma e la differenza dei raggi.',
+   steps:[`C₁${P(C1)}, R = ${R} · C₂${P(C2)}, r = ${r}`,`d = C₁C₂ = ${fr(d)}, R + r = ${R+r}, |R − r| = ${Math.abs(R-r)}`,`${rel} → ${K[kind].toLowerCase()}`],
+   drawSol:api=>{api.circle(C1.x,C1.y,R,'#52dcff',3,null,true);api.circle(C2.x,C2.y,r,'#ff3df2',3,null,true);api.dot(C1,'#52dcff');api.dot(C2,'#ff3df2')},okMsg:()=>'🎯 Esatto: circonferenze '+K[kind].toLowerCase()+'!'};
+}},
+{name:'ASSE RADICALE',desc:'la retta che unisce i punti comuni',gen(){
+  const C1={x:ri(-4,0),y:ri(-3,1)},C2={x:ri(0,4),y:ri(-1,3)},R=ri(2,4),r=ri(2,4);const d=Math.hypot(C2.x-C1.x,C2.y-C1.y);if(d<1||C1.y===C2.y) return null;
+  const e1=fromCR(C1.x,C1.y,R),e2=fromCR(C2.x,C2.y,r);const A=e1.a-e2.a,B=e1.b-e2.b,C=e1.c-e2.c;const m=-A/B,q=-C/B;if(!nice(m)||!nice(q)||Math.abs(q)>8) return null;
+  const sec=d<R+r&&d>Math.abs(R-r);
+  return {mode:'fields',fields:[{k:'m',label:'m',step:1/2},{k:'q',label:'q'}],sol:{m,q},preview:v=>'y = '+M3.pv([[v.m,'x','m'],[v.q,'','q']]),fireLabel:'🔫 SPARA!',
+   text:`Spara il laser lungo l’<b>asse radicale</b> di γ₁: ${ceq(e1.a,e1.b,e1.c)} e γ₂: ${ceq(e2.a,e2.b,e2.c)}. Scrivilo come y = mx + q.`,
+   formula:'asse radicale: sottrai membro a membro le due equazioni',
+   hint:'Sottrai le due equazioni: x² e y² si eliminano e resta una retta. Poi ricava y. L’asse radicale è perpendicolare al segmento che unisce i centri.',
+   steps:[`(${fr(e1.a)} − (${fr(e2.a)}))x + (${fr(e1.b)} − (${fr(e2.b)}))y + (${fr(e1.c)} − (${fr(e2.c)})) = 0`,`${lin([[A,'x'],[B,'y'],[C,'']])} = 0`,line(m,q)],
+   check:v=>{const ok=same(v.m,m)&&same(v.q,q);return{ok,why:ok?'':(same(v.m,m)?'La direzione è giusta (perpendicolare a C₁C₂), controlla q.':'L’asse radicale è perpendicolare al segmento C₁C₂: controlla m.')}},
+   drawTry:(api,t,l)=>api.line(t.m,t.q,l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l),
+   draw:api=>{api.circle(C1.x,C1.y,R,'#52dcff',2.5,null,true);api.circle(C2.x,C2.y,r,'#ff3df2',2.5,null,true);api.dot(C1,'#52dcff','C₁');api.dot(C2,'#ff3df2','C₂')},
+   drawSol:api=>api.line(m,q,'#5dff9c',3,null,true),after:sec?'Le circonferenze sono secanti: l’asse radicale passa per i loro due punti d’intersezione.':'',okMsg:()=>'🎯 Asse radicale centrato!'};
+}}
+];
+Mat3Game({title:'LASER<br>TANGENTE',levels:LV,view:{x0:-9,x1:9,y0:-7,y1:7},boom:'✨',
+ intro:`<p>Nel laboratorio di ottica gli specchi sono <b>circonferenze</b>: leggi le equazioni, trova centri e raggi e guida il laser.</p><p><small>Scrivi i numeri (anche frazioni come 5/4 o radici come 2√3), oppure scegli la risposta giusta. Se sbagli vedi il tuo tentativo e un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🔫 SPARA!',miss:'Mancato!',ok:'🎯 CENTRATO!'},
+ endBest:'Ottica perfetta: la circonferenza non ha segreti per te!',endGood:'Tutti gli specchi colpiti. Prova a usare meno colpi!',endRetry:'Ripassa la dispensa sulla circonferenza e riprova: ogni missione è un esercizio d’esame.'});
+})();
+</script></body></html>

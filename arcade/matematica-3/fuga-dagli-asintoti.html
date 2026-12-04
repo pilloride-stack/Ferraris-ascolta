@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuga dagli Asintoti · Ferraris Arcade</title>
+<script src="mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,P,same,samePt,lin}=M3;
+const PAIRS=[[3,4],[4,3],[6,8],[8,6],[2,2],[3,6],[2,4],[4,2],[1,2],[2,3],[3,3],[4,4],[3,2],[5,5],[6,3]];
+const INT=[[3,4,5],[4,3,5],[6,8,10],[8,6,10]];
+const heq=(A,B,vert)=>`x²/${fr(A)} − y²/${fr(B)} = ${vert?'−1':'1'}`;
+const hyp=(api,a,b,vert,col,w,dash,glow)=>api.hyper(0,0,a,b,vert,col,w,dash,glow);
+const LV=[
+{name:'LEGGI L’IPERBOLE',desc:'semiassi e semidistanza focale',gen(){
+  const [a,b]=pick(PAIRS);const vert=Math.random()<.35;const c=Math.sqrt(a*a+b*b);
+  return {mode:'fields',fields:[{k:'a',label:'a'},{k:'b',label:'b'},{k:'c',label:'c'}],sol:{a,b,c},fireLabel:'🛸 SCANSIONA',
+   preview:v=>`x²/${isNaN(v.a)?'<span>a</span>':fr(v.a)}² − y²/${isNaN(v.b)?'<span>b</span>':fr(v.b)}² = ${vert?'−1':'1'}`,
+   text:`La rotta della nave è l’iperbole <b>${heq(a*a,b*b,vert)}</b>. Trova a, b e la semidistanza focale c.`,
+   formula:'c² = a² + b² (sempre, in entrambi i casi)',
+   hint:'a e b sono le radici dei denominatori (a sotto x², b sotto y²). Nell’iperbole c² = a² + b²: si SOMMANO i quadrati.',
+   steps:[`a = √${a*a} = ${a}, b = √${b*b} = ${b}`,`c² = ${a*a} + ${b*b} = ${a*a+b*b}`,`c = ${fr(c)}`],
+   check:v=>{const ok=same(v.a,a)&&same(v.b,b)&&same(v.c,c);if(ok)return{ok};return{ok,why:same(v.a,a*a)||same(v.b,b*b)?'a e b sono le RADICI dei denominatori!':same(v.a,b)&&same(v.b,a)&&a!==b?'Hai scambiato a e b: a sta sotto x², b sotto y².':(same(v.a,a)&&same(v.b,b)?(same(v.c,Math.sqrt(Math.abs(a*a-b*b)))?'Nell’iperbole c² = a² + b²: la differenza vale per l’ellisse!':same(v.c,c*c)?'Hai dimenticato la radice: quello è c².':'a e b giusti, controlla c.'):'')}},
+   drawTry:(api,t,l)=>{if(t.a>0&&t.b>0)hyp(api,t.a,t.b,vert,l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   drawSol:api=>{hyp(api,a,b,vert,'#5dff9c',3,null,true);[1,-1].forEach(s=>api.dot(vert?{x:0,y:s*c}:{x:s*c,y:0},'#ffd21c'))},
+   after:vert?'Con = −1 i fuochi sono sull’asse y: F(0; ±c), e = c/b.':'Con = 1 i fuochi sono sull’asse x: F(±c; 0), e = c/a.',okMsg:()=>'🛸 Rotta agganciata!'};
+}},
+{name:'TRACCIA GLI ASINTOTI',desc:'la nave fugge lungo gli asintoti',gen(){
+  const [a,b]=pick(PAIRS);const vert=Math.random()<.35;const m=b/a;
+  return {mode:'fields',fields:[{k:'m',label:'m',step:1/2}],sol:{m},fireLabel:'🛸 FUGGI!',preview:v=>'y = ±'+(isNaN(v.m)?'<span>m</span>':'<span>'+fr(v.m)+'</span>')+'x',
+   text:`La nave percorre <b>${heq(a*a,b*b,vert)}</b> e scappa lungo gli asintoti <b>y = ±mx</b>. Trova m (positivo).`,
+   formula:'asintoti: y = ±(b/a)x',
+   hint:'Gli asintoti sono y = ±(b/a)x, sia con = 1 sia con = −1. Attenzione: b è la radice del denominatore di y², a quella del denominatore di x².',
+   steps:[`a = ${a}, b = ${b}`,`m = b/a = ${fr(m)}`,`asintoti: y = ±${fr(m)}x`],
+   check:v=>{const ok=same(v.m,m);return{ok,why:ok?'':same(v.m,a/b)?'Hai capovolto la frazione: m = b/a!':same(v.m,b*b/(a*a))?'Usa i semiassi, non i loro quadrati: m = b/a.':v.m<0?'Scrivi il valore positivo: gli asintoti sono y = ±mx.':''}},
+   drawTry:(api,t,l)=>{[1,-1].forEach(s=>api.line(s*t.m,0,l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l))},
+   draw:(api,s)=>{hyp(api,a,b,vert,'#52dcff',3,null,true);if(!s.solved){const t=1.2;api.emoji('🛸',vert?{x:a*Math.sinh(t),y:b*Math.cosh(t)}:{x:a*Math.cosh(t),y:b*Math.sinh(t)},24)}},
+   drawSol:api=>{[1,-1].forEach(s=>api.line(s*m,0,'#5dff9c',3,null,true));api.emoji('🛸',{x:9,y:9*m>8?8:9*m},26)},okMsg:()=>`🛸 Fuga riuscita lungo y = ±${fr(m)}x!`,boomAt:()=>({x:Math.min(9,8/m),y:Math.min(9*m,8)}),boom:'🛸'};
+}},
+{name:'TROVA IL FUOCO',desc:'tocca il fuoco della rotta',gen(){
+  let [a,b,c]=pick(INT);const vert=Math.random()<.4;if(vert&&c>8) return null;
+  const F=vert?{x:0,y:c}:{x:c,y:0};
+  return {mode:'tap',ans:F,fireLabel:'⭐ FUOCO QUI',
+   text:`La rotta è <b>${heq(a*a,b*b,vert)}</b>. Tocca il fuoco ${vert?'con ordinata positiva':'con ascissa positiva'}.`,
+   formula:vert?'= −1: fuochi sull’asse y, F(0; ±c) · c² = a² + b²':'= 1: fuochi sull’asse x, F(±c; 0) · c² = a² + b²',
+   hint:'Se il secondo membro è 1 i fuochi sono sull’asse x, se è −1 sull’asse y. Poi c = √(a² + b²).',
+   steps:[`${vert?'= −1: asse y':'= 1: asse x'}`,`c = √(${a*a} + ${b*b}) = ${c}`,`F${P(F)}`],
+   check:v=>{const p=v.pt,ok=samePt(p,F);if(ok)return{ok};return{ok,why:samePt(p,{x:F.y,y:F.x})?'Asse sbagliato: guarda il segno del secondo membro!':samePt(p,vert?{x:0,y:b}:{x:a,y:0})?'Quello è il vertice: nell’iperbole il fuoco è più lontano (c > a).':samePt(p,vert?{x:0,y:Math.sqrt(Math.abs(b*b-a*a))}:{x:Math.sqrt(Math.abs(a*a-b*b)),y:0})?'Hai usato c² = a² − b² (ellisse): nell’iperbole si sommano!':''}},
+   draw:api=>hyp(api,a,b,vert,'#52dcff',3,null,true),drawSol:api=>{api.dot(F,'#ffd21c','F₂'+P(F));api.dot({x:-F.x,y:-F.y},'#ffd21c','F₁')},boom:'⭐',okMsg:()=>'⭐ Fuoco trovato: F₂'+P(F)};
+}},
+{name:'ECCENTRICITÀ',desc:'quanto si apre l’iperbole?',gen(){
+  const [a,b]=pick(PAIRS);const vert=Math.random()<.35;const c=Math.sqrt(a*a+b*b);const e=vert?c/b:c/a;
+  return {mode:'fields',fields:[{k:'e',label:'e',step:.1}],sol:{e},fireLabel:'🔭 CALCOLA',preview:v=>'e = '+(isNaN(v.e)?'<span>?</span>':'<span>'+fr(v.e)+'</span>'),
+   text:`Calcola l’eccentricità di <b>${heq(a*a,b*b,vert)}</b> (frazioni e radici ammesse, es. 5/3 o √5/2).`,
+   formula:vert?'= −1: e = c/b · e > 1':'= 1: e = c/a · e > 1',
+   hint:`Calcola c = √(a² + b²), poi dividi per ${vert?'b (fuochi sull’asse y)':'a (fuochi sull’asse x)'}. Nell’iperbole e > 1.`,
+   steps:[`c = √(${a*a} + ${b*b}) = ${fr(c)}`,`e = ${fr(c)}/${vert?b:a} = ${fr(e)}`],
+   check:v=>{const ok=same(v.e,e);return{ok,why:ok?'':v.e<=1?'Nell’iperbole l’eccentricità è maggiore di 1!':same(v.e,vert?c/a:c/b)?`Con = ${vert?'−1':'1'} si divide per ${vert?'b':'a'}.`:''}},
+   draw:api=>hyp(api,a,b,vert,'#52dcff',3,null,true),okMsg:()=>`🔭 Esatto: e = ${fr(e)}`};
+}},
+{name:'IPERBOLE EQUILATERA',desc:'xy = k: tocca il fuoco',gen(){
+  const s=pick([2,4,6]);const k=s*s/2*pick([1,-1]);if(!Number.isInteger(k)) return null;const r=Math.sqrt(2*Math.abs(k));
+  const F=k>0?{x:r,y:r}:{x:r,y:-r};
+  return {mode:'tap',ans:F,fireLabel:'⭐ FUOCO QUI',
+   text:`La nave segue l’iperbole equilatera <b>xy = ${fr(k)}</b>. Tocca il fuoco con <b>ascissa positiva</b>.`,
+   formula:k>0?'xy = k, k > 0: F(±√(2k); ±√(2k))':'xy = k, k < 0: F(±√(−2k); ∓√(−2k))',
+   hint:k>0?'Con k > 0 i rami stanno nel I e III quadrante e i fuochi sulla bisettrice y = x: F₂(√(2k); √(2k)).':'Con k < 0 i rami stanno nel II e IV quadrante e i fuochi sulla bisettrice y = −x: F₂(√(−2k); −√(−2k)).',
+   steps:[`${k>0?'2k':'−2k'} = ${2*Math.abs(k)}, √${2*Math.abs(k)} = ${r}`,`F₂${P(F)}`],
+   check:v=>{const ok=samePt(v.pt,F);return{ok,why:ok?'':samePt(v.pt,{x:r,y:-F.y})?'Quadrante sbagliato: guarda il segno di k!':samePt(v.pt,{x:Math.sqrt(Math.abs(k)),y:F.y>0?Math.sqrt(Math.abs(k)):-Math.sqrt(Math.abs(k))})?'Quello è il vertice: il fuoco è a √(2|k|).':''}},
+   draw:api=>{api.fn(x=>k/x,'#52dcff',3,null,true);api.line(k>0?1:-1,0,'#ffffff22',1,[4,4])},drawSol:api=>{api.dot(F,'#ffd21c','F₂'+P(F));api.dot({x:-F.x,y:-F.y},'#ffd21c','F₁')},boom:'⭐',okMsg:()=>'⭐ Fuoco trovato: F₂'+P(F)};
+}},
+{name:'FUNZIONE OMOGRAFICA',desc:'trova il centro di simmetria',gen(){
+  const c=pick([1,1,2,-1]),xc=ri(-6,6),yc=ri(-4,4);const d=-xc*c,a=yc*c;const b=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);if(a*d-b*c===0) return null;
+  const C={x:xc,y:yc};const num=lin([[a,'x'],[b,'']]),den=lin([[c,'x'],[d,'']]);
+  const f=x=>(a*x+b)/(c*x+d);
+  return {mode:'tap',ans:C,fireLabel:'🎯 CENTRO QUI',
+   text:`La nave segue <b>y = (${num})/(${den})</b>. Tocca il <b>centro</b> dell’iperbole (incontro degli asintoti).`,
+   formula:'y = (ax + b)/(cx + d): asintoti x = −d/c e y = a/c · centro O′(−d/c; a/c)',
+   hint:'L’asintoto verticale annulla il denominatore: x = −d/c. L’asintoto orizzontale è il rapporto dei coefficienti di x: y = a/c. Il centro è il loro incontro.',
+   steps:[`asintoto verticale: ${den} = 0 → x = ${fr(xc)}`,`asintoto orizzontale: y = ${fr(a)}/${fr(c)} = ${fr(yc)}`,`O′${P(C)}`],
+   check:v=>{const ok=samePt(v.pt,C);return{ok,why:ok?'':samePt(v.pt,{x:-xc,y:yc})?'Asintoto verticale: x = −d/c, attento al segno!':samePt(v.pt,{x:xc,y:b/c})?'L’asintoto orizzontale è y = a/c (coefficienti di x), non b/c.':samePt(v.pt,{x:yc,y:xc})?'Hai scambiato x e y!':''}},
+   drawSol:api=>{api.vline(xc,'#ff3df2',2,[6,5]);api.hline(yc,'#ff3df2',2,[6,5]);api.fn(f,'#5dff9c',3,null,true);api.dot(C,'#5dff9c','O′'+P(C))},boom:'🛸',okMsg:()=>'🎯 Centro trovato: O′'+P(C)};
+}}
+];
+Mat3Game({title:'FUGA DAGLI<br>ASINTOTI',levels:LV,view:{x0:-12,x1:12,y0:-9,y1:9},boom:'🛸',fireHz:620,
+ intro:`<p>La tua astronave viaggia su rotte a forma di <b>iperbole</b>. Leggi le equazioni, trova fuochi, asintoti ed eccentricità e porta la nave in salvo.</p><p><small>Scrivi i numeri (anche frazioni come 4/3 o radici come 2√5), oppure tocca il piano. Se sbagli vedi il tuo tentativo e un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🛸 VAI',miss:'Rotta sbagliata!',ok:'🛸 PERFETTO!',unit:'Fughe riuscite',shots:'Tentativi'},
+ endBest:'Pilota stellare: l’iperbole non ha segreti per te!',endGood:'Tutte le fughe riuscite. Prova a usare meno tentativi!',endRetry:'Ripassa la dispensa sull’iperbole e riprova: ogni rotta è un esercizio d’esame.'});
+})();
+</script></body></html>

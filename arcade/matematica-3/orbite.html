@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbite · Ferraris Arcade</title>
+<script src="mat3-engine.js"></script></head><body>
+<script>
+(()=>{
+const {ri,pick,fr,P,same,samePt,lin}=M3;
+const sq=v=>Math.sqrt(v);
+// terne (a, b, c) con c² = |a² − b²| intere
+const TRIPLES=[[5,4,3],[5,3,4],[10,8,6],[10,6,8],[4,3,null],[6,4,null],[4,2,null],[6,3,null],[3,2,null],[8,6,null],[7,5,null],[9,6,null]];
+const can=(A,B)=>`x²/${fr(A)} + y²/${fr(B)} = 1`;
+const orbit=(api,a,b,col,w,dash,glow)=>api.ellipse(0,0,a,b,col,w,dash,glow);
+function axes(vert){return vert?'fuochi sull’asse y (b > a): c² = b² − a², F(0; ±c)':'fuochi sull’asse x (a > b): c² = a² − b², F(±c; 0)'}
+// ellissi con due punti a coordinate intere
+const LAT=[];
+for(let A=2;A<=121;A++)for(let B=2;B<=81;B++){if(A===B)continue;const pts=[];for(let x=1;x<=11;x++)for(let y=1;y<=8;y++)if(B*x*x+A*y*y===A*B)pts.push({x,y});if(pts.length>=2)LAT.push([A,B,pts])}
+const LV=[
+{name:'LEGGI L’ORBITA',desc:'semiassi e semidistanza focale',gen(){
+  let [a,b,c]=pick(TRIPLES);const vert=Math.random()<.35;if(vert)[a,b]=[b,a];if(vert&&b>8.5)return null;
+  c=Math.sqrt(Math.abs(a*a-b*b));
+  return {mode:'fields',fields:[{k:'a',label:'a'},{k:'b',label:'b'},{k:'c',label:'c'}],sol:{a,b,c},fireLabel:'🚀 LANCIA',
+   preview:v=>`x²/${isNaN(v.a)?'<span>a</span>':fr(v.a)}² + y²/${isNaN(v.b)?'<span>b</span>':fr(v.b)}² = 1`,
+   text:`L’orbita del pianeta è <b>${can(a*a,b*b)}</b>. Trova i semiassi a, b e la semidistanza focale c.`,
+   formula:'x²/a² + y²/b² = 1 · '+(vert?'c² = b² − a²':'c² = a² − b²'),
+   hint:`a e b sono le radici dei denominatori (a sotto x², b sotto y²). Qui il denominatore maggiore è sotto ${vert?'y²: fuochi sull’asse y, quindi c² = b² − a²':'x²: fuochi sull’asse x, quindi c² = a² − b²'}.`,
+   steps:[`a = √${a*a} = ${a}, b = √${b*b} = ${b}`,`${vert?`c² = ${b*b} − ${a*a}`:`c² = ${a*a} − ${b*b}`} = ${fr(c*c)}`,`c = ${fr(c)}`],
+   check:v=>{const ok=same(v.a,a)&&same(v.b,b)&&same(v.c,c);if(ok)return{ok};return{ok,why:same(v.a,a*a)||same(v.b,b*b)?'a e b sono le RADICI dei denominatori!':same(v.a,b)&&same(v.b,a)?'Hai scambiato a e b: a è sotto x², b sotto y².':(same(v.a,a)&&same(v.b,b)?(same(v.c,Math.sqrt(a*a+b*b))?'Nell’ellisse c² è la DIFFERENZA dei quadrati, non la somma.':same(v.c,c*c)?'Hai dimenticato la radice: quello è c².':'Semiassi giusti, controlla c.'):'')}},
+   drawTry:(api,t,l)=>{orbit(api,t.a,t.b,l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   draw:api=>api.emoji('☀️',{x:vert?0:c,y:vert?c:0},22),
+   drawSol:api=>{orbit(api,a,b,'#5dff9c',3,null,true);[1,-1].forEach(s=>api.dot(vert?{x:0,y:s*c}:{x:s*c,y:0},'#ffd21c'));api.emoji('🪐',{x:a*Math.cos(1),y:b*Math.sin(1)},24)},
+   after:`Area dell’ellisse: A = πab = ${fr(a*b)}π.`,okMsg:()=>'🚀 Orbita perfetta!'};
+}},
+{name:'IL SOLE NEL FUOCO',desc:'tocca il fuoco dell’orbita',gen(){
+  let [a,b,c]=pick(TRIPLES.filter(t=>t[2]));const vert=Math.random()<.4;if(vert)[a,b]=[b,a];if(vert&&b>8.5)return null;
+  const F=vert?{x:0,y:c}:{x:c,y:0};
+  return {mode:'tap',ans:F,fireLabel:'☀️ METTI QUI IL SOLE',
+   text:`Il pianeta percorre l’orbita <b>${can(a*a,b*b)}</b>. Tocca il fuoco ${vert?'con ordinata positiva':'con ascissa positiva'}: lì va il Sole!`,
+   formula:axes(vert),
+   hint:`Prima capisci su quale asse stanno i fuochi: è l’asse del denominatore più grande. Poi c = √(${vert?'b² − a²':'a² − b²'}).`,
+   steps:[`${vert?'b² > a²: fuochi sull’asse y':'a² > b²: fuochi sull’asse x'}`,`c = √(${vert?`${b*b} − ${a*a}`:`${a*a} − ${b*b}`}) = ${c}`,`F${P(F)}`],
+   check:v=>{const p=v.pt,ok=samePt(p,F);if(ok)return{ok};return{ok,why:samePt(p,{x:F.y,y:F.x})?'Asse sbagliato: guarda quale denominatore è più grande!':(samePt(p,{x:vert?0:a,y:vert?b:0})||samePt(p,{x:a,y:0})||samePt(p,{x:0,y:b}))?'Quello è un vertice dell’ellisse, non il fuoco: c < semiasse maggiore.':samePt(p,{x:-F.x,y:-F.y})?'È l’altro fuoco: serve quello con coordinata positiva.':''}},
+   draw:(api,s)=>{orbit(api,a,b,'#52dcff',3,null,true);api.emoji('🪐',{x:a*Math.cos(2.2),y:b*Math.sin(2.2)},24)},
+   drawSol:api=>{api.emoji('☀️',F,30);api.dot({x:-F.x,y:-F.y},'#ffd21c')},boom:'☀️',okMsg:()=>'☀️ Il Sole è nel fuoco!'};
+}},
+{name:'ECCENTRICITÀ',desc:'quanto è schiacciata l’orbita?',gen(){
+  let [a,b,c]=pick(TRIPLES);const vert=Math.random()<.35;if(vert)[a,b]=[b,a];if(vert&&b>8.5)return null;c=Math.sqrt(Math.abs(a*a-b*b));const e=c/Math.max(a,b);
+  return {mode:'fields',fields:[{k:'e',label:'e',step:.1}],sol:{e},fireLabel:'🔭 CALCOLA',preview:v=>'e = '+(isNaN(v.e)?'<span>?</span>':'<span>'+fr(v.e)+'</span>'),
+   text:`Calcola l’eccentricità dell’orbita <b>${can(a*a,b*b)}</b> (puoi scrivere frazioni e radici, es. 3/5 o √5/3).`,
+   formula:vert?'e = c/b (fuochi sull’asse y) · 0 < e < 1':'e = c/a (fuochi sull’asse x) · 0 < e < 1',
+   hint:`Trova c con ${vert?'c² = b² − a²':'c² = a² − b²'}, poi dividi per il semiasse maggiore (${vert?'b':'a'}). Più e è vicina a 0, più l’orbita somiglia a una circonferenza.`,
+   steps:[`c = √(${vert?`${b*b} − ${a*a}`:`${a*a} − ${b*b}`}) = ${fr(c)}`,`e = ${fr(c)}/${vert?b:a} = ${fr(e)}`],
+   check:v=>{const ok=same(v.e,e);return{ok,why:ok?'':v.e>=1?'Nell’ellisse 0 < e < 1!':same(v.e,c/Math.min(a,b))?'Si divide per il semiasse MAGGIORE.':''}},
+   draw:api=>{orbit(api,a,b,'#52dcff',3,null,true);[1,-1].forEach(s=>api.dot(vert?{x:0,y:s*c}:{x:s*c,y:0},'#ffd21c'))},
+   after:`e = ${fr(e)}: ${e<.5?'orbita quasi circolare':e<.8?'orbita moderatamente schiacciata':'orbita molto schiacciata'}.`,okMsg:()=>`🔭 Esatto: e = ${fr(e)}`};
+}},
+{name:'COSTRUISCI L’ORBITA',desc:'dai fuochi o dall’eccentricità a a² e b²',gen(){
+  const [a,b,c]=pick(TRIPLES.filter(t=>t[2]));const t=Math.random()<.5;
+  const text=t?`Costruisci l’orbita con i fuochi in F₁(−${c}; 0) e F₂(${c}; 0) e il semiasse maggiore a = ${a}. Trova a² e b².`
+             :`Costruisci l’orbita con un vertice in V(${a}; 0), fuochi sull’asse x ed eccentricità e = ${fr(c/a)}. Trova a² e b².`;
+  return {mode:'fields',fields:[{k:'A',label:'a²'},{k:'B',label:'b²'}],sol:{A:a*a,B:b*b},fireLabel:'🚀 LANCIA',
+   preview:v=>`x²/${isNaN(v.A)?'<span>a²</span>':fr(v.A)} + y²/${isNaN(v.B)?'<span>b²</span>':fr(v.B)} = 1`,text,
+   formula:'b² = a² − c² · e = c/a',
+   hint:t?'a è dato: a² = a·a. Poi b² = a² − c², dove c è l’ascissa del fuoco.':'Il vertice sull’asse x dà a. Da e = c/a ricavi c = e·a, poi b² = a² − c².',
+   steps:t?[`a² = ${a*a}`,`b² = ${a*a} − ${c*c} = ${b*b}`,can(a*a,b*b)]:[`a = ${a}, c = e·a = ${c}`,`b² = ${a*a} − ${c*c} = ${b*b}`,can(a*a,b*b)],
+   check:v=>{const ok=same(v.A,a*a)&&same(v.B,b*b);if(ok)return{ok};return{ok,why:same(v.A,a)?'Serve a², non a!':same(v.B,a*a+c*c)?'Nell’ellisse b² = a² − c², non a² + c².':''}},
+   drawTry:(api,t,l)=>{if(t.A>0&&t.B>0)orbit(api,sq(t.A),sq(t.B),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   draw:api=>{if(t)[1,-1].forEach(s=>api.dot({x:s*c,y:0},'#ffd21c',s>0?'F₂':'F₁'));else api.dot({x:a,y:0},'#52dcff','V('+a+'; 0)')},
+   drawSol:api=>orbit(api,a,b,'#5dff9c',3,null,true),okMsg:()=>'🚀 Orbita costruita!'};
+}},
+{name:'PER DUE PUNTI',desc:'l’orbita che passa per due satelliti',gen(){
+  const [A,B,pts]=pick(LAT);const two=M3.shuffle(pts).slice(0,2);if(two[0].x===two[1].x) return null;
+  const s=two.map(p=>({x:p.x*pick([1,-1]),y:p.y*pick([1,-1])}));
+  return {mode:'fields',fields:[{k:'A',label:'a²'},{k:'B',label:'b²'}],sol:{A,B},fireLabel:'🚀 LANCIA',
+   preview:v=>`x²/${isNaN(v.A)?'<span>a²</span>':fr(v.A)} + y²/${isNaN(v.B)?'<span>b²</span>':fr(v.B)} = 1`,
+   text:`Trova l’orbita x²/a² + y²/b² = 1 che passa per i satelliti S₁${P(s[0])} e S₂${P(s[1])}.`,
+   formula:'αx² + βy² = 1 con α = 1/a², β = 1/b²',
+   hint:'Poni α = 1/a² e β = 1/b²: sostituendo i due punti in αx² + βy² = 1 ottieni un sistema di PRIMO grado in α e β. Alla fine a² = 1/α e b² = 1/β.',
+   steps:[`${fr(s[0].x**2)}α + ${fr(s[0].y**2)}β = 1`,`${fr(s[1].x**2)}α + ${fr(s[1].y**2)}β = 1`,`α = 1/${A}, β = 1/${B}`,can(A,B)],
+   check:v=>{const ok=same(v.A,A)&&same(v.B,B);if(ok)return{ok};return{ok,why:s.map((p,i)=>same(p.x**2/v.A+p.y**2/v.B,1)?`✔ S${i+1}`:`✘ S${i+1}`).join(' · ')+(same(v.A,1/A)?' — attenzione: a² = 1/α!':'')}},
+   drawTry:(api,t,l)=>{if(t.A>0&&t.B>0)orbit(api,sq(t.A),sq(t.B),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
+   draw:(api,st)=>s.forEach((p,i)=>api.target(p,'S'+(i+1)+P(p),st.solved)),drawSol:api=>orbit(api,sq(A),sq(B),'#5dff9c',3,null,true),boomAt:()=>s,boom:'🛰️',okMsg:()=>'🛰️ Satelliti agganciati!'};
+}},
+{name:'ORBITA TRASLATA',desc:'trova il centro dell’ellisse traslata',gen(){
+  const [A,B]=M3.shuffle([1,4,9,16]).slice(0,2);const al=ri(-6,6),be=ri(-4,4);if(!al||!be) return null;
+  const a=sq(A),b=sq(B);if(Math.abs(al)+a>11.5||Math.abs(be)+b>8.5) return null;
+  const eq=lin([[B,'x²'],[A,'y²'],[-2*B*al,'x'],[-2*A*be,'y'],[B*al*al+A*be*be-A*B,'']])+' = 0';const C={x:al,y:be};
+  return {mode:'tap',ans:C,fireLabel:'🎯 CENTRO QUI',
+   text:`L’orbita <b>${eq}</b> è un’ellisse traslata. Tocca il suo <b>centro</b>.`,
+   formula:'(x − α)²/a² + (y − β)²/b² = 1 · centro O′(α; β)',
+   hint:'Raccogli i termini in x e quelli in y e completa i quadrati: Bx² − 2Bαx = B(x − α)² − Bα². Oppure: α = −(coefficiente di x)/(2·coefficiente di x²), e lo stesso per β con y.',
+   steps:[`α = −(${fr(-2*B*al)})/(2·${B}) = ${al}`,`β = −(${fr(-2*A*be)})/(2·${A}) = ${be}`,`(x − (${al}))²/${A} + (y − (${be}))²/${B} = 1 → O′${P(C)}`],
+   check:v=>{const ok=samePt(v.pt,C);return{ok,why:ok?'':samePt(v.pt,{x:-al,y:-be})?'Segni sbagliati: in (x − α)² il centro ha ascissa +α.':samePt(v.pt,{x:be,y:al})?'Hai scambiato x e y!':''}},
+   drawSol:api=>{api.ellipse(al,be,a,b,'#5dff9c',3,null,true);api.dot(C,'#5dff9c','O′'+P(C))},boom:'🪐',okMsg:()=>'🎯 Centro trovato: O′'+P(C)};
+}}
+];
+Mat3Game({title:'ORBITE',levels:LV,view:{x0:-12,x1:12,y0:-9,y1:9},boom:'🚀',
+ intro:`<p>Sei al controllo missione: le orbite dei pianeti sono <b>ellissi</b>. Leggi le equazioni, trova semiassi, fuochi ed eccentricità e lancia i satelliti.</p><p><small>Scrivi i numeri (anche frazioni come 3/5 o radici come 2√3), oppure tocca il piano. Se sbagli vedi la tua orbita e un suggerimento; dopo due errori puoi vedere la soluzione.</small></p>`,
+ verbs:{fire:'🚀 LANCIA',miss:'Fuori orbita!',ok:'🚀 ORBITA PERFETTA!',unit:'Missioni ok',shots:'Lanci'},
+ endBest:'Controllo missione perfetto: l’ellisse non ha segreti per te!',endGood:'Tutte le orbite riuscite. Prova a usare meno lanci!',endRetry:'Ripassa la dispensa sull’ellisse e riprova: ogni orbita è un esercizio d’esame.'});
+})();
+</script></body></html>
