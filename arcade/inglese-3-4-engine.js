@@ -56,8 +56,8 @@
     if(correct){state.score+=100;state.hits++;}
     const f=$("#feedback");f.className=`feedback ${correct?"good":"bad"}`;f.innerHTML=`<b>${correct?"ESATTO!":"NON PROPRIO."}</b> ${esc(q.explanation)}`;
     $("#next").hidden=false;
-    const score=$(".scoreline b"); if(score) score.textContent=state.score;
-    const hits=$(".scoreline b:last-child"); if(hits) hits.textContent=state.hits;
+    const score=$(".scoreline span:nth-child(1) b"); if(score) score.textContent=state.score;
+    const hits=$(".scoreline span:nth-child(2) b"); if(hits) hits.textContent=state.hits;
   }
   function finish() {
     if (!state) return;
