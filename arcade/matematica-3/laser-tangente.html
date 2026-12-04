@@ -43,7 +43,7 @@ const LV=[
    text:`Trova la circonferenza x² + y² + ax + by + c = 0 che passa per ${pts.map((p,i)=>L[i]+P(p)).join(', ')}.`,
    formula:'sostituisci i tre punti → sistema in a, b, c',
    hint:'Sostituisci uno alla volta i tre punti in x² + y² + ax + by + c = 0: ottieni tre equazioni lineari in a, b, c. Sottrai le equazioni a due a due per eliminare c.',
-   steps:pts.map((p,i)=>`${L[i]}: ${fr(p.x*p.x+p.y*p.y)} + ${lin([[p.x,'a'],[p.y,'b'],[1,'c']])} = 0`).concat([ceq(a,b,c)]),
+   steps:pts.map((p,i)=>`${L[i]}: ${lin([[p.x*p.x+p.y*p.y,''],[p.x,'a'],[p.y,'b'],[1,'c']])} = 0`).concat([ceq(a,b,c)]),
    check:v=>{const ok=same(v.a,a)&&same(v.b,b)&&same(v.c,c);if(ok)return{ok};return{ok,why:pts.map((p,i)=>{const f=p.x*p.x+p.y*p.y+v.a*p.x+v.b*p.y+v.c;return same(f,0)?'✔ '+L[i]:'✘ '+L[i]}).join(' · ')}},
    drawTry:(api,t,l)=>{const al2=-t.a/2,be2=-t.b/2,rr=al2*al2+be2*be2-t.c;if(rr>0)api.circle(al2,be2,Math.sqrt(rr),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
    draw:(api,s)=>pts.forEach((p,i)=>api.target(p,L[i]+P(p),s.solved)),drawSol:api=>api.circle(al,be,r,'#5dff9c',3,null,true),boomAt:()=>pts};
@@ -57,7 +57,7 @@ const LV=[
    text:`Il raggio laser r: <b>${leq}</b> e lo specchio <b>${ceq(a,b,cc)}</b>: come si trovano?`,
    formula:'d(C, r) < raggio: secante · = raggio: tangente · > raggio: esterna',
    hint:'Trova centro e raggio della circonferenza, poi calcola la distanza del centro dalla retta e confrontala con il raggio (oppure metti a sistema e guarda il segno di Δ).',
-   steps:[`C${P({x:al,y:be})}, raggio = ${r}`,`d = |${na}·(${fr(al)}) + ${nb}·(${fr(be)}) + (${fr(c)})| / ${fr(n)} = ${fr(d)}`,`${fr(d)} ${kind===0?'<':kind===1?'=':'>'} ${r} → ${['secante','tangente','esterna'][kind]}`],
+   steps:[`C${P({x:al,y:be})}, raggio = ${r}`,`d = |${fr(na)}·(${fr(al)}) ${nb<0?'−':'+'} ${fr(Math.abs(nb))}·(${fr(be)}) ${c<0?'−':'+'} ${fr(Math.abs(c))}| / ${fr(n)} = ${fr(d)}`,`${fr(d)} ${kind===0?'<':kind===1?'=':'>'} ${r} → ${['secante','tangente','esterna'][kind]}`],
    draw:(api,s)=>{api.circle(al,be,r,'#52dcff',3,null,true);if(nb)api.line(-na/nb,-c/nb,'#ff3df2',3,null,true);else api.vline(-c/na,'#ff3df2',3)},
    okMsg:()=>'🎯 Esatto! Retta '+['secante','tangente','esterna'][kind]+'.'};
 }},

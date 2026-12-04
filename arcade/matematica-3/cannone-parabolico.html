@@ -384,8 +384,10 @@ function fire(){
   const res=check();const {a,b,c}=vals;
   const t0=performance.now(),dur=1500;
   // dove si ferma la palla: al primo impatto col terreno dopo il vertice, o fine schermo
+  const me=cur;
   const step=now=>{
-    const p=Math.min(1,(now-t0)/dur);const x=V.x0+(V.x1-V.x0)*p;
+    if(cur!==me){busy=false;return}
+    const p=Math.min(1,(performance.now()-t0)/dur);const x=V.x0+(V.x1-V.x0)*p;
     draw({a,b,c,x});
     if(p<1) requestAnimationFrame(step); else done(res);
   };
@@ -409,7 +411,7 @@ function done(res){
   }
 }
 function showSol(){
-  solved=true;cur.show=true;
+  if(!cur)return;solved=true;cur.show=true;
   ['a','b','c'].forEach(k=>vals[k]=cur.sol[k]);
   $$('.coef input').forEach((inp,i)=>inp.value=fr(cur.sol[['a','b','c'][i]]));showEq();draw();
   $('#tip').innerHTML='💡 <b>Soluzione</b><ol>'+cur.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';$('#tip').hidden=false;

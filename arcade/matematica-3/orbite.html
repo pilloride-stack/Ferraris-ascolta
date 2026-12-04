@@ -7,7 +7,7 @@
 const {ri,pick,fr,P,same,samePt,lin}=M3;
 const sq=v=>Math.sqrt(v);
 // terne (a, b, c) con c² = |a² − b²| intere
-const TRIPLES=[[5,4,3],[5,3,4],[10,8,6],[10,6,8],[4,3,null],[6,4,null],[4,2,null],[6,3,null],[3,2,null],[8,6,null],[7,5,null],[9,6,null]];
+const TRIPLES=[[5,4,3],[5,3,4],[10,8,6],[10,6,8],[4,3,null],[6,4,null],[4,2,null],[6,3,null],[3,2,null],[8,6,null],[7,5,null],[9,6,null],[7,3,null],[8,3,null],[6,2,null],[9,4,null],[8,5,null],[7,4,null],[5,2,null],[9,7,null],[10,7,null],[11,6,null],[3,1,null],[4,1,null],[6,5,null],[8,7,null]];
 const can=(A,B)=>`x²/${fr(A)} + y²/${fr(B)} = 1`;
 const orbit=(api,a,b,col,w,dash,glow)=>api.ellipse(0,0,a,b,col,w,dash,glow);
 function axes(vert){return vert?'fuochi sull’asse y (b > a): c² = b² − a², F(0; ±c)':'fuochi sull’asse x (a > b): c² = a² − b², F(±c; 0)'}
@@ -32,13 +32,13 @@ const LV=[
 }},
 {name:'IL SOLE NEL FUOCO',desc:'tocca il fuoco dell’orbita',gen(){
   let [a,b,c]=pick(TRIPLES.filter(t=>t[2]));const vert=Math.random()<.4;if(vert)[a,b]=[b,a];if(vert&&b>8.5)return null;
-  const F=vert?{x:0,y:c}:{x:c,y:0};
+  const sg=pick([1,-1]);const F=vert?{x:0,y:sg*c}:{x:sg*c,y:0};
   return {mode:'tap',ans:F,fireLabel:'☀️ METTI QUI IL SOLE',
-   text:`Il pianeta percorre l’orbita <b>${can(a*a,b*b)}</b>. Tocca il fuoco ${vert?'con ordinata positiva':'con ascissa positiva'}: lì va il Sole!`,
+   text:`Il pianeta percorre l’orbita <b>${can(a*a,b*b)}</b>. Tocca il fuoco ${vert?(sg>0?'con ordinata positiva':'con ordinata negativa'):(sg>0?'con ascissa positiva':'con ascissa negativa')}: lì va il Sole!`,
    formula:axes(vert),
    hint:`Prima capisci su quale asse stanno i fuochi: è l’asse del denominatore più grande. Poi c = √(${vert?'b² − a²':'a² − b²'}).`,
    steps:[`${vert?'b² > a²: fuochi sull’asse y':'a² > b²: fuochi sull’asse x'}`,`c = √(${vert?`${b*b} − ${a*a}`:`${a*a} − ${b*b}`}) = ${c}`,`F${P(F)}`],
-   check:v=>{const p=v.pt,ok=samePt(p,F);if(ok)return{ok};return{ok,why:samePt(p,{x:F.y,y:F.x})?'Asse sbagliato: guarda quale denominatore è più grande!':(samePt(p,{x:vert?0:a,y:vert?b:0})||samePt(p,{x:a,y:0})||samePt(p,{x:0,y:b}))?'Quello è un vertice dell’ellisse, non il fuoco: c < semiasse maggiore.':samePt(p,{x:-F.x,y:-F.y})?'È l’altro fuoco: serve quello con coordinata positiva.':''}},
+   check:v=>{const p=v.pt,ok=samePt(p,F);if(ok)return{ok};return{ok,why:samePt(p,{x:F.y,y:F.x})||samePt(p,{x:-F.y,y:-F.x})?'Asse sbagliato: guarda quale denominatore è più grande!':[[a,0],[-a,0],[0,b],[0,-b]].some(([x,y])=>samePt(p,{x,y}))?'Quello è un vertice dell’ellisse, non il fuoco: c < semiasse maggiore.':samePt(p,{x:-F.x,y:-F.y})?'È l’altro fuoco: guarda il segno richiesto.':''}},
    draw:(api,s)=>{orbit(api,a,b,'#52dcff',3,null,true);api.emoji('🪐',{x:a*Math.cos(2.2),y:b*Math.sin(2.2)},24)},
    drawSol:api=>{api.emoji('☀️',F,30);api.dot({x:-F.x,y:-F.y},'#ffd21c')},boom:'☀️',okMsg:()=>'☀️ Il Sole è nel fuoco!'};
 }},
@@ -54,14 +54,14 @@ const LV=[
    after:`e = ${fr(e)}: ${e<.5?'orbita quasi circolare':e<.8?'orbita moderatamente schiacciata':'orbita molto schiacciata'}.`,okMsg:()=>`🔭 Esatto: e = ${fr(e)}`};
 }},
 {name:'COSTRUISCI L’ORBITA',desc:'dai fuochi o dall’eccentricità a a² e b²',gen(){
-  const [a,b,c]=pick(TRIPLES.filter(t=>t[2]));const t=Math.random()<.5;
-  const text=t?`Costruisci l’orbita con i fuochi in F₁(−${c}; 0) e F₂(${c}; 0) e il semiasse maggiore a = ${a}. Trova a² e b².`
+  const a=M3.ri(3,11),b=M3.ri(1,Math.min(a-1,8));const c=Math.sqrt(a*a-b*b);const t=Math.random()<.5;if(!t&&!M3.fr(c/a).match(/^[\d√/]+$/))return null;
+  const text=t?`Costruisci l’orbita con i fuochi in F₁(−${fr(c)}; 0) e F₂(${fr(c)}; 0) e il semiasse maggiore a = ${a}. Trova a² e b².`
              :`Costruisci l’orbita con un vertice in V(${a}; 0), fuochi sull’asse x ed eccentricità e = ${fr(c/a)}. Trova a² e b².`;
   return {mode:'fields',fields:[{k:'A',label:'a²'},{k:'B',label:'b²'}],sol:{A:a*a,B:b*b},fireLabel:'🚀 LANCIA',
    preview:v=>`x²/${isNaN(v.A)?'<span>a²</span>':fr(v.A)} + y²/${isNaN(v.B)?'<span>b²</span>':fr(v.B)} = 1`,text,
    formula:'b² = a² − c² · e = c/a',
    hint:t?'a è dato: a² = a·a. Poi b² = a² − c², dove c è l’ascissa del fuoco.':'Il vertice sull’asse x dà a. Da e = c/a ricavi c = e·a, poi b² = a² − c².',
-   steps:t?[`a² = ${a*a}`,`b² = ${a*a} − ${c*c} = ${b*b}`,can(a*a,b*b)]:[`a = ${a}, c = e·a = ${c}`,`b² = ${a*a} − ${c*c} = ${b*b}`,can(a*a,b*b)],
+   steps:t?[`a² = ${a*a}`,`b² = ${a*a} − ${fr(c*c)} = ${b*b}`,can(a*a,b*b)]:[`a = ${a}, c = e·a = ${fr(c)}`,`b² = ${a*a} − ${fr(c*c)} = ${b*b}`,can(a*a,b*b)],
    check:v=>{const ok=same(v.A,a*a)&&same(v.B,b*b);if(ok)return{ok};return{ok,why:same(v.A,a)?'Serve a², non a!':same(v.B,a*a+c*c)?'Nell’ellisse b² = a² − c², non a² + c².':''}},
    drawTry:(api,t,l)=>{if(t.A>0&&t.B>0)orbit(api,sq(t.A),sq(t.B),l?'#ff9f43':'#ff9f4355',l?3:2,l?null:[6,5],l)},
    draw:api=>{if(t)[1,-1].forEach(s=>api.dot({x:s*c,y:0},'#ffd21c',s>0?'F₂':'F₁'));else api.dot({x:a,y:0},'#52dcff','V('+a+'; 0)')},

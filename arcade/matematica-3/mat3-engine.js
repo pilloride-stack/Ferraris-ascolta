@@ -164,7 +164,7 @@ window.Mat3Game=function(cfg){
   function tone(f,d,type,vol,slide){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,ac.currentTime+d);g.gain.value=vol||.15;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
   const sfx={fire(){tone(cfg.fireHz||420,.3,'sawtooth',.13,90)},hit(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.24,'triangle',.17),i*85))},miss(){tone(210,.4,'square',.08,100)},tick(){tone(700,.05,'triangle',.07)}};
   /* --- controlli --- */
-  function preview(){if(cur.preview){$('#eq').innerHTML=cur.preview(vals)}else $('#eq').innerHTML=''}
+  function preview(){if(!cur)return;if(cur.preview){$('#eq').innerHTML=cur.preview(vals)}else $('#eq').innerHTML=''}
   function build(){
     const box=$('#controls');box.innerHTML='';$('#choices').innerHTML='';vals={};sel=null;
     cv.classList.toggle('tap',cur.mode==='tap');
@@ -229,11 +229,11 @@ window.Mat3Game=function(cfg){
     if(cur.mode==='tap'&&!vals.pt) return;
     audio();shots++;hud();sfx.fire();busy=true;
     const res=check();const t=Object.assign({},vals);delete t.btn;tries.push(t);
-    const dur=cur.mode==='fields'&&cur.drawTry?900:250,t0=performance.now();
-    const step=now=>{anim=Math.min(1,(now-t0)/dur);draw();if(anim<1)requestAnimationFrame(step);else done(res)};requestAnimationFrame(step);
+    const dur=cur.mode==='fields'&&cur.drawTry?900:250,t0=performance.now(),me=cur;
+    const step=now=>{if(cur!==me){busy=false;anim=1;return}anim=Math.min(1,(performance.now()-t0)/dur);draw();if(anim<1)requestAnimationFrame(step);else done(res)};requestAnimationFrame(step);
   }
   function done(res){
-    busy=false;
+    busy=false;if(!cur)return;
     if(res.ok){
       stopT();solved=true;hits++;if(cur.mode==='choice'&&vals.btn)vals.btn.classList.add('right');
       if(cur.clearTriesOnWin!==false&&cur.mode!=='tap') tries=[];sel=null;draw();sfx.hit();
@@ -251,7 +251,7 @@ window.Mat3Game=function(cfg){
   }
   function roundEnd(){$('#fire').hidden=true;$('#sol').hidden=true;$('#next').hidden=false;$('#next').textContent=idx+1<queue.length?'AVANTI ▶':'RISULTATI ▶'}
   function showSol(){
-    stopT();solved=true;sel=null;tries=[];
+    if(!cur)return;stopT();solved=true;sel=null;tries=[];
     if(cur.mode==='fields'){cur.fields.forEach(f=>vals[f.k]=cur.sol[f.k]);$$('.coef input').forEach((inp,i)=>inp.value=M.fr(cur.sol[cur.fields[i].k]));preview()}
     if(cur.mode==='choice'){$$('#choices button')[cur.ans].classList.add('right')}
     if(cur.mode==='tap'){$('#eq').innerHTML='Il punto giusto era <span>'+M.P(cur.ans)+'</span>'}

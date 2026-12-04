@@ -93,7 +93,7 @@ const LV=[
    text:`Quanto dista il bersaglio P${P(Pp)} dalla retta r: <b>${impl(a,b,c)}</b>?`,
    formula:'d = |a·x₀ + b·y₀ + c| / √(a² + b²)',
    hint:'Metti le coordinate di P al posto di x e y nel primo membro, prendi il valore assoluto e dividi per √(a² + b²).',
-   steps:[`|${a}·(${fr(Pp.x)}) + ${b}·(${fr(Pp.y)}) + ${fr(c)}| = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}`,`√(${a*a} + ${b*b}) = ${fr(n)}`,`d = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}/${fr(n)} = ${d}`],
+   steps:[`|${fr(a)}·(${fr(Pp.x)}) ${b<0?'−':'+'} ${fr(Math.abs(b))}·(${fr(Pp.y)}) ${c<0?'−':'+'} ${fr(Math.abs(c))}| = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}`,`√(${a*a} + ${b*b}) = ${fr(n)}`,`d = ${fr(Math.abs(a*Pp.x+b*Pp.y+c))}/${fr(n)} = ${d}`],
    check:v=>{const num=Math.abs(a*Pp.x+b*Pp.y+c);return{ok:same(v.d,d),why:same(v.d,num)?'Hai dimenticato di dividere per √(a² + b²).':same(v.d,num/(a*a+b*b))?'Hai diviso per a² + b²: serve la radice!':same(v.d,-d)?'La distanza non è mai negativa: valore assoluto!':''}},
    draw:(api,s)=>{api.line(m,q,'#ff3df2',3,null,true);api.target(Pp,'P'+P(Pp),s.solved)},
    drawSol:api=>{const t=-(a*Pp.x+b*Pp.y+c)/(n*n);const H={x:Pp.x+a*t,y:Pp.y+b*t};api.seg(Pp.x,Pp.y,H.x,H.y,'#5dff9c',3);api.dot(H,'#5dff9c')},okMsg:v=>`🎯 Esatto: d = ${fr(d)}`};
