@@ -11,7 +11,7 @@ const gameInfo={
  timeline:{icon:"🌀",sub:"Inserisci ogni evento nel punto giusto della linea. La sequenza cambia a ogni viaggio."}
 };
 const app=document.querySelector("#game");
-const hub={iii:"../inglese-3/index.html",afm:"../inglese-4-afm/index.html",su:"../inglese-4-scienze-umane/index.html",es3:"../espanol-3/index.html"};
+const hub={iii:"../inglese-3/index.html",afm:"../inglese-4-afm/index.html",su:"../inglese-4-scienze-umane/index.html",es3:"../espanol-3/index.html",es4:"../espanol-4/index.html"};
 if(!bank||!gameNames[gameId]){app.innerHTML="<p>Gioco non disponibile.</p>";return;}
 let state=null,timer=null,audio=null,musicOn=true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
