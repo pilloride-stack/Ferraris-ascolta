@@ -7,7 +7,7 @@
 const {ri,pick,fr,same}=M3;const PI=Math.PI;
 const fp=x=>{const r=x/PI;return [1,2,3,4,5,6,8,10,12].some(d=>Math.abs(Math.round(r*d)-r*d)<1e-9)&&Math.abs(r)>1e-9?M3.frPi(x):fr(x)};
 const pv=(k,l,u)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fp(v[k])+'</span>')+' '+u;
-const ride=(api,s,ang,showV,showA)=>{api.circle(0,0,3.2,'#52dcff',3,null,true);api.dot({x:0,y:0},'#fff','O');const t=(ang||40)*PI/180,P={x:3.2*Math.cos(t),y:3.2*Math.sin(t)};api.seg(0,0,P.x,P.y,'#ffffff55',2,[5,5]);api.emoji('🐎',P,30);
+const ride=(api,s,ang,showV,showA,T)=>{api.circle(0,0,3.2,'#52dcff',3,null,true);api.dot({x:0,y:0},'#fff','O');const tm=(s&&s.t)||0;const t=(ang||40)*PI/180+2*PI*tm/(T||6),P={x:3.2*Math.cos(t),y:3.2*Math.sin(t)};for(let k=0;k<6;k++){const u=t+k*PI/3;api.seg(0,0,3.2*Math.cos(u),3.2*Math.sin(u),k?'#ffffff22':'#ffffff66',k?1.5:2,k?null:[5,5])}api.emoji('🐎',P,30);
  if(showV){const T={x:-Math.sin(t),y:Math.cos(t)};api.seg(P.x,P.y,P.x+2*T.x,P.y+2*T.y,'#ffd21c',4);api.text('v',P.x+2.2*T.x,P.y+2.2*T.y,'#ffd21c',16)}
  if(showA){api.seg(P.x,P.y,P.x*.45,P.y*.45,'#ff3df2',4);api.text('a꜀',P.x*.4,P.y*.4-.3,'#ff3df2',16)}};
 const LV=[
@@ -18,43 +18,43 @@ const LV=[
    hint:ask==='T'?'Il periodo è il tempo di UN giro: dividi il tempo totale per il numero di giri.':'La frequenza è il numero di giri in un secondo: dividi i giri per il tempo (oppure f = 1/T).',
    steps:ask==='T'?[`T = ${sec} s / ${giri} = ${fr(T)} s`]:[`f = ${giri} / ${sec} s = ${fr(f)} Hz`,`(oppure f = 1 / T = 1 / ${fr(T)})`],
    check:x=>({ok:same(x.v,v),why:same(x.v,ask==='T'?f:T)?(ask==='T'?'Quella è la frequenza: il periodo è il suo reciproco.':'Quello è il periodo: la frequenza è il suo reciproco.'):''}),
-   draw:api=>ride(api,0,40,false,false),okMsg:()=>`🎠 ${ask} = ${fr(v)} ${ask==='T'?'s':'Hz'}`};}},
+   draw:(api,st)=>ride(api,st,40,false,false,Math.max(2,T)),okMsg:()=>`🎠 ${ask} = ${fr(v)} ${ask==='T'?'s':'Hz'}`};}},
 {name:'VELOCITÀ TANGENZIALE',desc:'v = 2πr / T',gen(){
   const r=pick([1,2,3,4,5,6]),T=pick([1,2,3,4,6,8]);const v=2*PI*r/T;
   return {mode:'fields',fields:[{k:'v',label:'v (m/s)',fmt:fp}],sol:{v},fireLabel:'🎠 GIRA',preview:pv('v','v','m/s'),
    text:`Un cavallo si trova a <b>r = ${r} m</b> dal centro e la giostra fa un giro ogni <b>T = ${T} s</b>. Quanto vale la velocità tangenziale?`,formula:'v = 2πr / T (circonferenza diviso periodo)',
    hint:'In un periodo il cavallo percorre l’intera circonferenza 2πr.',steps:[`v = 2π · ${r} / ${T}`,`= ${fp(v)} m/s ≈ ${M3.dec(v)} m/s`],
    check:x=>({ok:same(x.v,v),why:same(x.v,PI*r/T)?'La circonferenza è 2πr, non πr.':same(x.v,2*PI*r*T)?'Si divide per il periodo, non si moltiplica.':''}),
-   draw:api=>ride(api,0,40,true,false),okMsg:()=>`🎠 v = ${fp(v)} m/s`};}},
+   draw:(api,st)=>ride(api,st,40,true,false,Math.max(2,T)),okMsg:()=>`🎠 v = ${fp(v)} m/s`};}},
 {name:'VELOCITÀ ANGOLARE',desc:'ω = 2π / T · v = ω r',gen(){
   if(Math.random()<.5){const T=pick([1,2,3,4,5,6,8,10,12]);const w=2*PI/T;
     return {mode:'fields',fields:[{k:'w',label:'ω (rad/s)',fmt:fp}],sol:{w},fireLabel:'🎠 GIRA',preview:pv('w','ω','rad/s'),
      text:`La giostra fa un giro completo in <b>T = ${T} s</b>. Quanto vale la velocità angolare ω?`,formula:'ω = 2π / T',hint:'In un periodo il raggio descrive un angolo giro, cioè 2π radianti.',
-     steps:[`ω = 2π / ${T} = ${fp(w)} rad/s`],check:x=>({ok:same(x.w,w),why:same(x.w,T/(2*PI))?'Formula capovolta: ω = 2π / T.':''}),draw:api=>ride(api,0,40,false,false),okMsg:()=>`🎠 ω = ${fp(w)} rad/s`}}
+     steps:[`ω = 2π / ${T} = ${fp(w)} rad/s`],check:x=>({ok:same(x.w,w),why:same(x.w,T/(2*PI))?'Formula capovolta: ω = 2π / T.':''}),draw:(api,st)=>ride(api,st,40,false,false,Math.max(2,T)),okMsg:()=>`🎠 ω = ${fp(w)} rad/s`}}
   const w=pick([1,2,3,1/2,3/2]),r=pick([2,3,4,5,6]);const v=w*r;const ask=pick(['v','r']);
   return ask==='v'?{mode:'fields',fields:[{k:'x',label:'v (m/s)'}],sol:{x:v},fireLabel:'🎠 GIRA',preview:pv('x','v','m/s'),
      text:`La giostra ruota con <b>ω = ${fr(w)} rad/s</b>. Quanto vale la velocità tangenziale di un cavallo a <b>r = ${r} m</b> dal centro?`,formula:'v = ω · r',hint:'A parità di ω, i punti più lontani dal centro vanno più veloci: v = ω r.',
-     steps:[`v = ${fr(w)} · ${r} = ${fr(v)} m/s`],check:x=>({ok:same(x.x,v),why:same(x.x,w/r)?'Si moltiplica per il raggio, non si divide.':''}),draw:api=>ride(api,0,40,true,false)}
+     steps:[`v = ${fr(w)} · ${r} = ${fr(v)} m/s`],check:x=>({ok:same(x.x,v),why:same(x.x,w/r)?'Si moltiplica per il raggio, non si divide.':''}),draw:(api,st)=>ride(api,st,40,true,false)}
     :{mode:'fields',fields:[{k:'x',label:'r (m)'}],sol:{x:r},fireLabel:'🎠 GIRA',preview:pv('x','r','m'),
      text:`Un cavallo ha velocità tangenziale <b>v = ${fr(v)} m/s</b> e la giostra ruota con <b>ω = ${fr(w)} rad/s</b>. A che distanza r dal centro si trova?`,formula:'v = ω · r → r = v / ω',hint:'Ricava r dalla relazione v = ω r.',
-     steps:[`r = ${fr(v)} / ${fr(w)} = ${fr(r)} m`],check:x=>({ok:same(x.x,r),why:same(x.x,v*w)?'Si divide per ω.':''}),draw:api=>ride(api,0,40,true,false)};}},
+     steps:[`r = ${fr(v)} / ${fr(w)} = ${fr(r)} m`],check:x=>({ok:same(x.x,r),why:same(x.x,v*w)?'Si divide per ω.':''}),draw:(api,st)=>ride(api,st,40,true,false)};}},
 {name:'ACCELERAZIONE CENTRIPETA',desc:'a꜀ = v² / r',gen(){
   const v=pick([2,3,4,5,6,8,10,12]),r=pick([1,2,4,5,8,10]);const a=v*v/r;if(!Number.isInteger(a*4))return null;
   return {mode:'fields',fields:[{k:'a',label:'a꜀ (m/s²)'}],sol:{a},fireLabel:'🎠 GIRA',preview:pv('a','a꜀','m/s²'),
    text:`Un corpo percorre una circonferenza di raggio <b>r = ${r} m</b> con velocità costante <b>v = ${v} m/s</b>. Quanto vale l’accelerazione centripeta?`,formula:'a꜀ = v² / r (diretta verso il centro)',
    hint:'Anche se il modulo della velocità è costante, la direzione cambia: c’è un’accelerazione verso il centro pari a v²/r.',
    steps:[`a꜀ = ${v}² / ${r} = ${v*v} / ${r} = ${fr(a)} m/s²`],check:x=>({ok:same(x.a,a),why:same(x.a,v/r)?'La velocità va al quadrato!':same(x.a,v*v*r)?'Si divide per il raggio.':''}),
-   draw:api=>ride(api,0,40,true,true),okMsg:()=>`🎠 a꜀ = ${fr(a)} m/s²`};}},
+   draw:(api,st)=>ride(api,st,40,true,true),okMsg:()=>`🎠 a꜀ = ${fr(a)} m/s²`};}},
 {name:'DOVE PUNTA?',desc:'velocità, accelerazione e forze nel moto circolare',gen(){
   const Q=[['il vettore velocità','tangente alla traiettoria','La velocità è sempre tangente alla traiettoria.'],['l’accelerazione centripeta','verso il centro','L’accelerazione centripeta punta sempre verso il centro.'],['la forza centripeta','verso il centro','La forza centripeta è reale e diretta verso il centro.'],['la forza centrifuga (apparente)','verso l’esterno','La forza centrifuga è apparente: la percepisce solo chi ruota, ed è diretta verso l’esterno.'],['la differenza Δv = v₂ − v₁ tra due punti vicini','verso il centro','Δv punta verso il centro: per questo l’accelerazione è centripeta.']];
   const [n,a,e]=pick(Q);const C=['verso il centro','verso l’esterno','tangente alla traiettoria','nessuna direzione: è nulla'];
   return {mode:'choice',choices:C,ans:C.indexOf(a),text:`Nel moto circolare uniforme, dove è diretta <b>${n}</b>?`,formula:'v tangente · a꜀ e F centripeta verso il centro · F centrifuga apparente verso l’esterno',
-   hint:'Ripensa alla Fig. 6 e alla Fig. 7 della dispensa.',steps:[e],draw:api=>ride(api,0,40,false,false),drawSol:api=>ride(api,0,40,true,true),okMsg:()=>'🎠 Esatto: '+a};}},
+   hint:'Ripensa alla Fig. 6 e alla Fig. 7 della dispensa.',steps:[e],draw:(api,st)=>ride(api,st,40,false,false),drawSol:(api,st)=>ride(api,st,40,true,true),okMsg:()=>'🎠 Esatto: '+a};}},
 {name:'VERO O FALSO?',desc:'i concetti del moto circolare',gen(){
   const S=[['Nel moto circolare uniforme l’accelerazione è nulla perché la velocità è costante in modulo.',0,'È accelerato: cambia la direzione della velocità.'],['Nel moto circolare uniforme il modulo della velocità è costante.',1,'È la definizione di moto circolare uniforme.'],['La forza centrifuga è una forza reale applicata al corpo.',0,'È apparente: esiste solo per chi è in un sistema rotante.'],['La forza centripeta può essere la tensione di un filo o l’attrito in curva.',1,'La forza centripeta può avere nature diverse.'],['A parità di ω, i punti più lontani dal centro hanno velocità tangenziale maggiore.',1,'v = ω r: cresce con il raggio.'],['La frequenza si misura in secondi.',0,'La frequenza si misura in hertz (giri al secondo); il periodo in secondi.'],['Periodo e frequenza sono uno il reciproco dell’altra.',1,'f = 1 / T.'],['La forza centripeta compie lavoro sul corpo.',0,'È perpendicolare alla velocità: lavoro nullo.'],['La velocità angolare si misura in rad/s.',1,'ω = 2π/T: radianti al secondo.']];
-  const [t,v,e]=pick(S);return {mode:'choice',choices:['✔ VERO','✘ FALSO'],ans:v?0:1,text:`<b>${t}</b>`,formula:'',hint:'Ripassa il capitolo 5 della dispensa.',steps:[(v?'VERO. ':'FALSO. ')+e],draw:api=>ride(api,0,40,true,true),okMsg:()=>'🎠 '+(v?'Vero':'Falso')+'! '+e};}}
+  const [t,v,e]=pick(S);return {mode:'choice',choices:['✔ VERO','✘ FALSO'],ans:v?0:1,text:`<b>${t}</b>`,formula:'',hint:'Ripassa il capitolo 5 della dispensa.',steps:[(v?'VERO. ':'FALSO. ')+e],draw:(api,st)=>ride(api,st,40,true,true),okMsg:()=>'🎠 '+(v?'Vero':'Falso')+'! '+e};}}
 ];
-Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LA<br>GIOSTRA',levels:LV,view:{x0:-6.5,x1:6.5,y0:-4.6,y1:4.6,plain:true},boom:'🎠',
+Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LA<br>GIOSTRA',animate:true,levels:LV,view:{x0:-6.5,x1:6.5,y0:-4.6,y1:4.6,plain:true},boom:'🎠',
  intro:`<p>Sali sulla <b>giostra</b> del moto circolare uniforme: periodo, frequenza, velocità tangenziale e angolare, accelerazione centripeta.</p><p><small>Scrivi i risultati (frazioni ammesse); quando compare π scegli tra quattro risposte. Dopo due errori puoi vedere la soluzione.</small></p>`,
  verbs:{fire:'🎠 GIRA',miss:'Fuori giro!',ok:'🎠 ESATTO!',unit:'Giri ok',shots:'Tentativi'},
  endBest:'Campione della giostra: il moto circolare non ha segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa il capitolo 5 della dispensa e riprova.'});

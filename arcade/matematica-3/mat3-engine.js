@@ -159,7 +159,7 @@ window.Mat3Game=function(cfg){
   }
   function draw(){
     if(!W) return;grid();if(!cur) return;
-    const s={vals,solved,sel,tries,anim,flash};
+    const s={vals,solved,sel,tries,anim,flash,t:performance.now()/1000};
     if(cur.drawBack) cur.drawBack(api,s);
     tries.forEach((t,i)=>{const last=i===tries.length-1;if(cur.drawTry){if(last&&anim<1){ctx.save();ctx.beginPath();ctx.rect(0,0,W*anim,H);ctx.clip();cur.drawTry(api,t,true,s);ctx.restore()}else cur.drawTry(api,t,last,s)}});
     if(cur.mode==='tap') tries.forEach(t=>t.pt&&!M.samePt(t.pt,cur.ans)&&api.cross(t.pt));
@@ -286,6 +286,7 @@ window.Mat3Game=function(cfg){
   $('#fire').onclick=fire;$('#next').onclick=next;$('#sol').onclick=showSol;$('#again').onclick=home;$('#home').onclick=home;
   $('#audio').onclick=()=>{sound=!sound;$('#audio').textContent=sound?'AUDIO ON':'AUDIO OFF';$('#audio').setAttribute('aria-checked',sound);if(sound)audio()};
   $('#exit').onclick=()=>{if(window.opener&&!window.opener.closed){window.close();return}if(document.referrer&&document.referrer!==location.href){location.href=document.referrer;return}if(history.length>1){history.back();return}home()};
+  if(cfg.animate){const loop=()=>{if(cur&&!busy&&!document.hidden&&!$('#game').classList.contains('menu-on'))draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
   addEventListener('resize',resize);resize();hud();
   window.__m3={get cur(){return cur},begin,fire,next,showSol,get vals(){return vals}};
 };

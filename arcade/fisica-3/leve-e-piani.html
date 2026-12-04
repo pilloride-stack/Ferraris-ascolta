@@ -6,10 +6,45 @@
 (()=>{
 const {ri,pick,fr,same}=M3;const D=Math.PI/180;const dec=M3.dec;
 const pv=(k,l,u,f)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+(f||fr)(v[k])+'</span>')+' '+u;
-function lever(api,g,bm,br,lab){// g = genere 1,2,3 ; disegno schematico
-  const L=10,x0=-5;let F,M,Rx;if(g===1){F=0;M=-bm;Rx=br}else if(g===2){F=-5;Rx=-5+br;M=-5+bm}else{F=-5;M=-5+bm;Rx=-5+br}
-  const sc=x=>Math.max(-5.2,Math.min(5.2,x));api.seg(-5.3,0,5.3,0,'#bfe7ff',6);api.emoji('🔺',{x:sc(F),y:-.55},24);api.text('fulcro',sc(F)-.6,-1.5,'#bfe7ff',12);
-  api.seg(sc(M),2.4,sc(M),.25,'#ffd21c',4);api.text('Fm',sc(M)+.15,2.6,'#ffd21c',15);api.seg(sc(Rx),2.4,sc(Rx),.25,'#ff3df2',4);api.text('Fr',sc(Rx)+.15,2.6,'#ff3df2',15);if(lab)api.text(lab,-5,-2.6,'#fff',14)}
+function arrowV(api,x,y0,y1,col,lab){api.seg(x,y0,x,y1,col,5);const d=y1>y0?-1:1;api.seg(x,y1,x-.28,y1+.45*d,col,5);api.seg(x,y1,x+.28,y1+.45*d,col,5);if(lab)api.text(lab,x+.25,(y0+y1)/2+.1,col,16)}
+function dim(api,x0,x1,y,col,lab){if(Math.abs(x1-x0)<1e-6)return;api.seg(x0,y,x1,y,col,2);api.seg(x0,y-.2,x0,y+.2,col,2);api.seg(x1,y-.2,x1,y+.2,col,2);api.text(lab,(x0+x1)/2,y-.45,col,13,'center')}
+// ---- disegni realistici delle leve (dagli esempi della dispensa) ----
+function shp(api,pts,fill,stroke,lw){const c=api.ctx;c.save();c.beginPath();pts.forEach((p,k)=>k?c.lineTo(api.X(p[0]),api.Y(p[1])):c.moveTo(api.X(p[0]),api.Y(p[1])));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.stroke()}c.restore()}
+function rr(api,x,y,w,h,r,fill,stroke){const c=api.ctx,X=api.X,Y=api.Y,x1=X(x),x2=X(x+w),y1=Y(y+h),y2=Y(y),px=Math.min(x1,x2),py=Math.min(y1,y2),pw=Math.abs(x2-x1),ph=Math.abs(y2-y1),R=Math.max(0,Math.min(Math.abs(r*(X(1)-X(0))),pw/2,ph/2));c.save();c.beginPath();c.moveTo(px+R,py);c.arcTo(px+pw,py,px+pw,py+ph,R);c.arcTo(px+pw,py+ph,px,py+ph,R);c.arcTo(px,py+ph,px,py,R);c.arcTo(px,py,px+pw,py,R);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}c.restore()}
+function disk(api,x,y,r,fill,stroke,lw){const c=api.ctx;c.save();c.beginPath();c.arc(api.X(x),api.Y(y),Math.abs(r*(api.X(1)-api.X(0))),0,7);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.stroke()}c.restore()}
+function wood(api,xa,xb,y,h){rr(api,xa,y-h/2,xb-xa,h,.12,'#b07a3c','#6e4a1f');for(let x=xa+.6;x<xb-.3;x+=1.1)api.seg(x,y-h*.25,x+.5,y-h*.25,'#8a5a28',1.5)}
+function ground(api,y){api.seg(-6.6,y,6.6,y,'#5f8fb3',3);for(let x=-6.4;x<6.6;x+=.6)api.seg(x,y,x-.3,y-.3,'#5f8fb3',1.5)}
+function hand(api,x,y,down){// braccio stilizzato che spinge (down) o solleva
+  const c='#f2c29b',sl='#3a6fb5';if(down){rr(api,x-.38,y+.9,.76,2.2,.3,sl,'#234d82');rr(api,x-.42,y+.05,.84,.95,.35,c,'#c48b62')}else{rr(api,x-.38,y-3.1,.76,2.2,.3,sl,'#234d82');rr(api,x-.42,y-1.05,.84,.95,.35,c,'#c48b62')}}
+function kid(api,x,y){disk(api,x,y+1.55,.42,'#f2c29b','#c48b62');rr(api,x-.45,y+.2,.9,1.0,.25,'#e2574c','#9c2f27');rr(api,x-.55,y,.5,.3,.12,'#2e4a7a');rr(api,x+.05,y,.5,.3,.12,'#2e4a7a');api.seg(x-.15,y+1.6,x-.15,y+1.6,'#000',3)}
+function lever(api,g,bm,br,showVal,lab){
+  let sm,sr;if(g===1){sm=-bm;sr=br}else{sm=bm;sr=br}
+  const lo=Math.min(0,sm,sr),hi=Math.max(0,sm,sr),span=Math.max(hi-lo,1);const k=9.2/span,off=-(lo+hi)/2*k;const X=m=>m*k+off;
+  const xf=X(0),xm=X(sm),xr=X(sr);const xa=Math.min(xf,xm,xr)-.55,xb=Math.max(xf,xm,xr)+.55;
+  if(g===1){ // ALTALENA: asse di legno sul sostegno centrale
+    ground(api,-1.6);shp(api,[[xf-.25,-.25],[xf+.25,-.25],[xf+1.1,-1.6],[xf-1.1,-1.6]],'#7a8ea6','#4b5d73',2);disk(api,xf,-.15,.22,'#cfd8e3','#4b5d73');
+    wood(api,xa,xb,0,.38);kid(api,xr,.2);hand(api,xm,.2,true);
+    arrowV(api,xr+.75,2.4,.35,'#ff3df2','Fr');arrowV(api,xm+.75,2.4,.35,'#ffd21c','Fm');api.text('fulcro',xf,-2.1,'#bfe7ff',12,'center');
+  }else if(g===2){ // CARRIOLA: ruota = fulcro, carico nel cassone, mani ai manici
+    ground(api,-1.0);disk(api,xf,-.35,.62,'#2b2f36','#0d0f12',3);disk(api,xf,-.35,.2,'#9aa4b2');
+    api.seg(xf,-.35,xb,.15,'#6e4a1f',7);// stanga
+    const cx=xr;shp(api,[[Math.max(xf+.2,cx-1.5),.15],[cx+1.4,.15],[cx+1.9,1.4],[Math.max(xf-.1,cx-2.0),1.4]],'#3e8e5a','#1f5c36',3);
+    {const t=x=>-.35+(x-xf)*(.5/(xb-xf));api.seg(cx-1.0,t(cx-1.0),cx-1.0,.15,'#6e4a1f',5);api.seg(cx+1.0,t(cx+1.0),cx+1.0,.15,'#6e4a1f',5)}
+    for(let q=-1;q<=1;q++)disk(api,cx+q*.55,1.45,.38,'#9c8a6e','#6b5b45');
+    api.seg(xm-.3,.15,xm+.5,.15,'#6e4a1f',8);hand(api,xm,.0,true);
+    arrowV(api,xr,3.3,1.85,'#ff3df2','Fr');arrowV(api,xm+.8,-2.2,.1,'#ffd21c','Fm');api.text('ruota = fulcro',xf,-1.7,'#bfe7ff',12,'center');
+  }else{ // AVAMBRACCIO: gomito = fulcro, bicipite tira, manubrio nella mano
+    rr(api,xf-.45,0,.9,3.6,.4,'#f2c29b','#c48b62');// braccio
+    rr(api,xf-.1,-.32,xb-xf-.2,.64,.3,'#f2c29b','#c48b62');// avambraccio
+    disk(api,xf,0,.5,'#e8b48c','#c48b62',2);// gomito
+    {const c=api.ctx;c.save();c.fillStyle='#d9746b';c.strokeStyle='#a24c45';c.lineWidth=2;c.beginPath();c.ellipse(api.X(xf+.62),api.Y(2.15),Math.abs(api.X(.5)-api.X(0)),Math.abs(api.Y(1.15)-api.Y(0)),0,0,7);c.fill();c.stroke();c.restore()}
+    api.seg(xf+.7,1.05,xm,.3,'#a24c45',4);api.text('bicipite',xf+1.3,2.6,'#f3b2ab',12);// bicipite e tendine
+    disk(api,xr,0,.42,'#f2c29b','#c48b62');rr(api,xr-.12,-1.6,.24,1.25,.1,'#6b7280');rr(api,xr-.65,-1.95,1.3,.45,.15,'#374151','#111');
+    arrowV(api,xr+.85,-.3,-2.4,'#ff3df2','Fr');arrowV(api,xm+.55,-2.3,-.3,'#ffd21c','Fm');api.text('gomito = fulcro',xf,-1.1,'#bfe7ff',12,'center');
+  }
+  const yb=-3.05;dim(api,xf,xm,yb,'#ffd21c',showVal?`bm = ${fr(bm)} m`:'bm');dim(api,xf,xr,yb-1.0,'#ff3df2',showVal?`br = ${fr(br)} m`:'br');
+  if(lab)api.text(lab,-6.2,3.55,'#fff',13);
+}
 function incline(api,al,lab){const a=al*D;const L=7.5;const A={x:-4.5,y:-3},B={x:-4.5+L,y:-3},C={x:-4.5+L,y:-3+L*Math.tan(a)};const k=Math.min(1,5.5/(C.y+3));const T=p=>({x:-4.5+(p.x+4.5)*k,y:-3+(p.y+3)*k});
   const b=T(B),c=T(C);api.seg(-4.5,-3,b.x,b.y,'#bfe7ff',3);api.seg(b.x,b.y,c.x,c.y,'#bfe7ff',3);api.seg(-4.5,-3,c.x,c.y,'#52dcff',4);api.text('α = '+al+'°',-3.4,-2.7,'#fff',13);
   const P={x:-4.5+(c.x+4.5)*.55,y:-3+(c.y+3)*.55+.35};api.emoji('📦',P,26);api.seg(P.x,P.y,P.x,P.y-2,'#ffd21c',4);api.text('P',P.x+.15,P.y-2.1,'#ffd21c',15);
@@ -24,13 +59,13 @@ const LV=[
    formula:'equilibrio della leva: Fm · bm = Fr · br',hint:'Il prodotto forza × braccio deve essere uguale dalle due parti del fulcro.',
    steps:ask==='Fm'?[`Fm = Fr · br / bm = ${dec(Fr)} · ${br} / ${bm}`,`= ${dec(Fm)} N`]:[`Fr = Fm · bm / br = ${Fm} · ${bm} / ${br}`,`= ${dec(Fr)} N`],
    check:x=>({ok:same(x.v,v),why:same(x.v,ask==='Fm'?Fr*bm/br:Fm*br/bm)?'Hai invertito i bracci: Fm · bm = Fr · br.':''}),
-   draw:api=>lever(api,g,bm,br,`bm = ${bm} m · br = ${br} m`),okMsg:()=>`⚖️ ${ask} = ${dec(v)} N`};}},
+   draw:api=>lever(api,g,bm,br,true),okMsg:()=>`⚖️ ${ask} = ${dec(v)} N`};}},
 {name:'IL GENERE DELLA LEVA',desc:'primo, secondo o terzo genere?',gen(){
   const E=[['altalena',1],['forbici',1],['bilancia a due piatti',1],['schiaccianoci',2],['carriola',2],['pinzette',3],['canna da pesca',3],['avambraccio',3]];
   if(Math.random()<.5){const [n,g]=pick(E);return {mode:'choice',choices:['1° GENERE','2° GENERE','3° GENERE'],ans:g-1,text:`Che genere di leva è <b>${n}</b>?`,formula:'1°: fulcro in mezzo · 2°: resistenza in mezzo · 3°: forza motrice in mezzo',
     hint:'Chiediti che cosa sta in mezzo tra gli altri due: il fulcro (1°), la resistenza (2°) o la forza motrice (3°).',steps:[`${n}: leva di ${g}° genere`],okMsg:()=>`⚖️ ${n}: ${g}° genere`}}
   const g=ri(1,3);const bm=3,br=g===2?2:4;return {mode:'choice',choices:['1° GENERE','2° GENERE','3° GENERE'],ans:g-1,text:'Che genere di leva è quella disegnata?',formula:'1°: fulcro in mezzo · 2°: resistenza in mezzo · 3°: forza motrice in mezzo',
-   hint:'Guarda chi sta in mezzo: fulcro, forza resistente (Fr) o forza motrice (Fm)?',steps:[`${['il fulcro','la resistenza','la forza motrice'][g-1]} sta in mezzo → ${g}° genere`],draw:api=>lever(api,g,g===1?2:bm,g===1?3:(g===2?2:5)),okMsg:()=>`⚖️ Leva di ${g}° genere`};}},
+   hint:'Guarda chi sta in mezzo: fulcro, forza resistente (Fr) o forza motrice (Fm)?',steps:[`${['il fulcro','la resistenza','la forza motrice'][g-1]} sta in mezzo → ${g}° genere`],draw:api=>lever(api,g,g===1?3:(g===2?5:2),g===1?2:(g===2?2:5),false),okMsg:()=>`⚖️ Leva di ${g}° genere`};}},
 {name:'IL PIANO INCLINATO',desc:'P∥ = P sin α · P⊥ = P cos α',gen(){
   const P=pick([20,40,60,80,100,200,300,400,500]),al=pick([30,45,60]);const par=P*Math.sin(al*D),per=P*Math.cos(al*D);const ask=pick(['par','per']);const v=ask==='par'?par:per;
   return {mode:'fields',fields:[{k:'v',label:(ask==='par'?'P∥':'P⊥')+' (N)'}],sol:{v},fireLabel:'⚖️ SCOMPONI',preview:pv('v',ask==='par'?'P∥':'P⊥','N'),
@@ -68,7 +103,7 @@ const LV=[
    ['L’unità di misura della forza nel SI è…','il newton (N)',['il joule (J)','il chilogrammo (kg)','il watt (W)'],'1 N = 1 kg·m/s².']];
   const [q,a,w,e]=pick(Q);const ch=M3.shuffle([a,...w]);return {mode:'choice',choices:ch,ans:ch.indexOf(a),text:`<b>${q}</b>`,formula:'',hint:'Ripassa i capitoli 6 e 7 della dispensa.',steps:[e],okMsg:()=>'⚖️ Esatto! '+e};}}
 ];
-Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LEVE<br>E PIANI',levels:LV,view:{x0:-6.5,x1:6.5,y0:-4,y1:4,plain:true},boom:'⚖️',
+Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LEVE<br>E PIANI',levels:LV,view:{x0:-6.5,x1:6.5,y0:-5,y1:4,plain:true},boom:'⚖️',
  intro:`<p>Forze in equilibrio e in movimento: <b>leve, piano inclinato, forza peso e principi della dinamica</b>.</p><p><small>Scrivi i numeri (decimali con la virgola, es. 49,05); quando c’è una radice scegli tra quattro risposte. Dopo due errori puoi vedere la soluzione.</small></p>`,
  verbs:{fire:'⚖️ VERIFICA',miss:'Squilibrio!',ok:'⚖️ IN EQUILIBRIO!',unit:'Esatti',shots:'Tentativi'},
  endBest:'Ingegnere perfetto: forze e leve non hanno segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa i capitoli 6 e 7 della dispensa e riprova.'});
