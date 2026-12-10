@@ -98,7 +98,7 @@ M.distract=function(v,fmt,extra){fmt=fmt||M.fr;const good=fmt(v);const S=Math.sq
   const seen=new Set([good]),out=[];
   for(const x of c){if(!isFinite(x)||Math.abs(x)<1e-12)continue;const t=fmt(x);if(seen.has(t)||/,/.test(t)||!(Math.abs(M.parse(t)-x)<1e-6))continue;seen.add(t);out.push(x)}
   const pick3=out.slice(0,6).sort(()=>Math.random()-.5).slice(0,3);return pick3};
-M.needsChoice=s=>/[√π]/.test(s);
+M.needsChoice=s=>/[√π/]/.test(s);
 M.dec=x=>{if(!isFinite(x))return '?';const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};
 window.M3=M;
 
