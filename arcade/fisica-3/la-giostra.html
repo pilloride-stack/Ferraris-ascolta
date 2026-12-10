@@ -7,18 +7,29 @@
 const {ri,pick,fr,same}=M3;const PI=Math.PI;
 const fp=x=>{const r=x/PI;return [1,2,3,4,5,6,8,10,12].some(d=>Math.abs(Math.round(r*d)-r*d)<1e-9)&&Math.abs(r)>1e-9?M3.frPi(x):fr(x)};
 const pv=(k,l,u)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+fp(v[k])+'</span>')+' '+u;
+const timeLabel=x=>{const [n,d]=fr(x).split('/');return (d?`<span style="display:inline-grid;vertical-align:middle;text-align:center;line-height:1.05"><span>${n}</span><span style="border-top:1px solid currentColor;padding-top:2px">${d}</span></span>`:n)+' s'};
 const ride=(api,s,ang,showV,showA,T)=>{api.circle(0,0,3.2,'#52dcff',3,null,true);api.dot({x:0,y:0},'#fff','O');const tm=(s&&s.t)||0;const t=(ang||40)*PI/180+2*PI*tm/(T||6),P={x:3.2*Math.cos(t),y:3.2*Math.sin(t)};for(let k=0;k<6;k++){const u=t+k*PI/3;api.seg(0,0,3.2*Math.cos(u),3.2*Math.sin(u),k?'#ffffff22':'#ffffff66',k?1.5:2,k?null:[5,5])}api.emoji('🐎',P,30);
  if(showV){const T={x:-Math.sin(t),y:Math.cos(t)};api.seg(P.x,P.y,P.x+2*T.x,P.y+2*T.y,'#ffd21c',4);api.text('v',P.x+2.2*T.x,P.y+2.2*T.y,'#ffd21c',16)}
  if(showA){api.seg(P.x,P.y,P.x*.45,P.y*.45,'#ff3df2',4);api.text('a꜀',P.x*.4,P.y*.4-.3,'#ff3df2',16)}};
 const LV=[
 {name:'PERIODO E FREQUENZA',desc:'f = 1 / T',gen(){
   const giri=pick([5,10,12,15,20,30,40,60]),sec=pick([10,20,30,60,120]);const T=sec/giri,f=giri/sec;const ask=pick(['T','f']);const v=ask==='T'?T:f;
-  return {mode:'fields',fields:[{k:'v',label:ask==='T'?'T (s)':'f (Hz)',fmt:fr}],sol:{v},fireLabel:'🎠 GIRA',preview:pv('v',ask,ask==='T'?'s':'Hz'),
-   text:`Un cavallo della giostra compie <b>${giri} giri in ${sec} s</b>. Quanto vale ${ask==='T'?'il periodo T':'la frequenza f'}?`,formula:'T = tempo di un giro · f = giri al secondo = 1 / T',
-   hint:ask==='T'?'Il periodo è il tempo di UN giro: dividi il tempo totale per il numero di giri.':'La frequenza è il numero di giri in un secondo: dividi i giri per il tempo (oppure f = 1/T).',
-   steps:ask==='T'?[`T = ${sec} s / ${giri} = ${fr(T)} s`]:[`f = ${giri} / ${sec} s = ${fr(f)} Hz`,`(oppure f = 1 / T = 1 / ${fr(T)})`],
-   check:x=>({ok:same(x.v,v),why:same(x.v,ask==='T'?f:T)?(ask==='T'?'Quella è la frequenza: il periodo è il suo reciproco.':'Quello è il periodo: la frequenza è il suo reciproco.'):''}),
-   draw:(api,st)=>ride(api,st,40,false,false,Math.max(2,T)),okMsg:()=>`🎠 ${ask} = ${fr(v)} ${ask==='T'?'s':'Hz'}`};}},
+  if(ask==='T'){
+   const answers=[T,sec,1/giri,sec/(giri+1)];
+   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
+   const labels=answers.map(x=>timeLabel(x));
+   return {mode:'choice',choices:labels,ans:answers.indexOf(T),
+    text:`Un cavallo della giostra compie <b>${giri} giri in ${sec} s</b>. Quanto vale il periodo T?`,formula:'T = tempo totale / numero di giri',
+    hint:'Il periodo è il tempo di UN giro: dividi il tempo totale per il numero di giri.',
+    steps:[`T = ${sec} s / ${giri} = ${timeLabel(T)}`],
+    draw:(api,st)=>ride(api,st,40,false,false,Math.max(2,T)),okMsg:()=>`🎠 T = ${timeLabel(T)}`};
+  }
+  return {mode:'fields',fields:[{k:'v',label:'f (Hz)',fmt:fr}],sol:{v},fireLabel:'🎠 GIRA',preview:pv('v','f','Hz'),
+   text:`Un cavallo della giostra compie <b>${giri} giri in ${sec} s</b>. Quanto vale la frequenza f?`,formula:'T = tempo di un giro · f = giri al secondo = 1 / T',
+   hint:'La frequenza è il numero di giri in un secondo: dividi i giri per il tempo (oppure f = 1/T).',
+   steps:[`f = ${giri} / ${sec} s = ${fr(f)} Hz`,`(oppure f = 1 / T = 1 / ${fr(T)})`],
+   check:x=>({ok:same(x.v,v),why:same(x.v,T)?'Quello è il periodo: la frequenza è il suo reciproco.':''}),
+   draw:(api,st)=>ride(api,st,40,false,false,Math.max(2,T)),okMsg:()=>`🎠 f = ${fr(v)} Hz`};}},
 {name:'VELOCITÀ TANGENZIALE',desc:'v = 2πr / T',gen(){
   const r=pick([1,2,3,4,5,6]),T=pick([1,2,3,4,6,8]);const v=2*PI*r/T;
   return {mode:'fields',fields:[{k:'v',label:'v (m/s)',fmt:fp}],sol:{v},fireLabel:'🎠 GIRA',preview:pv('v','v','m/s'),
@@ -55,7 +66,7 @@ const LV=[
   const [t,v,e]=pick(S);return {mode:'choice',choices:['✔ VERO','✘ FALSO'],ans:v?0:1,text:`<b>${t}</b>`,formula:'',hint:'Ripassa il capitolo 5 della dispensa.',steps:[(v?'VERO. ':'FALSO. ')+e],draw:(api,st)=>ride(api,st,40,true,true),okMsg:()=>'🎠 '+(v?'Vero':'Falso')+'! '+e};}}
 ];
 Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LA<br>GIOSTRA',animate:true,levels:LV,view:{x0:-6.5,x1:6.5,y0:-4.6,y1:4.6,plain:true},boom:'🎠',
- intro:`<p>Sali sulla <b>giostra</b> del moto circolare uniforme: periodo, frequenza, velocità tangenziale e angolare, accelerazione centripeta.</p><p><small>Scrivi i risultati (frazioni ammesse); quando compare π scegli tra quattro risposte. Dopo due errori puoi vedere la soluzione.</small></p>`,
+ intro:`<p>Sali sulla <b>giostra</b> del moto circolare uniforme: periodo, frequenza, velocità tangenziale e angolare, accelerazione centripeta.</p><p><small>Scegli il periodo tra quattro risposte; per gli altri calcoli scrivi il risultato (frazioni ammesse). Dopo due errori puoi vedere la soluzione.</small></p>`,
  verbs:{fire:'🎠 GIRA',miss:'Fuori giro!',ok:'🎠 ESATTO!',unit:'Giri ok',shots:'Tentativi'},
  endBest:'Campione della giostra: il moto circolare non ha segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa il capitolo 5 della dispensa e riprova.'});
 })();
