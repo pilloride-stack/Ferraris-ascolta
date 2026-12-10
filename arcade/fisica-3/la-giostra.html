@@ -55,7 +55,7 @@ const LV=[
    text:`Un corpo percorre una circonferenza di raggio <b>r = ${r} m</b> con velocità costante <b>v = ${v} m/s</b>. Quanto vale l’accelerazione centripeta?`,formula:'a꜀ = v² / r (diretta verso il centro)',
    hint:'Anche se il modulo della velocità è costante, la direzione cambia: c’è un’accelerazione verso il centro pari a v²/r.',
    steps:[`a꜀ = ${v}² / ${r} = ${v*v} / ${r} = ${fr(a)} m/s²`],check:x=>({ok:same(x.a,a),why:same(x.a,v/r)?'La velocità va al quadrato!':same(x.a,v*v*r)?'Si divide per il raggio.':''}),
-   draw:(api,st)=>ride(api,st,40,true,true),okMsg:()=>`🎠 a꜀ = ${fr(a)} m/s²`};}},
+   draw:(api,st)=>ride(api,st,40,true,true,2*PI*r/v),okMsg:()=>`🎠 a꜀ = ${fr(a)} m/s²`};}},
 {name:'DOVE PUNTA?',desc:'velocità, accelerazione e forze nel moto circolare',gen(){
   const Q=[['il vettore velocità','tangente alla traiettoria','La velocità è sempre tangente alla traiettoria.'],['l’accelerazione centripeta','verso il centro','L’accelerazione centripeta punta sempre verso il centro.'],['la forza centripeta','verso il centro','La forza centripeta è reale e diretta verso il centro.'],['la forza centrifuga (apparente)','verso l’esterno','La forza centrifuga è apparente: la percepisce solo chi ruota, ed è diretta verso l’esterno.'],['la differenza Δv = v₂ − v₁ tra due punti vicini','verso il centro','Δv punta verso il centro: per questo l’accelerazione è centripeta.']];
   const [n,a,e]=pick(Q);const C=['verso il centro','verso l’esterno','tangente alla traiettoria','nessuna direzione: è nulla'];
