@@ -7,7 +7,7 @@
 const {ri,pick,fr,same}=M3;const D=Math.PI/180;const dec=M3.dec;
 const pv=(k,l,u,f)=>v=>l+' = '+(isNaN(v[k])?'<span>?</span>':'<span>'+(f||fr)(v[k])+'</span>')+' '+u;
 function arrowV(api,x,y0,y1,col,lab){api.seg(x,y0,x,y1,col,5);const d=y1>y0?-1:1;api.seg(x,y1,x-.28,y1+.45*d,col,5);api.seg(x,y1,x+.28,y1+.45*d,col,5);if(lab)api.text(lab,x+.25,(y0+y1)/2+.1,col,16)}
-function arrowVec(api,x1,y1,x2,y2,col,w=4){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,b=.34,q=.20;api.seg(x1,y1,x2,y2,col,w);api.seg(x2,y2,x2-b*ux+q*uy,y2-b*uy-q*ux,col,w);api.seg(x2,y2,x2-b*ux-q*uy,y2-b*uy+q*ux,col,w);}
+function arrowVec(api,x1,y1,x2,y2,col,w=4){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,b=.48,q=.28,bx=x2-b*ux,by=y2-b*uy,px=-uy*q,py=ux*q;api.seg(x1,y1,x2,y2,col,w);const c=api.ctx;c.save();c.beginPath();c.moveTo(api.X(x2),api.Y(y2));c.lineTo(api.X(bx+px),api.Y(by+py));c.lineTo(api.X(bx-px),api.Y(by-py));c.closePath();c.fillStyle=col;c.fill();c.restore();}
 function dim(api,x0,x1,y,col,lab){if(Math.abs(x1-x0)<1e-6)return;api.seg(x0,y,x1,y,col,2);api.seg(x0,y-.2,x0,y+.2,col,2);api.seg(x1,y-.2,x1,y+.2,col,2);api.text(lab,(x0+x1)/2,y-.45,col,13,'center')}
 // ---- disegni realistici delle leve (dagli esempi della dispensa) ----
 function shp(api,pts,fill,stroke,lw){const c=api.ctx;c.save();c.beginPath();pts.forEach((p,k)=>k?c.lineTo(api.X(p[0]),api.Y(p[1])):c.moveTo(api.X(p[0]),api.Y(p[1])));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.stroke()}c.restore()}
@@ -74,7 +74,7 @@ const LV=[
    formula:'P∥ = P · sin α (fa scivolare) · P⊥ = P · cos α (preme sul piano)',hint:'La componente parallela usa il seno dell’angolo del piano, quella perpendicolare il coseno.',
    steps:[`${ask==='par'?'P∥ = P · sin':'P⊥ = P · cos'} ${al}° = ${P} · ${fr(ask==='par'?Math.sin(al*D):Math.cos(al*D))}`,`= ${fr(v)} N`],
    check:x=>({ok:same(x.v,v),why:same(x.v,ask==='par'?per:par)&&al!==45?'Hai scambiato seno e coseno: la parallela usa il seno.':''}),
-   draw:api=>incline(api,al,false),drawSol:api=>incline(api,al,true),okMsg:()=>`⚖️ ${ask==='par'?'P∥':'P⊥'} = ${fr(v)} N`};}},
+   draw:api=>incline(api,al,true),drawSol:api=>incline(api,al,true),okMsg:()=>`⚖️ ${ask==='par'?'P∥':'P⊥'} = ${fr(v)} N`};}},
 {name:'LA FORZA PESO',desc:'P = m · g, con g = 9,81 m/s²',gen(){
   const m=pick([1,2,3,4,5,6,8,10,12,15,20,25,50,70]);const P=m*9.81;const inv=Math.random()<.4;
   return inv?{mode:'fields',fields:[{k:'v',label:'m (kg)',fmt:dec,step:1}],sol:{v:m},fireLabel:'⚖️ PESA',preview:pv('v','m','kg',dec),
