@@ -98,7 +98,7 @@ M.distract=function(v,fmt,extra){fmt=fmt||M.fr;const good=fmt(v);const S=Math.sq
   const seen=new Set([good]),out=[];
   for(const x of c){if(!isFinite(x)||Math.abs(x)<1e-12)continue;const t=fmt(x);if(seen.has(t)||/,/.test(t)||!(Math.abs(M.parse(t)-x)<1e-6))continue;seen.add(t);out.push(x)}
   const pick3=out.slice(0,6).sort(()=>Math.random()-.5).slice(0,3);return pick3};
-M.needsChoice=s=>/[√π/]/.test(s);
+M.needsChoice=(s,includeFractions)=>/[√π]/.test(s)||(includeFractions&&s.includes('/'));
 M.dec=x=>{if(!isFinite(x))return '?';const r=Math.round(x*1000)/1000;return (r<0?'−':'')+String(Math.abs(r)).replace('.',',')};
 window.M3=M;
 
@@ -180,7 +180,7 @@ window.Mat3Game=function(cfg){
     if(cur.mode==='fields'){
       cur.fields.forEach((f,i)=>{
         const fmt0=f.fmt||M.fr;
-        if(cur.sol&&isFinite(cur.sol[f.k])&&M.needsChoice(fmt0(cur.sol[f.k]))&&!f.noChips){
+        if(cur.sol&&isFinite(cur.sol[f.k])&&M.needsChoice(fmt0(cur.sol[f.k]),cfg.fractionChoice)&&!f.noChips){
           const d=document.createElement('div');d.className='coef';vals[f.k]=NaN;
           if(!f.opts){const alt=M.distract(cur.sol[f.k],fmt0,f.distract);f.opts=[cur.sol[f.k],...alt].sort(()=>Math.random()-.5)}
           d.innerHTML=`<label>${f.label}</label><div class="chips"></div>`;
