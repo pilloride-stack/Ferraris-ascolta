@@ -13,7 +13,7 @@ h1{margin:6px;text-align:center;color:#ffd21c;font-size:clamp(28px,6.6vw,62px);f
 .mission{text-align:center;padding:12px 12px 10px;background:linear-gradient(90deg,#06172c,#0b478c,#06172c)}
 .mission small{color:#52dcff;letter-spacing:3px;font-weight:900}
 .mission strong{display:block;font-size:clamp(16px,3.6vw,22px);margin-top:6px;line-height:1.35}
-.mission .formula{display:inline-block;margin-top:8px;border:1px solid #4a92c1;border-radius:20px;padding:4px 12px;background:#03152a;color:#bfe7ff;font-size:13px}
+.mission .formula{display:inline-block;max-width:100%;margin-top:8px;border:1px solid #4a92c1;border-radius:20px;padding:7px 12px;background:#03152a;color:#bfe7ff;font-size:clamp(16px,2.3vw,19px);font-weight:800;line-height:1.35;white-space:normal}
 .stage{position:relative}canvas{display:block;width:100%;touch-action:manipulation}canvas.tap{cursor:crosshair}
 .boom{position:absolute;font-size:50px;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}.boom.on{animation:boom .9s ease-out forwards}
 .eq{text-align:center;font-size:clamp(17px,4vw,23px);font-weight:900;padding:9px 8px 2px;min-height:34px}.eq span{color:#ffd21c}
