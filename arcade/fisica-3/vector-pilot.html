@@ -58,7 +58,7 @@ const LV=[
    hint:'Chiediti: per descriverla basta un numero con l’unità, oppure serve anche sapere in quale direzione e verso agisce?',
    steps:[`${g}: ${k?'serve anche direzione e verso → vettoriale':'basta un numero con l’unità → scalare'}`],okMsg:()=>`🚀 ${g}: ${k?'vettoriale':'scalare'}`};}}
 ];
-Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'VECTOR<br>PILOT',levels:LV,view:{x0:-8,x1:8,y0:-6,y1:6},boom:'🚀',
+Mat3Game({fractionChoice:true,brand:'FERRARIS ARCADE · FISICA III',title:'VECTOR<br>PILOT',levels:LV,view:{x0:-8,x1:8,y0:-6,y1:6},boom:'🚀',
  intro:`<p>Pilota la navetta con i <b>vettori</b>: componenti, modulo, somma, differenza e prodotto per uno scalare.</p><p><small>Ogni quadretto vale 1. Scegli le frazioni e le radici tra quattro risposte; scrivi gli altri numeri o tocca il piano. Dopo due errori puoi vedere la soluzione.</small></p>`,
  verbs:{fire:'🚀 PILOTA',miss:'Rotta sbagliata!',ok:'🚀 PERFETTO!',unit:'Rotte ok',shots:'Tentativi'},
  endBest:'Pilota perfetto: i vettori non hanno segreti!',endGood:'Tutte le rotte giuste. Prova a sbagliare meno!',endRetry:'Ripassa il capitolo 2 della dispensa (I vettori) e riprova.'});
