@@ -103,7 +103,7 @@ const LV=[
    ['L’unità di misura della forza nel SI è…','il newton (N)',['il joule (J)','il chilogrammo (kg)','il watt (W)'],'1 N = 1 kg·m/s².']];
   const [q,a,w,e]=pick(Q);const ch=M3.shuffle([a,...w]);return {mode:'choice',choices:ch,ans:ch.indexOf(a),text:`<b>${q}</b>`,formula:'',hint:'Ripassa i capitoli 6 e 7 della dispensa.',steps:[e],okMsg:()=>'⚖️ Esatto! '+e};}}
 ];
-Mat3Game({brand:'FERRARIS ARCADE · FISICA III',title:'LEVE<br>E PIANI',levels:LV,view:{x0:-6.5,x1:6.5,y0:-5,y1:4,plain:true},boom:'⚖️',
+Mat3Game({fractionChoice:true,brand:'FERRARIS ARCADE · FISICA III',title:'LEVE<br>E PIANI',levels:LV,view:{x0:-6.5,x1:6.5,y0:-5,y1:4,plain:true},boom:'⚖️',
  intro:`<p>Forze in equilibrio e in movimento: <b>leve, piano inclinato, forza peso e principi della dinamica</b>.</p><p><small>Scegli le frazioni e le radici tra quattro risposte; scrivi gli altri numeri con la virgola per i decimali (es. 49,05). Dopo due errori puoi vedere la soluzione.</small></p>`,
  verbs:{fire:'⚖️ VERIFICA',miss:'Squilibrio!',ok:'⚖️ IN EQUILIBRIO!',unit:'Esatti',shots:'Tentativi'},
  endBest:'Ingegnere perfetto: forze e leve non hanno segreti!',endGood:'Tutti giusti. Prova a sbagliare meno!',endRetry:'Ripassa i capitoli 6 e 7 della dispensa e riprova.'});
