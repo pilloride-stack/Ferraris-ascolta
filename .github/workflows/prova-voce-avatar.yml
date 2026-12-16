@@ -16,6 +16,7 @@ jobs:
             tools
             staging/prova-voce-avatar
           fetch-depth: 1
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg) >/dev/null
       - env:
           TTS_KEY: ${{ secrets.TTS_KEY }}
         run: python3 tools/prova_voce_avatar.py
