@@ -1,0 +1,4 @@
+# Le pagine usano noindex: non vanno bloccate qui, altrimenti Google non legge l'istruzione.
+User-agent: *
+Disallow: /*.json$
+Disallow: /*.mp3$
