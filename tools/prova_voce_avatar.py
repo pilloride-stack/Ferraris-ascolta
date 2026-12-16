@@ -13,6 +13,8 @@ V.update({
  "frasi/scelta": "Bentornato! [pause short] Cosa facciamo oggi? Studiamo… [pause short] o ti interrogo?",
  "frasi/studia": "Dimmi la materia, e ti porto subito nel posto giusto.",
  "frasi/materia": "Mi piace, mettiamoci alla prova! [pause short] Che materia scegli?",
+ "frasi/classe": "Mi piace, mettiamoci alla prova! [pause short] Che anno stai preparando?",
+ "frasi/quale": "Perfetto. [pause short] E che materia scegli?",
  "frasi/anno": "Perfetto. [pause short] E che anno stai preparando?",
  "frasi/alto": "Bravo! [pause short] Mi sembra proprio una bella risposta. Confrontala con questa.",
  "frasi/medio": "Ci sei quasi! [pause short] Guarda cosa potevi aggiungere.",
