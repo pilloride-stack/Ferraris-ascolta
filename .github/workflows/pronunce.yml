@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: main, fetch-depth: 1, sparse-checkout: assistente/voce}
-      - run: pip install -q faster-whisper
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q faster-whisper 'av==14.*'
       - env: {N: "${{ matrix.n }}"}
         run: |
           python3 - <<'P'
