@@ -14,18 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: main, fetch-depth: 1, sparse-checkout: assistente/voce}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - run: pip install -q faster-whisper 'av==14.*'
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg) >/dev/null
+      - run: pip install -q faster-whisper
       - env: {N: "${{ matrix.n }}"}
         run: |
           python3 - <<'P'
-          import glob,json,os
+          import glob,json,os,subprocess,numpy as np
           from faster_whisper import WhisperModel
           m=WhisperModel("large-v3-turbo",device="cpu",compute_type="int8",cpu_threads=4);o={}
           F=sorted(glob.glob("assistente/voce/**/*.mp3",recursive=True))[int(os.environ["N"])::12]
           for f in F:
-              s,_=m.transcribe(f,language="it",beam_size=3,condition_on_previous_text=False)
+              s,_=m.transcribe(np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],stdout=subprocess.PIPE,check=True).stdout,np.int16).astype(np.float32)/32768,language="it",beam_size=3,condition_on_previous_text=False)
               s=list(s);o[f[16:-4]]=[" ".join(x.text.strip() for x in s),round(min([x.avg_logprob for x in s] or [-9]),2)]
           json.dump(o,open(f"a{os.environ['N']}.json","w"),ensure_ascii=False)
           P
