@@ -158,6 +158,55 @@ button {
   color: #b9403a;
 }
 
+.ep-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.ep-nav:empty {
+  display: none;
+}
+
+.ep-nav a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid #d5dade;
+  border-radius: 12px;
+  background: white;
+  color: #20252b;
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.ep-nav a:hover {
+  border-color: #b9403a;
+}
+
+.ep-nav b {
+  font-size: 15px;
+  color: #b9403a;
+}
+
+.ep-nav span {
+  margin-top: 3px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ep-nav .ep-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.ep-nav.ep-fondo {
+  margin-top: 35px;
+}
+
 @media (max-width: 650px) {
 
   .container {
@@ -207,6 +256,8 @@ Diritto, norma giuridica e ordinamento giuridico
 <div class="info" id="lesson-info">
 Episodio 01 · Classe prima · Ascolta e segui
 </div>
+
+<nav class="ep-nav" aria-label="Altri episodi"></nav>
 
 <div class="player">
 
@@ -299,6 +350,8 @@ Pronto
 <span class="sentence">Ci vediamo lì.</span>
 
 </div>
+
+<nav class="ep-nav ep-fondo" aria-label="Altri episodi"></nav>
 
 </div>
 </div>
@@ -418,6 +471,41 @@ async function loadEpisode() {
     });
   } catch (error) {
     document.getElementById("status").innerText = "Episodio non disponibile";
+  }
+}
+
+// Tasti "Precedente" e "Successivo": passano all'episodio vicino della stessa materia,
+// seguendo l'ordine del catalogo. Al primo e all'ultimo episodio resta un solo tasto.
+async function loadEpisodeNav() {
+  try {
+    const response = await fetch(`episodi/${folder}/catalogo.json`);
+    if (!response.ok) return;
+    const catalog = await response.json();
+    const position = catalog.findIndex(item => item.episode === selectedEpisode);
+    if (position < 0) return;
+    const makeLink = (item, isNext) => {
+      const query = new URLSearchParams(window.location.search);
+      query.set("materia", selectedSubject);
+      query.set("episodio", item.episode);
+      const link = document.createElement("a");
+      link.href = `${window.location.pathname}?${query}`;
+      link.className = isNext ? "ep-next" : "ep-prev";
+      link.rel = isNext ? "next" : "prev";
+      link.setAttribute("aria-label",
+        `${isNext ? "Episodio successivo" : "Episodio precedente"}: ${item.title}`);
+      const label = document.createElement("b");
+      label.textContent = isNext ? "Successivo →" : "← Precedente";
+      const title = document.createElement("span");
+      title.textContent = item.title;
+      link.append(label, title);
+      return link;
+    };
+    document.querySelectorAll(".ep-nav").forEach(nav => {
+      if (catalog[position - 1]) nav.append(makeLink(catalog[position - 1], false));
+      if (catalog[position + 1]) nav.append(makeLink(catalog[position + 1], true));
+    });
+  } catch (error) {
+    // senza catalogo la lezione funziona comunque, solo senza i due tasti
   }
 }
 
@@ -566,6 +654,7 @@ function stopLesson() {
 }
 
 loadEpisode();
+loadEpisodeNav();
 
 </script>
 
