@@ -1,0 +1,43 @@
+name: Controllo pronunce
+on:
+  push:
+    branches: [controllo-pronunce]
+permissions:
+  contents: write
+jobs:
+  ascolta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 1, sparse-checkout: assistente/voce}
+      - run: pip install -q faster-whisper
+      - env: {N: "${{ matrix.n }}"}
+        run: |
+          python3 - <<'P'
+          import glob,json,os
+          from faster_whisper import WhisperModel
+          m=WhisperModel("large-v3-turbo",device="cpu",compute_type="int8",cpu_threads=4);o={}
+          F=sorted(glob.glob("assistente/voce/**/*.mp3",recursive=True))[int(os.environ["N"])::12]
+          for f in F:
+              s,_=m.transcribe(f,language="it",beam_size=3,condition_on_previous_text=False)
+              s=list(s);o[f[16:-4]]=[" ".join(x.text.strip() for x in s),round(min([x.avg_logprob for x in s] or [-9]),2)]
+          json.dump(o,open(f"a{os.environ['N']}.json","w"),ensure_ascii=False)
+          P
+      - uses: actions/upload-artifact@v4
+        with: {name: "a${{ matrix.n }}", path: "a*.json"}
+  unisci:
+    needs: ascolta
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: controllo-pronunce, fetch-depth: 1}
+      - uses: actions/download-artifact@v4
+        with: {path: esito, merge-multiple: true}
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add esito; git commit -m "Esito ascolto [skip ci]"; git push
