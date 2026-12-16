@@ -45,7 +45,7 @@ const $=x=>document.getElementById(x),g=n=>I[n]?`<svg viewBox="0 0 24 24" aria-h
 b=(k,n,t)=>`<button class="k" data-k="${k}">${d(n,t)}</button>`,l=(u,n,t,f)=>`<a class="k" target="_blank" rel="noopener" href="${u}">${d(n,t,f)}</a>`,v=(x,c=" g")=>`<div class="v${c}">${x}</div>`;
 const VISTE={benvenuto:()=>v(b("allievo","allievo","Sono un allievo")+b("visita","occhio","Sto dando un'occhiata")),
 allievo:()=>v(b("studia","libro","Voglio studiare")+`<button class="k" data-f="materia">${d("parla","Interrogami")}</button>`),
-studia:()=>v(b("smat","libro","Scegli la materia")+b("sanno","allievo","Scegli l'anno"))+v(b("inizio","bussola","Da dove comincio a studiare?")+l(S+"home-page/programmi","programmi","Programmi d'esame")+l(S+"materie/modulistica","moduli","Modulistica")," sotto"),
+studia:()=>v(b("smat","libro","Scegli la materia")+b("sanno","allievo","Scegli l'anno"))+v(b("inizio","bussola","Da dove comincio a studiare?")," sotto"),
 smat:()=>`<div class="v m">${MAT.map((x,i)=>x[3].every(y=>y==="")?l(S+"materie/"+x[1],x[2],x[0],0):`<button class="k" data-k="m${i}">${d(x[2],x[0],0)}</button>`).join("")}</div>`,
 sanno:()=>v(CL.map((x,i)=>b("s"+i,i+1+"ª",x)).join("")," due"),
 inizio:()=>v(l(S+"home-page/programmi","programmi","Apri i programmi d'esame")+b("studia","libro","Scegli la materia")),
