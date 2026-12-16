@@ -4,6 +4,12 @@ from concurrent.futures import ThreadPoolExecutor
 OUT = "staging/prova-voce-avatar/voce"
 V = json.load(open("staging/prova-voce-avatar/voci.json", encoding="utf-8"))
 V.update({
+ "frasi/r-alto": "Bravo! [pause short] Mi sembra proprio una bella risposta. Confrontala con questa.",
+ "frasi/r-medio": "Ci sei quasi! [pause short] Senti cosa potevi aggiungere.",
+ "frasi/r-basso": "Non preoccuparti, si impara anche così. [pause short] Ascolta con calma la risposta.",
+ "frasi/r-orale": "Ecco cosa dovevi dire. [pause short] Ascolta… e poi dimmi, sinceramente, com'è andata.",
+ "frasi/codice": "Questa materia è riservata ai nostri iscritti. [pause short] Scrivi qui il tuo codice.",
+ "frasi/codice-no": "Mmh, questo codice non mi risulta. [pause short] Controllalo, e riprova.",
  "frasi/scelta": "Bentornato! [pause short] Cosa facciamo oggi? Studiamo… [pause short] o ti interrogo?",
  "frasi/studia": "Dimmi la materia, e ti porto subito nel posto giusto.",
  "frasi/materia": "Mi piace, mettiamoci alla prova! [pause short] Che materia scegli?",
@@ -28,6 +34,8 @@ def fai(kv):
             d = base64.b64decode(json.load(urllib.request.urlopen(r, timeout=120))["audioContent"])
             open(f, "wb").write(d); return
         except Exception as e:
+            if getattr(e, "code", 0) == 400:
+                print(n, e.read()[:200]); t = t.replace("; ", ". "); body["input"] = {"text": t if k == 0 else t.replace(": ", ". ").replace(", e ", ". E ")}
             print(n, getattr(e, "code", e), flush=True); time.sleep(6 * (k + 1))
     raise SystemExit("fallita " + n)
 with ThreadPoolExecutor(6) as x: list(x.map(fai, V.items()))
