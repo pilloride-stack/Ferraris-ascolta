@@ -10,10 +10,10 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: {n: [0,1,2,3,4,5,6,7,8,9,10,11]}
+      matrix: {n: [0,1,2,3]}
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main, fetch-depth: 1, sparse-checkout: assistente/voce}
+        with: {ref: assistente-studio, fetch-depth: 1, sparse-checkout: assistente/voce}
       - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg) >/dev/null
       - run: pip install -q faster-whisper
       - env: {N: "${{ matrix.n }}"}
@@ -22,7 +22,7 @@ jobs:
           import glob,json,os,subprocess,numpy as np
           from faster_whisper import WhisperModel
           m=WhisperModel("large-v3-turbo",device="cpu",compute_type="int8",cpu_threads=4);o={}
-          F=sorted(glob.glob("assistente/voce/**/*.mp3",recursive=True))[int(os.environ["N"])::12]
+          F=["assistente/voce/%s.mp3"%k for k in "arte-4/5 arte-4/32 economia-aziendale-4/21 informatica-4-afm/23 italiano-2/3 scienze-umane-1/5 scienze-umane-2/5 diritto-12/r3 economia-aziendale-1/r7 economia-aziendale-1/r8 fisica-5/r3 fisica-5/r6 fisica-5/r8 fisica-5/r9 informatica-2/r0 informatica-2/r1 informatica-2/r7 informatica-2/r9 informatica-2/r11 informatica-2/r12 informatica-2/r13 informatica-3/r2 informatica-4-afm/r6 informatica-4-afm/r8 informatica-4-afm/r15 inglese-3/r6 inglese-3/r11 italiano-3/r1 italiano-3/r5 italiano-4/r0 italiano-4/r13 italiano-4/r16 matematica-5/r0 storia-2/r3 storia-3/r1 storia-3/r4 storia-3/r5 storia-3/r6 storia-3/r16 storia-4/r4 storia-4/r9 storia-4/r12 storia-4/r19 frasi/codice-no frasi/come frasi/che-anno".split()][int(os.environ["N"])::4]
           for f in F:
               s,_=m.transcribe(np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],stdout=subprocess.PIPE,check=True).stdout,np.int16).astype(np.float32)/32768,language="it",beam_size=3,condition_on_previous_text=False)
               s=list(s);o[f[16:-4]]=[" ".join(x.text.strip() for x in s),round(min([x.avg_logprob for x in s] or [-9]),2)]
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: controllo-pronunce, fetch-depth: 1}
       - uses: actions/download-artifact@v4
-        with: {path: esito, merge-multiple: true}
+        with: {path: esito2, merge-multiple: true}
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add esito; git commit -m "Esito ascolto [skip ci]"; git push
+          git add esito2; git commit -m "Esito ascolto [skip ci]"; git push
