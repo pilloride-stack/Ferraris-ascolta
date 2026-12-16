@@ -1,0 +1,25 @@
+name: Prova voce avatar
+on:
+  push:
+    branches: [prova-voce-avatar]
+    paths: ['tools/prova_voce_avatar.py']
+permissions:
+  contents: write
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          fetch-depth: 1
+      - env:
+          TTS_KEY: ${{ secrets.TTS_KEY }}
+        run: python3 tools/prova_voce_avatar.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add --sparse staging/prova-voce-avatar
+          git commit -m "Campioni voce avatar"
+          git push
