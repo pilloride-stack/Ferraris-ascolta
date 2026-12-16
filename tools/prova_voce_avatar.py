@@ -44,3 +44,4 @@ def fai(kv):
     raise SystemExit("fallita " + n)
 with ThreadPoolExecutor(6) as x: list(x.map(fai, V.items()))
 print(len(V), "ok")
+# risposte complete
