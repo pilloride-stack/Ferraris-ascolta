@@ -106,15 +106,21 @@ const premi=(q,f)=>$("c").querySelectorAll(q).forEach((x,i)=>x.onclick=()=>f(i,x
 /* CODICE ISCRITTI: i file domande/*.bin sono cifrati; chiave.json contiene la chiave protetta dal codice */
 const LIB="storia-3",LU=`<span class="luc"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span>`,mm={get(k){try{return localStorage.getItem(k)}catch(e){}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let cod=mm.get("ferraris-codice")||"",KEY=null;
+/* PASS: chi arriva dalle pagine materia (già entrato con Google) ha nel link #p=…, una chiave a parte: niente codice. Per annullarla basta cambiare chiave-pagine.json */
+let PASS=(location.hash.match(/^#p=([0-9a-f]{32})$/)||[])[1]||"";
+try{PASS?sessionStorage.setItem("ferraris-pass",PASS):PASS=sessionStorage.getItem("ferraris-pass")||"";if(location.hash)history.replaceState(null,"",location.pathname+location.search)}catch(e){}
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),norC=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
-async function chiave(c){if(KEY)return KEY;const r=await fetch("domande/chiave.json",{cache:"no-cache"});if(!r.ok)throw Error("rete");const j=await r.json(),C=crypto.subtle,
+async function chiave(c){if(KEY)return KEY;
+ if(PASS)try{return await apri(PASS,"domande/chiave-pagine.json")}catch(e){if(e.message!="codice")throw e;PASS="";try{sessionStorage.removeItem("ferraris-pass")}catch(x){}if(!c)throw e}
+ return apri(c,"domande/chiave.json")}
+async function apri(c,f){const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw Error("rete");const j=await r.json(),C=crypto.subtle,
  m=await C.importKey("raw",new TextEncoder().encode(norC(c)),"PBKDF2",false,["deriveKey"]),w=await C.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(j.s),iterations:j.n},m,{name:"AES-GCM",length:256},false,["decrypt"]);let k;
  try{k=await C.decrypt({name:"AES-GCM",iv:b64(j.i)},w,b64(j.c))}catch(e){throw Error("codice")}
  return KEY=await C.importKey("raw",k,"AES-GCM",false,["decrypt"])}
 async function carica(x){if(x==LIB){const r=await fetch("domande/"+x+".json");if(!r.ok)throw Error("rete");return r.json()}
  const k=await chiave(cod),r=await fetch("domande/"+x+".bin");if(!r.ok)throw Error("rete");const b=new Uint8Array(await r.arrayBuffer());
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))))}
-const chiuso=x=>!cod&&x!=LIB,luc=(x,t)=>chiuso(x)?t.replace("</button>",LU+"</button>").replace('class="k q"','class="k q lu"'):t;
+const chiuso=x=>!cod&&!PASS&&x!=LIB,luc=(x,t)=>chiuso(x)?t.replace("</button>",LU+"</button>").replace('class="k q"','class="k q lu"'):t;
 /* MICROFONO: riconoscimento vocale del browser, il testo finisce nella casella */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,turno=0;
 function ferma(){turno++;if(rec){const r=rec;rec=null;try{r.abort()}catch(e){}}}
@@ -205,7 +211,8 @@ const l_=l;
 /* mascotte: quattro pose (mascotte/*.webp). Su ogni posa si posano 8 forme della bocca e 2 delle palpebre; un reticolo WebGL piega testa, busto e braccio. Senza WebGL resta la figura con bocca e occhi. */
 const CF={"normale":[276,215,176,172,311,138,109,45],"contento":[282,206,176,172,319,137,111,41],"incoraggiante":[273,225,176,172,308,147,110,46],"ascolto":[275,230,176,172,282,137,120,64]},BR={"normale":[0.3,0.435,0.11,0.4,0.18,0.31,0.5],"contento":[0.27,0.43,0.06,0.42,0.24,0.24,0.47],"incoraggiante":[0,0,0,0,0,0,0],"ascolto":[0,0,0,0,0,0,0]};
 const MW=654,MH=1178,IM={},cv=$("m");/* ?campus e ?interroga: chi arriva dal Campus è già un allievo, niente "Sei già dei nostri?" */
-const INIZIO=/[?&](campus|interroga)\b/.test(location.search)?"allievo":"benvenuto";let muto=false,ora=INIZIO,timer=0,giro=0,parlo=false,posa="normale",prima="normale",tPosa=-1e4,palp=0,tp=0,tl=0,ene=0,ul="";
+const INIZIO=/[?&](campus|interroga)\b/.test(location.search)?"allievo":"benvenuto";/* &voce: Google Sites blocca l'audio nei riquadri; la prima frase la fa suonare il Campus, qui va muta e a tempo */
+const SITO=/[?&]voce\b/.test(location.search)&&parent!==window,sito=m=>parent.postMessage({galileo:m},"*");let fuori=false,muto=false,ora=INIZIO,timer=0,giro=0,parlo=false,posa="normale",prima="normale",tPosa=-1e4,palp=0,tp=0,tl=0,ene=0,ul="";
 const foto=n=>IM[n]||(IM[n]=new Promise((r,j)=>{let k=2;const o=["",  "-viso"].map(x=>{const i=new Image();i.onload=()=>--k||r(o);i.onerror=()=>{delete IM[n];j()};i.src="mascotte/"+n+x+".webp";return i})}));
 const tela=()=>{const c=document.createElement("canvas");c.width=MW;c.height=MH;return c},TE={};
 /* compone in una tela la posa con la bocca e gli occhi del momento */
@@ -243,7 +250,7 @@ const fermo=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* voce con un normale <audio>: su iPhone si sente anche con la levetta su silenzioso */
 const el=new Audio();setTimeout(()=>{quadro();ciglia();foto("normale").then(()=>["contento","incoraggiante","ascolto"].forEach(n=>foto(n).catch(()=>{})),()=>{})});el.preload="auto";const url={},onda={};
 const avvisa=()=>$("voce").textContent=muto||!el.dataset.ok?"Attiva voce":"Togli voce";
-function zitto(){ferma();giro++;cancelAnimationFrame(timer);el.pause();parlo=false;passo=null;bA=bB=bM=0;avvia()}
+function zitto(){if(fuori){fuori=false;sito("zitto")}ferma();giro++;cancelAnimationFrame(timer);el.pause();parlo=false;passo=null;bA=bB=bM=0;avvia()}
 function forma(k,u){return onda[k]=onda[k]||(async()=>{const ab=await(await fetch(u)).arrayBuffer(),O=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new Promise((r,j)=>{const p=new O(1,1,44100).decodeAudioData(ab,r,j);p&&p.catch&&p.catch(j)}),d=b.getChannelData(0),n=b.sampleRate/50|0,E=[],H=[];
  for(let i=0;i+n<d.length;i+=n){let e=0,k=0;for(let x=i+1;x<i+n;x++){e+=d[x]*d[x];const y=d[x]-d[x-1];k+=y*y}E.push(Math.sqrt(e/n));H.push(k/(e+1e-9))}
  const pc=(a,p)=>a.slice().sort((x,y)=>x-y)[a.length*p|0]||0,mx=pc(E,.93)||1,S=E.map((_,i)=>((E[i-1]||0)+2*E[i]+(E[i+1]||0))/4/mx),vo=H.filter((_,i)=>S[i]>.2),bas=pc(vo,.24),alt=pc(vo,.93),o=[];
@@ -252,11 +259,11 @@ function forma(k,u){return onda[k]=onda[k]||(async()=>{const ab=await(await fetc
  return o})().catch(()=>0)}
 function parla(k,poi){zitto();if(muto)return;const g=giro;k=VOCE[k]||k;
  if(!url[k]){if(AUD[k]){const s=atob(AUD[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);url[k]=URL.createObjectURL(new Blob([u],{type:"audio/mpeg"}))}else url[k]="voce/"+k+".mp3"}
- el.src=url[k];el.onended=()=>g==giro&&(poi?(metti("normale"),parla(poi)):(zitto(),metti("normale")));el.onerror=()=>g==giro&&zitto();
- const p=el.play();let w=null;if(!fermo)forma(k,url[k]).then(o=>w=o);
- (p||Promise.resolve()).then(()=>{if(g!=giro)return;el.dataset.ok=1;$("voce").classList.remove("chiama");avvisa();if(!fermo){let pr=0,at=0,da=0;parlo=true;passo=o=>{if(g!=giro||el.paused)return;
-  const s=el.currentTime+.03,v=w?w[s*12.5|0]||0:[1,3,2,0,5,2,4,1,7,2,6,1][(s*8|0)%12];if(v!=at){pr=at;at=v;da=o}bA=pr;bB=at;bM=Math.min(1,(o-da)/75)};avvia()}}).catch(e=>{if(g!=giro)return;zitto();if(e&&e.name=="NotAllowedError"&&INIZIO=="allievo"){$("voce").classList.add("chiama");$("voce").textContent="▶ Ascoltami"}})}
-const leg=()=>{const b=$("leg");if(b)b.lastChild.data=el.paused?"Ascolta":"Ferma"};el.addEventListener("play",leg);el.addEventListener("pause",leg);
+ fuori=SITO&&!(navigator.userActivation&&navigator.userActivation.hasBeenActive);el.src=url[k];el.onended=()=>g==giro&&(poi?(metti("normale"),parla(poi)):(zitto(),metti("normale")));el.onerror=()=>g==giro&&zitto();
+ if(fuori)el.removeAttribute("src");const t0=performance.now(),p=fuori?Promise.resolve(sito("parla")):el.play();let w=null;if(!fermo)forma(k,url[k]).then(o=>w=o);
+ (p||Promise.resolve()).then(()=>{if(g!=giro)return;el.dataset.ok=1;$("voce").classList.remove("chiama");avvisa();if(!fermo){let pr=0,at=0,da=0;parlo=true;passo=o=>{if(g!=giro||(fuori?w&&(o-t0)/80>w.length:el.paused))return fuori&&g==giro&&(parlo=false,passo=null,bA=bB=bM=0);
+  const s=(fuori?(performance.now()-t0)/1e3:el.currentTime)+.03,v=w?w[s*12.5|0]||0:[1,3,2,0,5,2,4,1,7,2,6,1][(s*8|0)%12];if(v!=at){pr=at;at=v;da=o}bA=pr;bB=at;bM=Math.min(1,(o-da)/75)};avvia()}}).catch(e=>{if(g!=giro)return;zitto();if(e&&e.name=="NotAllowedError"&&INIZIO=="allievo")invita()})}
+const invita=()=>{$("voce").classList.add("chiama");$("voce").textContent="▶ Ascoltami"};if(SITO)addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.galileo==="bloccata"&&fuori){zitto();invita()}});const leg=()=>{const b=$("leg");if(b)b.lastChild.data=el.paused?"Ascolta":"Ferma"};el.addEventListener("play",leg);el.addEventListener("pause",leg);
 document.addEventListener("visibilitychange",()=>document.hidden&&zitto());
 function vai(k,voce=true){metti("normale");const fv=/^m\d/.test(k)?"anno":/^s\d/.test(k)?"quale":k=="studia"?"come":0;if(fv)[T[k],VOCE[k]]=frase(fv);ora=k;dici(T[k]);$("c").innerHTML=VISTE[k]();scrollTo(0,0);$("c").querySelectorAll("button").forEach(x=>x.onclick=()=>x.dataset.f?FN[x.dataset.f]():vai(x.dataset.k));if(voce)parla(k)}
 $("home").onclick=()=>vai(INIZIO);$("fig").onclick=()=>parla(ora);$("voce").onclick=()=>{muto=!muto&&!!el.dataset.ok;avvisa();muto?zitto():parla(ora)};/* avvio diretto dalle pagine materia del sito: ?interroga=storia-3, oppure due anni insieme: ?interroga=italiano-1,italiano-2 */
