@@ -124,6 +124,15 @@ button {
   background: #ffe66d;
 }
 
+/* frase divisa in due audio alla virgola: nessuno spazio in piu' tra i due pezzi */
+.sentence.prima-virgola {
+  padding-right: 0;
+}
+
+.sentence.dopo-virgola {
+  padding-left: 0;
+}
+
 .sentence.newline::before {
   content: "";
   display: block;
@@ -405,6 +414,43 @@ function audioFile(index) {
   return `https://raw.githubusercontent.com/pilloride-stack/Ferraris-ascolta/main/audio/${folder}/episodio-${selectedEpisode}/frase-${n}.mp3`;
 }
 
+// Pause alla virgola: pause.json dice dove comincia ("i") e finisce ("f") la voce nei file
+// in cui una frase e' divisa in due. Se manca, gli audio si ascoltano per intero.
+let pauses = {};
+fetch(`https://raw.githubusercontent.com/pilloride-stack/Ferraris-ascolta/main/audio/${folder}/pause.json`)
+  .then(response => response.ok ? response.json() : {})
+  .then(data => { pauses = data[selectedEpisode] || {}; })
+  .catch(() => {});
+
+// I tempi valgono solo se il file e' quello misurato (stessa durata)
+function pauseInfo(index) {
+  const info = pauses[String(index + 1)];
+  return info && Math.abs(audio.duration - info.d) < 0.15 ? info : {};
+}
+
+// Scarica in anticipo la frase successiva, cosi' parte subito
+const ready = new Map();
+
+function preloadSentence(index) {
+  if (index >= sentences.length || ready.has(index)) return;
+  ready.set(index, null);
+  fetch(audioFile(index))
+    .then(response => response.ok ? response.blob() : Promise.reject())
+    .then(blob => {
+      if (ready.has(index)) ready.set(index, URL.createObjectURL(new Blob([blob], { type: "audio/mpeg" })));
+    })
+    .catch(() => ready.delete(index));
+}
+
+function forgetOldAudio(index) {
+  for (const [key, url] of ready) {
+    if (key < index - 1 || key > index + 2) {
+      if (url) URL.revokeObjectURL(url);
+      ready.delete(key);
+    }
+  }
+}
+
 async function loadEpisode() {
   try {
     const episodePath = `episodi/${folder}/episodio-${selectedEpisode}.json`;
@@ -434,6 +480,10 @@ async function loadEpisode() {
       // elenchi (almeno due ";"): ogni voce su una riga
       const prev = index > 0 ? episode.sentences[index - 1].text.trim() : "";
       const prevEnds = prev.endsWith(";");
+      if (prev.endsWith(",") && !s.p) {
+        sentences[index - 1].classList.add("prima-virgola");
+        element.classList.add("dopo-virgola");
+      }
       const isList = (t.match(/;/g) || []).length >= 2 || (prevEnds && t.includes(";"));
       if (isList || (index > 0 && listFlags[index - 1])) {
         if (!s.p) element.classList.add("newline");
@@ -544,7 +594,8 @@ function playSentence(index) {
     "In ascolto…";
 
   audio.dataset.idx = index;
-  audio.src = audioFile(index);
+  forgetOldAudio(index);
+  audio.src = ready.get(index) || audioFile(index);
   audio.play().catch((err) => {
     if (err && err.name === "NotAllowedError") {
       speaking = false;
@@ -570,7 +621,37 @@ audio.addEventListener("error", function() {
   }, 400);
 });
 
-audio.addEventListener("ended", function() {
+audio.addEventListener("loadedmetadata", function() {
+  const index = Number(audio.dataset.idx);
+  const info = pauseInfo(index);
+  if (info.i && audio.currentTime < info.i) audio.currentTime = info.i;
+});
+
+audio.addEventListener("playing", function() {
+  preloadSentence(Number(audio.dataset.idx) + 1);
+  watchEnd();
+});
+
+// Passa alla frase successiva appena finisce la voce, senza aspettare il silenzio in coda
+let endTimer = 0;
+
+function watchEnd() {
+  clearTimeout(endTimer);
+  const index = Number(audio.dataset.idx);
+  const end = pauseInfo(index).f;
+  if (!end || audio.paused || !speaking || index !== currentSentence) return;
+  const left = (end - audio.currentTime) / (audio.playbackRate || 1);
+  if (left <= 0.01) {
+    nextSentence();
+  } else {
+    endTimer = setTimeout(watchEnd, Math.min(left, 1) * 1000);
+  }
+}
+
+audio.addEventListener("ended", nextSentence);
+
+function nextSentence() {
+  clearTimeout(endTimer);
   if (paused || !speaking || Number(audio.dataset.idx) !== currentSentence) {
     return;
   }
@@ -578,7 +659,7 @@ audio.addEventListener("ended", function() {
   currentSentence++;
   updateProgress();
   playSentence(currentSentence);
-});
+}
 
 audio.addEventListener("timeupdate", function() {
   if (!audio.duration || !speaking) {
