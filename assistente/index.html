@@ -258,6 +258,9 @@ function parla(k,poi){zitto();if(muto)return;const g=giro;k=VOCE[k]||k;
 const leg=()=>{const b=$("leg");if(b)b.lastChild.data=el.paused?"Ascolta":"Ferma"};el.addEventListener("play",leg);el.addEventListener("pause",leg);
 document.addEventListener("visibilitychange",()=>document.hidden&&zitto());
 function vai(k,voce=true){metti("normale");const fv=/^m\d/.test(k)?"anno":/^s\d/.test(k)?"quale":k=="studia"?"come":0;if(fv)[T[k],VOCE[k]]=frase(fv);ora=k;dici(T[k]);$("c").innerHTML=VISTE[k]();scrollTo(0,0);$("c").querySelectorAll("button").forEach(x=>x.onclick=()=>x.dataset.f?FN[x.dataset.f]():vai(x.dataset.k));if(voce)parla(k)}
-$("home").onclick=()=>vai("benvenuto");$("fig").onclick=()=>parla(ora);$("voce").onclick=()=>{muto=!muto&&!!el.dataset.ok;avvisa();muto?zitto():parla(ora)};vai("benvenuto",false);
+$("home").onclick=()=>vai("benvenuto");$("fig").onclick=()=>parla(ora);$("voce").onclick=()=>{muto=!muto&&!!el.dataset.ok;avvisa();muto?zitto():parla(ora)};/* avvio diretto dalle pagine materia del sito: ?interroga=storia-3, oppure due anni insieme: ?interroga=italiano-1,italiano-2 */
+const DIR=(new URLSearchParams(location.search).get("interroga")||"").split(",").flatMap(x=>QM.flatMap(m=>m[2].filter(a=>a[1]==x).map(a=>[m,a])));
+FN.scelta=()=>{const f=frase("anno");mostra(f[0],v(DIR.map(([m,a])=>luc(a[1],conP(car(m[1],m[0]+" · "+a[0],!chiuso(a[1])),prog([a[1]],1)))).join(""),""),f[1]);premi(".q",i=>FN.via(...DIR[i]))};
+DIR.length>1?FN.scelta():DIR.length?FN.via(...DIR[0]):vai("benvenuto",false);
 
 </script></body></html>
