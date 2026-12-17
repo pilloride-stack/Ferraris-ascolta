@@ -3,6 +3,7 @@ Uso: python tools/tts.py [materia ...]   (senza argomenti: tutte le materie)
 Richiede la variabile d'ambiente TTS_KEY (chiave API Google Cloud Text-to-Speech)."""
 import base64, glob, html, json, os, subprocess, sys, tempfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pause import materia_pause
 
 KEY = os.environ["TTS_KEY"]
 VOICE = os.environ.get("TTS_VOICE", "it-IT-Chirp3-HD-Algieba")
@@ -119,6 +120,9 @@ def check(expected):
 materie = sys.argv[1:] or sorted(os.path.basename(p.rstrip("/")) for p in glob.glob("episodi/*/"))
 ok = True
 for m in materie:
+    # una materia gia' registrata tiene la sua voce (scritta nel manifest)
+    if "TTS_VOICE" not in os.environ and os.path.exists(f"audio/{m}/manifest.json"):
+        VOICE = json.load(open(f"audio/{m}/manifest.json"))["voice"]
     jobs, expected = jobs_for(m)
     print(f"== {m}: {len(expected)} frasi, da generare {len(jobs)}", flush=True)
     done = 0
@@ -137,4 +141,5 @@ for m in materie:
         json.dump({"voice": VOICE, "speakingRate": RATE, "encoding": "mp3 96k mono 24kHz",
                    "episodes": len(glob.glob(f"episodi/{m}/episodio-*.json")), "files": len(expected)},
                   open(f"audio/{m}/manifest.json", "w"), indent=2)
+        materia_pause(m)
 sys.exit(0 if ok else 1)
