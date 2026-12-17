@@ -204,7 +204,8 @@ fine(){const p=Z.v.reduce((a,b)=>a+b,0)/(2*Z.v.length),l=p>=.75?2:p>=.4?1:0,fo=/
 const l_=l;
 /* mascotte: quattro pose (mascotte/*.webp). Su ogni posa si posano 8 forme della bocca e 2 delle palpebre; un reticolo WebGL piega testa, busto e braccio. Senza WebGL resta la figura con bocca e occhi. */
 const CF={"normale":[276,215,176,172,311,138,109,45],"contento":[282,206,176,172,319,137,111,41],"incoraggiante":[273,225,176,172,308,147,110,46],"ascolto":[275,230,176,172,282,137,120,64]},BR={"normale":[0.3,0.435,0.11,0.4,0.18,0.31,0.5],"contento":[0.27,0.43,0.06,0.42,0.24,0.24,0.47],"incoraggiante":[0,0,0,0,0,0,0],"ascolto":[0,0,0,0,0,0,0]};
-const MW=654,MH=1178,IM={},cv=$("m");let muto=false,ora="benvenuto",timer=0,giro=0,parlo=false,posa="normale",prima="normale",tPosa=-1e4,palp=0,tp=0,tl=0,ene=0,ul="";
+const MW=654,MH=1178,IM={},cv=$("m");/* ?campus e ?interroga: chi arriva dal Campus è già un allievo, niente "Sei già dei nostri?" */
+const INIZIO=/[?&](campus|interroga)\b/.test(location.search)?"allievo":"benvenuto";let muto=false,ora=INIZIO,timer=0,giro=0,parlo=false,posa="normale",prima="normale",tPosa=-1e4,palp=0,tp=0,tl=0,ene=0,ul="";
 const foto=n=>IM[n]||(IM[n]=new Promise((r,j)=>{let k=2;const o=["",  "-viso"].map(x=>{const i=new Image();i.onload=()=>--k||r(o);i.onerror=()=>{delete IM[n];j()};i.src="mascotte/"+n+x+".webp";return i})}));
 const tela=()=>{const c=document.createElement("canvas");c.width=MW;c.height=MH;return c},TE={};
 /* compone in una tela la posa con la bocca e gli occhi del momento */
@@ -258,9 +259,9 @@ function parla(k,poi){zitto();if(muto)return;const g=giro;k=VOCE[k]||k;
 const leg=()=>{const b=$("leg");if(b)b.lastChild.data=el.paused?"Ascolta":"Ferma"};el.addEventListener("play",leg);el.addEventListener("pause",leg);
 document.addEventListener("visibilitychange",()=>document.hidden&&zitto());
 function vai(k,voce=true){metti("normale");const fv=/^m\d/.test(k)?"anno":/^s\d/.test(k)?"quale":k=="studia"?"come":0;if(fv)[T[k],VOCE[k]]=frase(fv);ora=k;dici(T[k]);$("c").innerHTML=VISTE[k]();scrollTo(0,0);$("c").querySelectorAll("button").forEach(x=>x.onclick=()=>x.dataset.f?FN[x.dataset.f]():vai(x.dataset.k));if(voce)parla(k)}
-$("home").onclick=()=>vai("benvenuto");$("fig").onclick=()=>parla(ora);$("voce").onclick=()=>{muto=!muto&&!!el.dataset.ok;avvisa();muto?zitto():parla(ora)};/* avvio diretto dalle pagine materia del sito: ?interroga=storia-3, oppure due anni insieme: ?interroga=italiano-1,italiano-2 */
+$("home").onclick=()=>vai(INIZIO);$("fig").onclick=()=>parla(ora);$("voce").onclick=()=>{muto=!muto&&!!el.dataset.ok;avvisa();muto?zitto():parla(ora)};/* avvio diretto dalle pagine materia del sito: ?interroga=storia-3, oppure due anni insieme: ?interroga=italiano-1,italiano-2 */
 const DIR=(new URLSearchParams(location.search).get("interroga")||"").split(",").flatMap(x=>QM.flatMap(m=>m[2].filter(a=>a[1]==x).map(a=>[m,a])));
 FN.scelta=()=>{const f=frase("anno");mostra(f[0],v(DIR.map(([m,a])=>luc(a[1],conP(car(m[1],m[0]+" · "+a[0],!chiuso(a[1])),prog([a[1]],1)))).join(""),""),f[1]);premi(".q",i=>FN.via(...DIR[i]))};
-DIR.length>1?FN.scelta():DIR.length?FN.via(...DIR[0]):vai("benvenuto",false);
+DIR.length>1?FN.scelta():DIR.length?FN.via(...DIR[0]):vai(INIZIO,false);
 
 </script></body></html>
