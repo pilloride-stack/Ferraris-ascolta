@@ -1,0 +1,12 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Memoria del Campus</title>
+<script>
+/* Google Sites non conserva la memoria dei riquadri di codice: qui restano, solo nel browser dello studente,
+   l'ultima classe aperta e il livello dei Planner. Nessun dato viene inviato. */
+onmessage=e=>{
+  if(!/^https:\/\/[\w.-]+\.googleusercontent\.com$|^http:\/\/localhost:\d+$/.test(e.origin))return;
+  const r=e.data&&e.data.ferraris;if(!r||!/^ferraris-[\w-]{1,60}$/.test(r.chiave))return;
+  let v=null;
+  try{if(typeof r.valore=="string"&&r.valore.length<2e4)localStorage.setItem(r.chiave,r.valore);else if(r.valore===null)localStorage.removeItem(r.chiave);v=localStorage.getItem(r.chiave)}catch(x){}
+  if(!("valore" in r))e.source.postMessage({ferraris:{chiave:r.chiave,valore:v}},e.origin)
+}
+</script></html>
