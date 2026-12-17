@@ -125,7 +125,7 @@
       ]
     },
     {
-      "text": "Vediamo insieme, passo dopo passo, un esempio svolto di calcolo dell'IVA su una fattura: un'azienda vende merce per un imponibile di mille euro, con IVA al ventidue per cento.",
+      "text": "Vediamo insieme, passo dopo passo, un esempio svolto di calcolo dell'IVA su una fattura: un'azienda vende merce per un imponibile di 1.000 euro, con IVA al ventidue per cento.",
       "speech": "Vediamo insieme, passo dopo passo, un esempio svolto di calcolo dell'IVA su una fattura: un'azienda vende merce per un imponibile di mille euro, con IVA al ventidue per cento.",
       "p": 1
     },
@@ -134,7 +134,7 @@
       "speech": "Calcolare l'importo dell'IVA e il totale della fattura."
     },
     {
-      "text": "Per prima cosa si calcola l'IVA, moltiplicando l'imponibile per l'aliquota: mille euro per il ventidue per cento fa duecentoventi euro.",
+      "text": "Per prima cosa si calcola l'IVA, moltiplicando l'imponibile per l'aliquota: 1.000 euro per il ventidue per cento fa 220 euro.",
       "speech": "Per prima cosa si calcola l'IVA, moltiplicando l'imponibile per l'aliquota: mille euro per il ventidue per cento fa duecentoventi euro.",
       "bold": [
         [
@@ -144,7 +144,7 @@
       ]
     },
     {
-      "text": "Poi si calcola il totale della fattura, sommando imponibile e IVA: mille euro più duecentoventi euro fa milleduecentoventi euro.",
+      "text": "Poi si calcola il totale della fattura, sommando imponibile e IVA: 1.000 euro più 220 euro fa 1.220 euro.",
       "speech": "Poi si calcola il totale della fattura, sommando imponibile e IVA: mille euro più duecentoventi euro fa milleduecentoventi euro.",
       "bold": [
         [
@@ -154,16 +154,16 @@
       ]
     },
     {
-      "text": "Proviamo un piccolo esercizio insieme: se un'azienda acquistasse materie prime per un imponibile di cinquecento euro con IVA al ventidue per cento,",
+      "text": "Proviamo un piccolo esercizio insieme: se un'azienda acquistasse materie prime per un imponibile di 500 euro con IVA al ventidue per cento,",
       "speech": "Proviamo un piccolo esercizio insieme: se un'azienda acquistasse materie prime per un imponibile di cinquecento euro con IVA al ventidue per cento,",
       "p": 1
     },
     {
-      "text": "e poi rivendesse il prodotto finito per un imponibile di ottocento euro, sempre con IVA al ventidue per cento, quanto dovrebbe effettivamente versare allo Stato, applicando il meccanismo di rivalsa e detrazione?",
+      "text": "e poi rivendesse il prodotto finito per un imponibile di 800 euro, sempre con IVA al ventidue per cento, quanto dovrebbe effettivamente versare allo Stato, applicando il meccanismo di rivalsa e detrazione?",
       "speech": "e poi rivendesse il prodotto finito per un imponibile di ottocento euro, sempre con IVA al ventidue per cento, quanto dovrebbe effettivamente versare allo Stato, applicando il meccanismo di rivalsa e detrazione?"
     },
     {
-      "text": "L'IVA sugli acquisti sarebbe di centodieci euro, cinquecento per il ventidue per cento; l'IVA sulle vendite sarebbe di centosettantasei euro, ottocento per il ventidue per cento;",
+      "text": "L'IVA sugli acquisti sarebbe di 110 euro, 500 per il ventidue per cento; l'IVA sulle vendite sarebbe di 176 euro, 800 per il ventidue per cento;",
       "speech": "L'IVA sugli acquisti sarebbe di centodieci euro, cinquecento per il ventidue per cento; l'IVA sulle vendite sarebbe di centosettantasei euro, ottocento per il ventidue per cento;",
       "parts": [
         {
@@ -179,7 +179,7 @@
       ]
     },
     {
-      "text": "l'azienda verserebbe allo Stato solo la differenza, cioè sessantasei euro, detraendo l'IVA già pagata sui propri acquisti da quella incassata sulle proprie vendite.",
+      "text": "l'azienda verserebbe allo Stato solo la differenza, cioè 66 euro, detraendo l'IVA già pagata sui propri acquisti da quella incassata sulle proprie vendite.",
       "speech": "l'azienda verserebbe allo Stato solo la differenza, cioè sessantasei euro, detraendo l'IVA già pagata sui propri acquisti da quella incassata sulle proprie vendite.",
       "bold": [
         [

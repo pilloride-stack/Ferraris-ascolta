@@ -85,7 +85,7 @@
       "p": 1
     },
     {
-      "text": "Il cambio euro dollaro è uno virgola zero otto, cioè un euro equivale a uno virgola zero otto dollari.",
+      "text": "Il cambio euro dollaro è 1,08, cioè un euro equivale a 1,08 dollari.",
       "speech": "Il cambio euro dollaro è uno virgola zero otto, cioè un euro equivale a uno virgola zero otto dollari."
     },
     {
@@ -93,7 +93,7 @@
       "speech": "Calcolare l'importo in euro da versare."
     },
     {
-      "text": "L'importo in euro si ottiene dividendo l'importo in dollari per il cambio euro dollaro: dodicimila diviso uno virgola zero otto, cioè circa undicimilacentoundici euro e undici centesimi.",
+      "text": "L'importo in euro si ottiene dividendo l'importo in dollari per il cambio euro dollaro: 12.000 diviso 1,08, cioè circa 11.111 euro e 11 centesimi.",
       "speech": "L'importo in euro si ottiene dividendo l'importo in dollari per il cambio euro dollaro: dodicimila diviso uno virgola zero otto, cioè circa undicimilacentoundici euro e undici centesimi.",
       "bold": [
         [
@@ -103,16 +103,16 @@
       ]
     },
     {
-      "text": "Proviamo un piccolo esercizio insieme: se il giorno del pagamento il cambio euro dollaro fosse invece salito a uno virgola dodici,",
+      "text": "Proviamo un piccolo esercizio insieme: se il giorno del pagamento il cambio euro dollaro fosse invece salito a 1,12,",
       "speech": "Proviamo un piccolo esercizio insieme: se il giorno del pagamento il cambio euro dollaro fosse invece salito a uno virgola dodici,",
       "p": 1
     },
     {
-      "text": "cioè un euro varrebbe di più in dollari rispetto a prima, l'azienda italiana pagherebbe di più o di meno in euro per la stessa fornitura di dodicimila dollari, e perché?",
+      "text": "cioè un euro varrebbe di più in dollari rispetto a prima, l'azienda italiana pagherebbe di più o di meno in euro per la stessa fornitura di 12.000 dollari, e perché?",
       "speech": "cioè un euro varrebbe di più in dollari rispetto a prima, l'azienda italiana pagherebbe di più o di meno in euro per la stessa fornitura di dodicimila dollari, e perché?"
     },
     {
-      "text": "L'azienda pagherebbe di meno in euro: dodicimila diviso uno virgola dodici, cioè circa diecimilasettecentoquattordici euro, un importo inferiore rispetto al caso precedente.",
+      "text": "L'azienda pagherebbe di meno in euro: 12.000 diviso 1,12, cioè circa 10.714 euro, un importo inferiore rispetto al caso precedente.",
       "speech": "L'azienda pagherebbe di meno in euro: dodicimila diviso uno virgola dodici, cioè circa diecimilasettecentoquattordici euro, un importo inferiore rispetto al caso precedente."
     },
     {
