@@ -578,16 +578,28 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Un'ultima distinzione fondamentale riguarda i sostantivi numerabili e non numerabili, countable e uncountable"
+          "text": "Un'ultima distinzione fondamentale riguarda i sostantivi numerabili e non numerabili,"
         },
         {
           "lang": "en",
-          "text": "nouns."
+          "text": "countable"
+        },
+        {
+          "lang": "it",
+          "text": "e"
+        },
+        {
+          "lang": "en",
+          "text": "uncountable nouns."
         }
       ],
       "lingua": [
         [
-          110,
+          86,
+          95
+        ],
+        [
+          98,
           115
         ]
       ]
@@ -760,11 +772,11 @@
         },
         {
           "lang": "it",
-          "text": "mai a"
+          "text": "mai"
         },
         {
           "lang": "en",
-          "text": "number of."
+          "text": "a number of."
         }
       ],
       "lingua": [
@@ -777,7 +789,7 @@
           66
         ],
         [
-          74,
+          72,
           83
         ]
       ]

@@ -215,11 +215,11 @@
         },
         {
           "lang": "it",
-          "text": "significa invece chiedere o richiedere qualcosa, un'azione o un favore, come in Le"
+          "text": "significa invece chiedere o richiedere qualcosa, un'azione o un favore, come in"
         },
         {
           "lang": "es",
-          "text": "pido un favor,"
+          "text": "Le pido un favor,"
         },
         {
           "lang": "it",
@@ -227,11 +227,11 @@
         },
         {
           "lang": "es",
-          "text": "Pido"
+          "text": "Pido un café,"
         },
         {
           "lang": "it",
-          "text": "un café, ordino un caffè."
+          "text": "ordino un caffè."
         }
       ],
       "lingua": [
@@ -240,12 +240,12 @@
           5
         ],
         [
-          89,
+          86,
           102
         ],
         [
           133,
-          137
+          145
         ]
       ]
     },
@@ -405,15 +405,11 @@
       "bold": [
         [
           0,
-          25
+          3
         ],
         [
           38,
           46
-        ],
-        [
-          86,
-          90
         ],
         [
           97,
@@ -427,27 +423,19 @@
       "parts": [
         {
           "lang": "es",
-          "text": "Por indica causa o motivo,"
+          "text": "Por"
         },
         {
           "lang": "it",
-          "text": "come in Lo"
+          "text": "indica causa o motivo, come in"
         },
         {
           "lang": "es",
-          "text": "hago por"
+          "text": "Lo hago por ti,"
         },
         {
           "lang": "it",
-          "text": "ti, lo faccio per te (a causa tua, per"
-        },
-        {
-          "lang": "es",
-          "text": "amor"
-        },
-        {
-          "lang": "it",
-          "text": "tuo); mezzo, come in"
+          "text": "lo faccio per te (a causa tua, per amor tuo); mezzo, come in"
         },
         {
           "lang": "es",
@@ -455,22 +443,17 @@
         },
         {
           "lang": "it",
-          "text": "per telefono;",
-          "pausa": 0.42
+          "text": "per telefono;"
         }
       ],
       "lingua": [
         [
           0,
-          25
+          3
         ],
         [
-          38,
-          46
-        ],
-        [
-          86,
-          90
+          35,
+          49
         ],
         [
           112,
@@ -1123,7 +1106,7 @@
         ],
         [
           38,
-          61
+          46
         ]
       ],
       "parts": [
@@ -1145,8 +1128,11 @@
         },
         {
           "lang": "es",
-          "text": "el mejor al superlativo;",
-          "pausa": 0.42
+          "text": "el mejor"
+        },
+        {
+          "lang": "it",
+          "text": "al superlativo;"
         }
       ],
       "lingua": [
@@ -1160,7 +1146,7 @@
         ],
         [
           38,
-          61
+          46
         ]
       ]
     },
@@ -1387,7 +1373,7 @@
         ],
         [
           9,
-          25
+          12
         ],
         [
           68,
@@ -1402,11 +1388,11 @@
         },
         {
           "lang": "es",
-          "text": "por indica causa,"
+          "text": "por"
         },
         {
           "lang": "it",
-          "text": "mezzo e moto attraverso un luogo, mentre"
+          "text": "indica causa, mezzo e moto attraverso un luogo, mentre"
         },
         {
           "lang": "es",
@@ -1420,7 +1406,7 @@
       "lingua": [
         [
           9,
-          25
+          12
         ],
         [
           68,

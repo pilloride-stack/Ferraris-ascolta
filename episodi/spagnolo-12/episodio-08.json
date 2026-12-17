@@ -6,7 +6,27 @@
   "sentences": [
     {
       "text": "Nell'episodio scorso abbiamo visto l'imperfecto, il pluscuamperfecto e il gerundio.",
-      "speech": "Nell'episodio scorso abbiamo visto l'imperfecto, il pluscuamperfecto e il gerundio."
+      "speech": "Nell'episodio scorso abbiamo visto l'imperfecto, il pluscuamperfecto e il gerundio.",
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Nell'episodio scorso abbiamo visto l'imperfecto, il"
+        },
+        {
+          "lang": "es",
+          "text": "pluscuamperfecto"
+        },
+        {
+          "lang": "it",
+          "text": "e il gerundio."
+        }
+      ],
+      "lingua": [
+        [
+          52,
+          68
+        ]
+      ]
     },
     {
       "text": "Oggi affrontiamo l'imperativo affermativo, il modo verbale per dare ordini, consigli e istruzioni, insieme ad alcune coppie di parole spagnole che creano spesso confusione negli studenti italiani, a cominciare dalla più celebre di tutte:",
@@ -234,23 +254,31 @@
         },
         {
           "lang": "it",
-          "text": "da venir, ten da"
+          "text": "da"
         },
         {
           "lang": "es",
-          "text": "tener,"
+          "text": "venir, ten"
         },
         {
           "lang": "it",
-          "text": "sal da"
+          "text": "da"
         },
         {
           "lang": "es",
-          "text": "salir,"
+          "text": "tener, sal"
         },
         {
           "lang": "it",
-          "text": "pon da"
+          "text": "da"
+        },
+        {
+          "lang": "es",
+          "text": "salir, pon"
+        },
+        {
+          "lang": "it",
+          "text": "da"
         },
         {
           "lang": "es",
@@ -262,19 +290,19 @@
         },
         {
           "lang": "es",
-          "text": "hacer,"
+          "text": "hacer, di"
         },
         {
           "lang": "it",
-          "text": "di da"
+          "text": "da"
         },
         {
           "lang": "es",
-          "text": "decir,"
+          "text": "decir, ve"
         },
         {
           "lang": "it",
-          "text": "ve da"
+          "text": "da"
         },
         {
           "lang": "es",
@@ -282,7 +310,15 @@
         },
         {
           "lang": "it",
-          "text": "e sé da"
+          "text": "e"
+        },
+        {
+          "lang": "es",
+          "text": "sé"
+        },
+        {
+          "lang": "it",
+          "text": "da"
         },
         {
           "lang": "es",
@@ -295,12 +331,28 @@
           3
         ],
         [
+          7,
+          12
+        ],
+        [
+          14,
+          17
+        ],
+        [
           21,
           26
         ],
         [
+          28,
+          31
+        ],
+        [
           35,
           40
+        ],
+        [
+          42,
+          45
         ],
         [
           49,
@@ -311,12 +363,24 @@
           68
         ],
         [
+          70,
+          72
+        ],
+        [
           76,
           81
         ],
         [
+          83,
+          85
+        ],
+        [
           89,
           91
+        ],
+        [
+          94,
+          96
         ],
         [
           100,

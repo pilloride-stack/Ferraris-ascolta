@@ -77,14 +77,25 @@
         },
         {
           "lang": "it",
-          "text": "e overdrafts, per sostenere investimenti o coprire momentanee esigenze di cassa;",
-          "pausa": 0.42
+          "text": "e"
+        },
+        {
+          "lang": "en",
+          "text": "overdrafts,"
+        },
+        {
+          "lang": "it",
+          "text": "per sostenere investimenti o coprire momentanee esigenze di cassa;"
         }
       ],
       "lingua": [
         [
           41,
           46
+        ],
+        [
+          49,
+          59
         ]
       ]
     },
@@ -662,11 +673,11 @@
         },
         {
           "lang": "en",
-          "text": "Statement of"
+          "text": "Statement of Account"
         },
         {
           "lang": "it",
-          "text": "Account offre il livello più basso di sicurezza, adatto solo a clienti fidati; il"
+          "text": "offre il livello più basso di sicurezza, adatto solo a clienti fidati; il"
         },
         {
           "lang": "en",
@@ -674,14 +685,13 @@
         },
         {
           "lang": "it",
-          "text": "offre un livello medio;",
-          "pausa": 0.42
+          "text": "offre un livello medio;"
         }
       ],
       "lingua": [
         [
           3,
-          15
+          23
         ],
         [
           98,
@@ -818,18 +828,18 @@
         },
         {
           "lang": "en",
-          "text": "Statement of"
+          "text": "Statement of Account"
         },
         {
           "lang": "it",
-          "text": "Account è il metodo di pagamento più semplice, adatto a clienti abituali e fidati."
+          "text": "è il metodo di pagamento più semplice, adatto a clienti abituali e fidati."
         }
       ],
       "p": 1,
       "lingua": [
         [
           12,
-          24
+          32
         ]
       ]
     },

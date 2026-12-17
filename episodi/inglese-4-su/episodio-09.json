@@ -6,7 +6,27 @@
   "sentences": [
     {
       "text": "Nell'episodio scorso abbiamo visto i tratti generali del Romanticismo inglese e Daffodils di Wordsworth.",
-      "speech": "Nell'episodio scorso abbiamo visto i tratti generali del Romanticismo inglese e Daffodils di Wordsworth."
+      "speech": "Nell'episodio scorso abbiamo visto i tratti generali del Romanticismo inglese e Daffodils di Wordsworth.",
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Nell'episodio scorso abbiamo visto i tratti generali del Romanticismo inglese e"
+        },
+        {
+          "lang": "en",
+          "text": "Daffodils"
+        },
+        {
+          "lang": "it",
+          "text": "di Wordsworth."
+        }
+      ],
+      "lingua": [
+        [
+          80,
+          89
+        ]
+      ]
     },
     {
       "text": "Oggi restiamo nel Modulo 3 e incontriamo il coautore delle Lyrical Ballads, Samuel Taylor Coleridge, vissuto tra il 1772 e il 1834,",
@@ -75,15 +95,7 @@
         },
         {
           "lang": "en",
-          "text": "The"
-        },
-        {
-          "lang": "it",
-          "text": "Rime"
-        },
-        {
-          "lang": "en",
-          "text": "of the Ancient Mariner,"
+          "text": "The Rime of the Ancient Mariner,"
         },
         {
           "lang": "it",
@@ -93,10 +105,6 @@
       "lingua": [
         [
           124,
-          127
-        ],
-        [
-          133,
           155
         ]
       ]
@@ -404,7 +412,7 @@
           5
         ],
         [
-          32,
+          35,
           38
         ],
         [
@@ -420,19 +428,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Primo: Samuel Taylor Coleridge,"
+          "text": "Primo: Samuel Taylor Coleridge, in"
         },
         {
           "lang": "en",
-          "text": "in The"
-        },
-        {
-          "lang": "it",
-          "text": "Rime"
-        },
-        {
-          "lang": "en",
-          "text": "of the Ancient Mariner,"
+          "text": "The Rime of the Ancient Mariner,"
         },
         {
           "lang": "it",
@@ -441,11 +441,7 @@
       ],
       "lingua": [
         [
-          32,
-          38
-        ],
-        [
-          44,
+          35,
           66
         ]
       ]

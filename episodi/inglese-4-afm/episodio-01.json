@@ -300,7 +300,7 @@
       "speech": "Innanzitutto occorre riconoscere il problema segnalato, l'acknowledgement, senza mettere in dubbio la versione del cliente;",
       "bold": [
         [
-          56,
+          58,
           73
         ]
       ],
@@ -311,17 +311,16 @@
         },
         {
           "lang": "en",
-          "text": "l'acknowledgement,"
+          "text": "acknowledgement,"
         },
         {
           "lang": "it",
-          "text": "senza mettere in dubbio la versione del cliente;",
-          "pausa": 0.42
+          "text": "senza mettere in dubbio la versione del cliente;"
         }
       ],
       "lingua": [
         [
-          56,
+          58,
           73
         ]
       ]
@@ -493,15 +492,7 @@
       "parts": [
         {
           "lang": "en",
-          "text": "We would like to remind you that invoice No. 3087 for £2,450,"
-        },
-        {
-          "lang": "it",
-          "text": "due"
-        },
-        {
-          "lang": "en",
-          "text": "on 15 May, has not yet been settled."
+          "text": "We would like to remind you that invoice No. 3087 for £2,450, due on 15 May, has not yet been settled."
         }
       ],
       "lingua": [
@@ -510,7 +501,7 @@
           61
         ],
         [
-          67,
+          63,
           102
         ]
       ]
@@ -631,31 +622,11 @@
     {
       "text": "e può menzionare conseguenze concrete e non più solo teoriche, come l'interruzione delle forniture future o il ricorso a un'agenzia di recupero crediti.",
       "speech": "e può menzionare conseguenze concrete e non più solo teoriche, come l'interruzione delle forniture future o il ricorso a un'agenzia di recupero crediti.",
-      "bold": [
-        [
-          99,
-          105
-        ]
-      ],
       "parts": [
         {
           "lang": "it",
-          "text": "e può menzionare conseguenze concrete e non più solo teoriche, come l'interruzione delle forniture"
-        },
-        {
-          "lang": "en",
-          "text": "future"
-        },
-        {
-          "lang": "it",
-          "text": "o il ricorso a un'agenzia di recupero crediti."
+          "text": "e può menzionare conseguenze concrete e non più solo teoriche, come l'interruzione delle forniture future o il ricorso a un'agenzia di recupero crediti."
         }
-      ],
-      "lingua": [
-        [
-          99,
-          105
-        ]
       ]
     },
     {

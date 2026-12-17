@@ -11,33 +11,13 @@
     {
       "text": "Oggi restiamo nella letteratura medievale inglese, ma vediamo due forme narrative molto diverse tra loro:",
       "speech": "Oggi restiamo nella letteratura medievale inglese, ma vediamo due forme narrative molto diverse tra loro:",
-      "bold": [
-        [
-          72,
-          81
-        ]
-      ],
       "parts": [
         {
           "lang": "it",
-          "text": "Oggi restiamo nella letteratura medievale inglese, ma vediamo due forme"
-        },
-        {
-          "lang": "en",
-          "text": "narrative"
-        },
-        {
-          "lang": "it",
-          "text": "molto diverse tra loro:"
+          "text": "Oggi restiamo nella letteratura medievale inglese, ma vediamo due forme narrative molto diverse tra loro:"
         }
       ],
-      "p": 1,
-      "lingua": [
-        [
-          72,
-          81
-        ]
-      ]
+      "p": 1
     },
     {
       "text": "le ballate popolari medievali, con l'esempio di Lord Randal, e l'opera del più importante poeta inglese del Medioevo, Geoffrey Chaucer, con i suoi celebri Racconti di Canterbury.",
@@ -148,18 +128,18 @@
       "parts": [
         {
           "lang": "en",
-          "text": "Lord"
+          "text": "Lord Randal"
         },
         {
           "lang": "it",
-          "text": "Randal è una delle ballate più celebri e antiche di questo genere, e il suo funzionamento narrativo è un ottimo esempio concreto di quanto appena descritto."
+          "text": "è una delle ballate più celebri e antiche di questo genere, e il suo funzionamento narrativo è un ottimo esempio concreto di quanto appena descritto."
         }
       ],
       "p": 1,
       "lingua": [
         [
           0,
-          4
+          11
         ]
       ]
     },
@@ -542,18 +522,18 @@
         },
         {
           "lang": "en",
-          "text": "Lord"
+          "text": "Lord Randal"
         },
         {
           "lang": "it",
-          "text": "Randal costruisce la propria tensione narrativa attraverso un dialogo serrato tra madre e figlio morente, rivelando gradualmente il tradimento subito dal protagonista."
+          "text": "costruisce la propria tensione narrativa attraverso un dialogo serrato tra madre e figlio morente, rivelando gradualmente il tradimento subito dal protagonista."
         }
       ],
       "p": 1,
       "lingua": [
         [
           9,
-          13
+          20
         ]
       ]
     },
@@ -651,17 +631,17 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Nel prossimo episodio arriviamo al Rinascimento inglese e al sonetto, per poi conoscere il massimo autore di tutta la letteratura inglese: William Shakespeare, il Sonetto 130 e Romeo"
+          "text": "Nel prossimo episodio arriviamo al Rinascimento inglese e al sonetto, per poi conoscere il massimo autore di tutta la letteratura inglese: William Shakespeare, il Sonetto 130 e"
         },
         {
           "lang": "en",
-          "text": "and Juliet."
+          "text": "Romeo and Juliet."
         }
       ],
       "p": 1,
       "lingua": [
         [
-          183,
+          177,
           193
         ]
       ]

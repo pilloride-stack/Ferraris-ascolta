@@ -24,24 +24,12 @@
         },
         {
           "lang": "en",
-          "text": "The"
-        },
-        {
-          "lang": "it",
-          "text": "Rime"
-        },
-        {
-          "lang": "en",
-          "text": "of the Ancient Mariner."
+          "text": "The Rime of the Ancient Mariner."
         }
       ],
       "lingua": [
         [
           74,
-          77
-        ],
-        [
-          83,
           105
         ]
       ]
@@ -144,11 +132,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "le sue sei grandi odi, tra cui Ode"
+          "text": "le sue sei grandi odi, tra cui"
         },
         {
           "lang": "en",
-          "text": "to a Nightingale,"
+          "text": "Ode to a Nightingale,"
         },
         {
           "lang": "it",
@@ -157,7 +145,7 @@
       ],
       "lingua": [
         [
-          35,
+          31,
           51
         ]
       ]
@@ -264,14 +252,18 @@
       "speech": "In Ode to a Nightingale, questa capacità negativa si manifesta proprio nell'oscillazione, mai risolta in una sintesi definitiva,",
       "bold": [
         [
-          0,
+          3,
           23
         ]
       ],
       "parts": [
         {
+          "lang": "it",
+          "text": "In"
+        },
+        {
           "lang": "en",
-          "text": "In Ode to a Nightingale,"
+          "text": "Ode to a Nightingale,"
         },
         {
           "lang": "it",
@@ -280,7 +272,7 @@
       ],
       "lingua": [
         [
-          0,
+          3,
           23
         ]
       ]
@@ -498,7 +490,7 @@
           7
         ],
         [
-          9,
+          12,
           32
         ],
         [
@@ -510,11 +502,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Secondo:"
+          "text": "Secondo: in"
         },
         {
           "lang": "en",
-          "text": "in Ode to a Nightingale,"
+          "text": "Ode to a Nightingale,"
         },
         {
           "lang": "it",
@@ -527,7 +519,7 @@
       ],
       "lingua": [
         [
-          9,
+          12,
           32
         ],
         [

@@ -127,7 +127,15 @@
         },
         {
           "lang": "it",
-          "text": "l'imperfecto e il pluscuamperfecto, il gerundio, l'imperativo, le coppie di parole ricorrenti come"
+          "text": "l'imperfecto e il"
+        },
+        {
+          "lang": "es",
+          "text": "pluscuamperfecto,"
+        },
+        {
+          "lang": "it",
+          "text": "il gerundio, l'imperativo, le coppie di parole ricorrenti come"
         },
         {
           "lang": "es",
@@ -138,6 +146,10 @@
         [
           27,
           45
+        ],
+        [
+          65,
+          81
         ],
         [
           146,
@@ -304,7 +316,7 @@
       "bold": [
         [
           12,
-          34
+          25
         ],
         [
           90,
@@ -322,17 +334,17 @@
         },
         {
           "lang": "es",
-          "text": "de subjuntivo si forma,"
+          "text": "de subjuntivo"
         },
         {
           "lang": "it",
-          "text": "per la maggior parte dei verbi regolari, prendendo la radice della prima persona singolare del presente indicativo e aggiungendo le desinenze invertite rispetto all'indicativo:"
+          "text": "si forma, per la maggior parte dei verbi regolari, prendendo la radice della prima persona singolare del presente indicativo e aggiungendo le desinenze invertite rispetto all'indicativo:"
         }
       ],
       "lingua": [
         [
           12,
-          34
+          25
         ]
       ]
     },
@@ -414,19 +426,19 @@
         },
         {
           "lang": "it",
-          "text": "diventa coma,"
+          "text": "diventa"
         },
         {
           "lang": "es",
-          "text": "comas, coma, comamos, comáis, coman; vivir"
+          "text": "coma, comas, coma, comamos, comáis, coman; vivir"
         },
         {
           "lang": "it",
-          "text": "diventa viva,"
+          "text": "diventa"
         },
         {
           "lang": "es",
-          "text": "vivas, viva, vivamos, viváis, vivan."
+          "text": "viva, vivas, viva, vivamos, viváis, vivan."
         }
       ],
       "lingua": [
@@ -439,12 +451,20 @@
           74
         ],
         [
+          83,
+          87
+        ],
+        [
           89,
           124
         ],
         [
           126,
           131
+        ],
+        [
+          140,
+          144
         ],
         [
           146,
@@ -534,15 +554,27 @@
         },
         {
           "lang": "it",
-          "text": "che all'indicativo hanno desinenze in e (come) o in e (vive),"
+          "text": "che all'indicativo hanno desinenze in e"
         },
         {
           "lang": "es",
-          "text": "al subjuntivo"
+          "text": "(come)"
         },
         {
           "lang": "it",
-          "text": "assumono desinenze in a (coma, viva)."
+          "text": "o in e"
+        },
+        {
+          "lang": "es",
+          "text": "(vive), al subjuntivo"
+        },
+        {
+          "lang": "it",
+          "text": "assumono desinenze in a"
+        },
+        {
+          "lang": "es",
+          "text": "(coma, viva)."
         }
       ],
       "lingua": [
@@ -553,6 +585,14 @@
         [
           86,
           99
+        ],
+        [
+          126,
+          130
+        ],
+        [
+          132,
+          136
         ]
       ]
     },
@@ -1049,7 +1089,15 @@
         },
         {
           "lang": "it",
-          "text": "verbo di volontà o desiderio, con venir e"
+          "text": "verbo di volontà o desiderio, con"
+        },
+        {
+          "lang": "es",
+          "text": "venir"
+        },
+        {
+          "lang": "it",
+          "text": "e"
         },
         {
           "lang": "es",
@@ -1068,6 +1116,10 @@
         [
           86,
           96
+        ],
+        [
+          132,
+          137
         ],
         [
           140,

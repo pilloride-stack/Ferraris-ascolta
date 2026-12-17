@@ -102,7 +102,15 @@
         },
         {
           "lang": "it",
-          "text": "l'imperfecto e il pluscuamperfecto, il gerundio e la perifrasi"
+          "text": "l'imperfecto e il"
+        },
+        {
+          "lang": "es",
+          "text": "pluscuamperfecto,"
+        },
+        {
+          "lang": "it",
+          "text": "il gerundio e la perifrasi"
         },
         {
           "lang": "es",
@@ -117,6 +125,10 @@
         [
           28,
           46
+        ],
+        [
+          66,
+          82
         ],
         [
           111,
@@ -795,20 +807,23 @@
         },
         {
           "lang": "es",
-          "text": "dijeron;",
-          "pausa": 0.42
+          "text": "dijeron;"
         },
         {
           "lang": "it",
-          "text": "e venir diventa"
+          "text": "e"
         },
         {
           "lang": "es",
-          "text": "vine, viniste,"
+          "text": "venir"
         },
         {
           "lang": "it",
-          "text": "vino."
+          "text": "diventa"
+        },
+        {
+          "lang": "es",
+          "text": "vine, viniste, vino."
         }
       ],
       "lingua": [
@@ -833,8 +848,16 @@
           106
         ],
         [
+          110,
+          115
+        ],
+        [
           124,
           137
+        ],
+        [
+          139,
+          143
         ]
       ]
     },
@@ -1182,11 +1205,11 @@
         },
         {
           "lang": "es",
-          "text": "ser, ir ("
+          "text": "ser, ir"
         },
         {
           "lang": "it",
-          "text": "che condividono la stessa coniugazione),"
+          "text": "(che condividono la stessa coniugazione),"
         },
         {
           "lang": "es",
@@ -1194,7 +1217,11 @@
         },
         {
           "lang": "it",
-          "text": "e venir."
+          "text": "e"
+        },
+        {
+          "lang": "es",
+          "text": "venir."
         }
       ],
       "lingua": [
@@ -1209,6 +1236,10 @@
         [
           130,
           170
+        ],
+        [
+          173,
+          178
         ]
       ]
     },
