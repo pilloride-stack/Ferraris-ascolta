@@ -216,13 +216,25 @@
         },
         {
           "lang": "it",
-          "text": "con capoluogo Barcellona, è dotata di una propria lingua cooficial, il catalano,"
+          "text": "con capoluogo Barcellona, è dotata di una propria lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial,"
+        },
+        {
+          "lang": "it",
+          "text": "il catalano,"
         }
       ],
       "lingua": [
         [
           0,
           11
+        ],
+        [
+          70,
+          79
         ]
       ]
     },
@@ -343,7 +355,27 @@
     {
       "text": "Vale la pena anche ricordare, come collegamento utile per la propria preparazione linguistica, che diverse comunità autonome possiedono una propria lingua cooficial accanto allo spagnolo:",
       "speech": "Vale la pena anche ricordare, come collegamento utile per la propria preparazione linguistica, che diverse comunità autonome possiedono una propria lingua cooficial accanto allo spagnolo:",
-      "p": 1
+      "p": 1,
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Vale la pena anche ricordare, come collegamento utile per la propria preparazione linguistica, che diverse comunità autonome possiedono una propria lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "accanto allo spagnolo:"
+        }
+      ],
+      "lingua": [
+        [
+          155,
+          164
+        ]
+      ]
     },
     {
       "text": "oltre al catalano in Cataluña e all'euskera nel País Vasco, anche la Galicia possiede una propria lingua, il gallego, strettamente imparentata con il portoghese,",
@@ -455,7 +487,11 @@
         },
         {
           "lang": "it",
-          "text": "una variante del catalano, come lingua cooficial."
+          "text": "una variante del catalano, come lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial."
         }
       ],
       "lingua": [
@@ -466,6 +502,10 @@
         [
           39,
           49
+        ],
+        [
+          90,
+          99
         ]
       ]
     },
@@ -476,7 +516,27 @@
     },
     {
       "text": "se doveste associare a ciascuna comunità autonoma il proprio capoluogo e l'eventuale lingua cooficial, come procedereste?",
-      "speech": "se doveste associare a ciascuna comunità autonoma il proprio capoluogo e l'eventuale lingua cooficial, come procedereste?"
+      "speech": "se doveste associare a ciascuna comunità autonoma il proprio capoluogo e l'eventuale lingua cooficial, come procedereste?",
+      "parts": [
+        {
+          "lang": "it",
+          "text": "se doveste associare a ciascuna comunità autonoma il proprio capoluogo e l'eventuale lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial,"
+        },
+        {
+          "lang": "it",
+          "text": "come procedereste?"
+        }
+      ],
+      "lingua": [
+        [
+          92,
+          101
+        ]
+      ]
     },
     {
       "text": "Comunidad de Madrid, capoluogo Madrid, nessuna lingua cooficial oltre allo spagnolo.",
@@ -494,13 +554,25 @@
         },
         {
           "lang": "it",
-          "text": "capoluogo Madrid, nessuna lingua cooficial oltre allo spagnolo."
+          "text": "capoluogo Madrid, nessuna lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "oltre allo spagnolo."
         }
       ],
       "lingua": [
         [
           0,
           19
+        ],
+        [
+          54,
+          63
         ]
       ]
     },
@@ -536,7 +608,15 @@
         },
         {
           "lang": "it",
-          "text": "lingua cooficial il"
+          "text": "lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "il"
         },
         {
           "lang": "es",
@@ -551,6 +631,10 @@
         [
           20,
           29
+        ],
+        [
+          38,
+          47
         ],
         [
           51,
@@ -586,7 +670,15 @@
         },
         {
           "lang": "it",
-          "text": "lingua cooficial l'euskera."
+          "text": "lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "l'euskera."
         }
       ],
       "lingua": [
@@ -597,6 +689,10 @@
         [
           22,
           37
+        ],
+        [
+          46,
+          55
         ]
       ]
     },
@@ -628,7 +724,15 @@
         },
         {
           "lang": "it",
-          "text": "nessuna lingua cooficial oltre allo spagnolo."
+          "text": "nessuna lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "oltre allo spagnolo."
         }
       ],
       "lingua": [
@@ -639,6 +743,10 @@
         [
           21,
           28
+        ],
+        [
+          45,
+          54
         ]
       ]
     },
@@ -666,15 +774,23 @@
         },
         {
           "lang": "it",
-          "text": "capoluogo Santiago"
+          "text": "capoluogo"
         },
         {
           "lang": "es",
-          "text": "de Compostela,"
+          "text": "Santiago de Compostela,"
         },
         {
           "lang": "it",
-          "text": "lingua cooficial il"
+          "text": "lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "il"
         },
         {
           "lang": "es",
@@ -687,8 +803,12 @@
           7
         ],
         [
-          28,
+          19,
           41
+        ],
+        [
+          50,
+          59
         ],
         [
           63,
@@ -716,7 +836,15 @@
         },
         {
           "lang": "it",
-          "text": "capoluogo Valencia, lingua cooficial il"
+          "text": "capoluogo Valencia, lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "il"
         },
         {
           "lang": "es",
@@ -727,6 +855,10 @@
         [
           0,
           20
+        ],
+        [
+          49,
+          58
         ],
         [
           62,
@@ -786,7 +918,27 @@
           72
         ]
       ],
-      "p": 1
+      "p": 1,
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Terzo: diverse comunità autonome possiedono una propria lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial"
+        },
+        {
+          "lang": "it",
+          "text": "accanto allo spagnolo,"
+        }
+      ],
+      "lingua": [
+        [
+          63,
+          72
+        ]
+      ]
     },
     {
       "text": "come il catalán in Cataluña, l'euskera nel País Vasco, il gallego in Galicia e il valenciano nella Comunidad Valenciana.",

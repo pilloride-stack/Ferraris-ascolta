@@ -112,16 +112,16 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Il marchio di certificazione Fairtrade, gestito dall'organizzazione internazionale Fairtrade"
+          "text": "Il marchio di certificazione Fairtrade, gestito dall'organizzazione internazionale"
         },
         {
           "lang": "en",
-          "text": "International,"
+          "text": "Fairtrade International,"
         }
       ],
       "lingua": [
         [
-          93,
+          83,
           106
         ]
       ]
@@ -139,7 +139,27 @@
           104
         ]
       ],
-      "p": 1
+      "p": 1,
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Passiamo alla microfinanza,"
+        },
+        {
+          "lang": "en",
+          "text": "microfinance:"
+        },
+        {
+          "lang": "it",
+          "text": "l'erogazione di piccoli prestiti, spesso chiamati microcrediti,"
+        }
+      ],
+      "lingua": [
+        [
+          28,
+          40
+        ]
+      ]
     },
     {
       "text": "e di altri servizi finanziari di base a persone e piccoli imprenditori privi di accesso al sistema bancario tradizionale, tipicamente nei paesi in via di sviluppo,",
@@ -272,17 +292,25 @@
         },
         {
           "lang": "en",
-          "text": "Environmental,"
+          "text": "Environmental, Social, Governance,"
         },
         {
           "lang": "it",
-          "text": "Social, Governance, cioè ambientale, sociale e di governance aziendale —"
+          "text": "cioè ambientale, sociale e di governance aziendale —"
         }
       ],
       "lingua": [
         [
           45,
           58
+        ],
+        [
+          60,
+          66
+        ],
+        [
+          68,
+          78
         ]
       ]
     },
@@ -302,17 +330,17 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Dedichiamo ora un approfondimento a un caso concreto molto amato dai commissari, perché unisce in un solo esempio tutti e tre i concetti visti finora: la Grameen"
+          "text": "Dedichiamo ora un approfondimento a un caso concreto molto amato dai commissari, perché unisce in un solo esempio tutti e tre i concetti visti finora: la"
         },
         {
           "lang": "en",
-          "text": "Foundation."
+          "text": "Grameen Foundation."
         }
       ],
       "p": 1,
       "lingua": [
         [
-          162,
+          154,
           172
         ]
       ]
@@ -337,11 +365,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Fondata nel 1997, la Grameen"
+          "text": "Fondata nel 1997, la"
         },
         {
           "lang": "en",
-          "text": "Foundation"
+          "text": "Grameen Foundation"
         },
         {
           "lang": "it",
@@ -350,7 +378,7 @@
       ],
       "lingua": [
         [
-          29,
+          21,
           39
         ]
       ]
@@ -375,11 +403,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "insignito del premio Nobel per la pace nel 2006 insieme alla Grameen"
+          "text": "insignito del premio Nobel per la pace nel 2006 insieme alla"
         },
         {
           "lang": "en",
-          "text": "Bank"
+          "text": "Grameen Bank"
         },
         {
           "lang": "it",
@@ -388,7 +416,7 @@
       ],
       "lingua": [
         [
-          69,
+          61,
           73
         ]
       ]
@@ -400,42 +428,26 @@
         [
           11,
           21
-        ],
-        [
-          46,
-          52
         ]
       ],
       "parts": [
         {
           "lang": "it",
-          "text": "La Grameen"
+          "text": "La"
         },
         {
           "lang": "en",
-          "text": "Foundation"
+          "text": "Grameen Foundation"
         },
         {
           "lang": "it",
-          "text": "è un'organizzazione non"
-        },
-        {
-          "lang": "en",
-          "text": "profit"
-        },
-        {
-          "lang": "it",
-          "text": "che promuove l'uso della microfinanza, unita alle moderne tecnologie digitali, per combattere la povertà nel mondo, offrendo strumenti finanziari e formativi alle famiglie più povere,"
+          "text": "è un'organizzazione non profit che promuove l'uso della microfinanza, unita alle moderne tecnologie digitali, per combattere la povertà nel mondo, offrendo strumenti finanziari e formativi alle famiglie più povere,"
         }
       ],
       "lingua": [
         [
-          11,
+          3,
           21
-        ],
-        [
-          46,
-          52
         ]
       ]
     },
@@ -460,17 +472,17 @@
       "parts": [
         {
           "lang": "it",
-          "text": "perché proprio le donne sono spesso al centro dei programmi di microfinanza come quelli della Grameen"
+          "text": "perché proprio le donne sono spesso al centro dei programmi di microfinanza come quelli della"
         },
         {
           "lang": "en",
-          "text": "Foundation?"
+          "text": "Grameen Foundation?"
         }
       ],
       "lingua": [
         [
-          102,
-          112
+          94,
+          113
         ]
       ]
     },
@@ -486,16 +498,16 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Muhammad Yunus stesso ha più volte osservato, nelle proprie riflessioni sull'esperienza della Grameen"
+          "text": "Muhammad Yunus stesso ha più volte osservato, nelle proprie riflessioni sull'esperienza della"
         },
         {
           "lang": "en",
-          "text": "Bank,"
+          "text": "Grameen Bank,"
         }
       ],
       "lingua": [
         [
-          102,
+          94,
           106
         ]
       ]
@@ -677,11 +689,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Quarto: la Grameen"
+          "text": "Quarto: la"
         },
         {
           "lang": "en",
-          "text": "Foundation,"
+          "text": "Grameen Foundation,"
         },
         {
           "lang": "it",
@@ -691,7 +703,7 @@
       "p": 1,
       "lingua": [
         [
-          19,
+          11,
           29
         ]
       ]

@@ -241,7 +241,15 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Tra le liriche più celebri e rappresentative di Wordsworth troviamo Daffodils, il cui titolo originale è"
+          "text": "Tra le liriche più celebri e rappresentative di Wordsworth troviamo"
+        },
+        {
+          "lang": "en",
+          "text": "Daffodils,"
+        },
+        {
+          "lang": "it",
+          "text": "il cui titolo originale è"
         },
         {
           "lang": "en",
@@ -253,6 +261,10 @@
         }
       ],
       "lingua": [
+        [
+          68,
+          77
+        ],
         [
           105,
           133
@@ -326,6 +338,22 @@
           101,
           124
         ]
+      ],
+      "parts": [
+        {
+          "lang": "en",
+          "text": "Daffodils"
+        },
+        {
+          "lang": "it",
+          "text": "illustra in modo esemplare la concezione romantica della natura come fonte inesauribile di consolazione spirituale,"
+        }
+      ],
+      "lingua": [
+        [
+          0,
+          9
+        ]
       ]
     },
     {
@@ -353,7 +381,27 @@
     {
       "text": "Proviamo un piccolo esercizio insieme: se doveste spiegare a un commissario in che modo Daffodils incarna i tratti generali del Romanticismo che abbiamo appena elencato, quali collegamenti fareste?",
       "speech": "Proviamo un piccolo esercizio insieme: se doveste spiegare a un commissario in che modo Daffodils incarna i tratti generali del Romanticismo che abbiamo appena elencato, quali collegamenti fareste?",
-      "p": 1
+      "p": 1,
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Proviamo un piccolo esercizio insieme: se doveste spiegare a un commissario in che modo"
+        },
+        {
+          "lang": "en",
+          "text": "Daffodils"
+        },
+        {
+          "lang": "it",
+          "text": "incarna i tratti generali del Romanticismo che abbiamo appena elencato, quali collegamenti fareste?"
+        }
+      ],
+      "lingua": [
+        [
+          88,
+          97
+        ]
+      ]
     },
     {
       "text": "Potreste osservare che la poesia esalta la natura come fonte di verità spirituale, non come semplice sfondo;",
@@ -469,7 +517,27 @@
           91
         ]
       ],
-      "p": 1
+      "p": 1,
+      "parts": [
+        {
+          "lang": "it",
+          "text": "Terzo: in"
+        },
+        {
+          "lang": "en",
+          "text": "Daffodils,"
+        },
+        {
+          "lang": "it",
+          "text": "Wordsworth rappresenta la natura come fonte di consolazione spirituale, resa duratura nel tempo attraverso il potere della memoria e dell'immaginazione poetica."
+        }
+      ],
+      "lingua": [
+        [
+          10,
+          19
+        ]
+      ]
     },
     {
       "text": "Nel prossimo episodio restiamo nel Modulo 3 e incontriamo il coautore delle Lyrical Ballads, Samuel Taylor Coleridge, attraverso il suo capolavoro sovrannaturale, The Rime of the Ancient Mariner.",
@@ -508,15 +576,7 @@
         },
         {
           "lang": "en",
-          "text": "The"
-        },
-        {
-          "lang": "it",
-          "text": "Rime"
-        },
-        {
-          "lang": "en",
-          "text": "of the Ancient Mariner."
+          "text": "The Rime of the Ancient Mariner."
         }
       ],
       "lingua": [
@@ -526,10 +586,6 @@
         ],
         [
           163,
-          166
-        ],
-        [
-          172,
           194
         ]
       ]

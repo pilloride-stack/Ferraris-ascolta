@@ -282,41 +282,39 @@
       "speech": "L'Attention viene catturata da immagini di grande impatto visivo ed estetico nei primi secondi; l'Interest viene generato mostrando ingredienti pregiati o un'ambientazione esclusiva;",
       "bold": [
         [
-          0,
+          2,
           11
         ],
         [
-          96,
+          98,
           106
         ]
       ],
       "parts": [
         {
           "lang": "en",
-          "text": "L'Attention"
+          "text": "Attention"
         },
         {
           "lang": "it",
-          "text": "viene catturata da immagini di grande impatto visivo ed estetico nei primi secondi;",
-          "pausa": 0.42
+          "text": "viene catturata da immagini di grande impatto visivo ed estetico nei primi secondi;"
         },
         {
           "lang": "en",
-          "text": "l'Interest"
+          "text": "Interest"
         },
         {
           "lang": "it",
-          "text": "viene generato mostrando ingredienti pregiati o un'ambientazione esclusiva;",
-          "pausa": 0.42
+          "text": "viene generato mostrando ingredienti pregiati o un'ambientazione esclusiva;"
         }
       ],
       "lingua": [
         [
-          0,
+          2,
           11
         ],
         [
-          96,
+          98,
           106
         ]
       ]
@@ -357,7 +355,7 @@
       "speech": "e l'Action viene infine sollecitata mostrando il prodotto in bella vista con il nome del brand, magari accompagnato dall'indicazione dei punti vendita.",
       "bold": [
         [
-          2,
+          4,
           10
         ],
         [
@@ -372,7 +370,7 @@
         },
         {
           "lang": "en",
-          "text": "l'Action"
+          "text": "Action"
         },
         {
           "lang": "it",
@@ -389,7 +387,7 @@
       ],
       "lingua": [
         [
-          2,
+          4,
           10
         ],
         [
@@ -711,11 +709,11 @@
         },
         {
           "lang": "it",
-          "text": "la microfinanza e la banca etica, con un approfondimento sulla Grameen"
+          "text": "la microfinanza e la banca etica, con un approfondimento sulla"
         },
         {
           "lang": "en",
-          "text": "Foundation"
+          "text": "Grameen Foundation"
         },
         {
           "lang": "it",
@@ -728,7 +726,7 @@
           70
         ],
         [
-          143,
+          135,
           153
         ]
       ]

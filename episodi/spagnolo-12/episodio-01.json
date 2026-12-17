@@ -174,28 +174,27 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Per chiedere il nome si usa ¿"
+          "text": "Per chiedere il nome si usa"
         },
         {
           "lang": "es",
-          "text": "Cómo te llamas?,"
+          "text": "¿Cómo te llamas?,"
         },
         {
           "lang": "it",
-          "text": "a cui si risponde con Me"
+          "text": "a cui si risponde con"
         },
         {
           "lang": "es",
-          "text": "llamo,"
+          "text": "Me llamo,"
         },
         {
           "lang": "it",
-          "text": "seguito dal proprio nome; per chiedere come sta qualcuno si usa ¿"
+          "text": "seguito dal proprio nome; per chiedere come sta qualcuno si usa"
         },
         {
           "lang": "es",
-          "text": "Cómo estás?;",
-          "pausa": 0.42
+          "text": "¿Cómo estás?;"
         }
       ],
       "lingua": [
@@ -204,7 +203,7 @@
           43
         ],
         [
-          71,
+          68,
           76
         ],
         [
@@ -336,14 +335,18 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Da undici a venti, i numeri seguono un proprio schema specifico da memorizzare: once,"
+          "text": "Da undici a venti, i numeri seguono un proprio schema specifico da memorizzare:"
         },
         {
           "lang": "es",
-          "text": "doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte."
+          "text": "once, doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve, veinte."
         }
       ],
       "lingua": [
+        [
+          80,
+          84
+        ],
         [
           86,
           168
@@ -1062,11 +1065,11 @@
         },
         {
           "lang": "it",
-          "text": "e Me"
+          "text": "e"
         },
         {
           "lang": "es",
-          "text": "llamo."
+          "text": "Me llamo."
         }
       ],
       "lingua": [
@@ -1075,7 +1078,7 @@
           100
         ],
         [
-          107,
+          104,
           112
         ]
       ]

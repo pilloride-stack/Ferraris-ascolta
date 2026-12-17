@@ -284,6 +284,10 @@
       "bold": [
         [
           43,
+          51
+        ],
+        [
+          63,
           70
         ]
       ],
@@ -295,12 +299,24 @@
         },
         {
           "lang": "es",
-          "text": "Quijano, un modesto hidalgo,"
+          "text": "Quijano,"
+        },
+        {
+          "lang": "it",
+          "text": "un modesto"
+        },
+        {
+          "lang": "es",
+          "text": "hidalgo,"
         }
       ],
       "lingua": [
         [
           43,
+          51
+        ],
+        [
+          63,
           70
         ]
       ]

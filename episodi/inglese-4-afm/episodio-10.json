@@ -234,30 +234,30 @@
       "speech": "e la Camera dei Lord, House of Lords, composta prevalentemente da membri nominati, i life peers, insieme a un numero ormai ristretto di pari ereditari,",
       "bold": [
         [
-          16,
+          20,
           36
         ],
         [
-          83,
+          85,
           95
         ]
       ],
       "parts": [
         {
           "lang": "it",
-          "text": "e la Camera dei"
+          "text": "e la Camera dei Lord,"
         },
         {
           "lang": "en",
-          "text": "Lord, House of Lords,"
+          "text": "House of Lords,"
         },
         {
           "lang": "it",
-          "text": "composta prevalentemente da membri nominati,"
+          "text": "composta prevalentemente da membri nominati, i"
         },
         {
           "lang": "en",
-          "text": "i life peers,"
+          "text": "life peers,"
         },
         {
           "lang": "it",
@@ -266,11 +266,11 @@
       ],
       "lingua": [
         [
-          16,
+          20,
           36
         ],
         [
-          83,
+          85,
           95
         ]
       ]
@@ -452,7 +452,15 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Il potere legislativo, Legislative, è esercitato dal Congresso,"
+          "text": "Il potere legislativo,"
+        },
+        {
+          "lang": "en",
+          "text": "Legislative,"
+        },
+        {
+          "lang": "it",
+          "text": "è esercitato dal Congresso,"
         },
         {
           "lang": "en",
@@ -464,6 +472,10 @@
         }
       ],
       "lingua": [
+        [
+          23,
+          34
+        ],
         [
           64,
           72
@@ -675,10 +687,6 @@
           36
         ],
         [
-          155,
-          162
-        ],
-        [
           176,
           193
         ]
@@ -694,15 +702,7 @@
         },
         {
           "lang": "it",
-          "text": "di orientamento centro-sinistra, accanto ai quali opera anche un partito più piccolo ma non trascurabile, il Partito"
-        },
-        {
-          "lang": "en",
-          "text": "Liberal"
-        },
-        {
-          "lang": "it",
-          "text": "Democratico,"
+          "text": "di orientamento centro-sinistra, accanto ai quali opera anche un partito più piccolo ma non trascurabile, il Partito Liberal Democratico,"
         },
         {
           "lang": "en",
@@ -713,10 +713,6 @@
         [
           24,
           36
-        ],
-        [
-          155,
-          162
         ],
         [
           176,
@@ -1060,7 +1056,7 @@
           150
         ],
         [
-          158,
+          160,
           163
         ]
       ],
@@ -1071,42 +1067,41 @@
         },
         {
           "lang": "en",
-          "text": "Bill of"
+          "text": "Bill of Lading"
         },
         {
           "lang": "it",
-          "text": "Lading marittimo può essere negoziabile e fungere da titolo di proprietà, mentre la"
+          "text": "marittimo può essere negoziabile e fungere da titolo di proprietà, mentre la"
         },
         {
           "lang": "en",
-          "text": "Road Consignment"
+          "text": "Road Consignment Note"
         },
         {
           "lang": "it",
-          "text": "Note e"
+          "text": "e"
         },
         {
           "lang": "en",
-          "text": "l'Air"
+          "text": "Air Waybill"
         },
         {
           "lang": "it",
-          "text": "Waybill non lo sono mai;",
-          "pausa": 0.42
+          "text": "non lo sono mai;"
         }
       ],
       "lingua": [
         [
           42,
-          49
+          56
         ],
         [
           134,
-          150
+          155
         ],
         [
-          158,
-          163
+          160,
+          171
         ]
       ]
     },
@@ -1167,18 +1162,17 @@
         },
         {
           "lang": "en",
-          "text": "New"
+          "text": "New York"
         },
         {
           "lang": "it",
-          "text": "York si gioca su sede, anno di fondazione e indice principale, rispettivamente FTSE 100 e Dow Jones;",
-          "pausa": 0.42
+          "text": "si gioca su sede, anno di fondazione e indice principale, rispettivamente FTSE 100 e Dow Jones;"
         }
       ],
       "lingua": [
         [
           28,
-          31
+          36
         ]
       ]
     },
@@ -1242,10 +1236,6 @@
           17
         ],
         [
-          40,
-          51
-        ],
-        [
           92,
           127
         ]
@@ -1253,15 +1243,7 @@
       "parts": [
         {
           "lang": "it",
-          "text": "e il modello AIDA descrive quattro fasi"
-        },
-        {
-          "lang": "en",
-          "text": "progressive"
-        },
-        {
-          "lang": "it",
-          "text": "di un messaggio pubblicitario efficace,"
+          "text": "e il modello AIDA descrive quattro fasi progressive di un messaggio pubblicitario efficace,"
         },
         {
           "lang": "en",
@@ -1269,10 +1251,6 @@
         }
       ],
       "lingua": [
-        [
-          40,
-          51
-        ],
         [
           92,
           127
@@ -1303,16 +1281,15 @@
         },
         {
           "lang": "it",
-          "text": "garantisce un prezzo equo ai piccoli produttori, e la Grameen"
+          "text": "garantisce un prezzo equo ai piccoli produttori, e la"
         },
         {
           "lang": "en",
-          "text": "Foundation,"
+          "text": "Grameen Foundation,"
         },
         {
           "lang": "it",
-          "text": "ispirata a Muhammad Yunus, applica la microfinanza alla lotta alla povertà;",
-          "pausa": 0.42
+          "text": "ispirata a Muhammad Yunus, applica la microfinanza alla lotta alla povertà;"
         }
       ],
       "p": 1,
@@ -1322,7 +1299,7 @@
           34
         ],
         [
-          97,
+          89,
           107
         ]
       ]

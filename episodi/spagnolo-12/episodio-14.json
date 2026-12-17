@@ -87,6 +87,10 @@
       "bold": [
         [
           3,
+          21
+        ],
+        [
+          35,
           40
         ],
         [
@@ -109,7 +113,15 @@
         },
         {
           "lang": "es",
-          "text": "pretérito perfecto si forma con haber"
+          "text": "pretérito perfecto"
+        },
+        {
+          "lang": "it",
+          "text": "si forma con"
+        },
+        {
+          "lang": "es",
+          "text": "haber"
         },
         {
           "lang": "it",
@@ -131,6 +143,10 @@
       "lingua": [
         [
           3,
+          21
+        ],
+        [
+          35,
           40
         ],
         [
@@ -206,7 +222,15 @@
       "parts": [
         {
           "lang": "it",
-          "text": "il pluscuamperfecto, formato dall'imperfecto di"
+          "text": "il"
+        },
+        {
+          "lang": "es",
+          "text": "pluscuamperfecto,"
+        },
+        {
+          "lang": "it",
+          "text": "formato dall'imperfecto di"
         },
         {
           "lang": "es",
@@ -218,6 +242,10 @@
         }
       ],
       "lingua": [
+        [
+          3,
+          19
+        ],
         [
           48,
           53
@@ -299,11 +327,15 @@
         },
         {
           "lang": "es",
-          "text": "ven, ten, sal, pon, haz,"
+          "text": "ven, ten, sal, pon, haz, di, ve"
         },
         {
           "lang": "it",
-          "text": "di, ve e sé."
+          "text": "e"
+        },
+        {
+          "lang": "es",
+          "text": "sé."
         }
       ],
       "lingua": [
@@ -314,6 +346,18 @@
         [
           47,
           70
+        ],
+        [
+          72,
+          74
+        ],
+        [
+          76,
+          78
+        ],
+        [
+          81,
+          83
         ]
       ]
     },
@@ -515,7 +559,7 @@
       "bold": [
         [
           0,
-          16
+          3
         ],
         [
           52,
@@ -525,11 +569,11 @@
       "parts": [
         {
           "lang": "es",
-          "text": "Por indica causa,"
+          "text": "Por"
         },
         {
           "lang": "it",
-          "text": "mezzo e moto attraverso un luogo,"
+          "text": "indica causa, mezzo e moto attraverso un luogo,"
         },
         {
           "lang": "es",
@@ -543,7 +587,7 @@
       "lingua": [
         [
           0,
-          16
+          3
         ],
         [
           52,
@@ -744,7 +788,11 @@
         },
         {
           "lang": "it",
-          "text": "hanno una propria lingua cooficial."
+          "text": "hanno una propria lingua"
+        },
+        {
+          "lang": "es",
+          "text": "cooficial."
         }
       ],
       "lingua": [
@@ -755,6 +803,10 @@
         [
           45,
           65
+        ],
+        [
+          92,
+          101
         ]
       ]
     },
@@ -866,7 +918,11 @@
         },
         {
           "lang": "it",
-          "text": "e venir."
+          "text": "e"
+        },
+        {
+          "lang": "es",
+          "text": "venir."
         }
       ],
       "lingua": [
@@ -885,6 +941,10 @@
         [
           132,
           172
+        ],
+        [
+          175,
+          180
         ]
       ]
     },
@@ -998,11 +1058,11 @@
         },
         {
           "lang": "it",
-          "text": "è l'itinerario di pellegrinaggio medievale verso la tomba dell'apostolo Giacomo a Santiago"
+          "text": "è l'itinerario di pellegrinaggio medievale verso la tomba dell'apostolo Giacomo a"
         },
         {
           "lang": "es",
-          "text": "de Compostela,"
+          "text": "Santiago de Compostela,"
         },
         {
           "lang": "it",
@@ -1015,7 +1075,7 @@
           21
         ],
         [
-          113,
+          104,
           126
         ]
       ]
@@ -1332,7 +1392,15 @@
         },
         {
           "lang": "it",
-          "text": "l'imperfecto, il pluscuamperfecto, il gerundio, l'imperativo e le principali coppie di parole ricorrenti, insieme alle"
+          "text": "l'imperfecto, il"
+        },
+        {
+          "lang": "es",
+          "text": "pluscuamperfecto,"
+        },
+        {
+          "lang": "it",
+          "text": "il gerundio, l'imperativo e le principali coppie di parole ricorrenti, insieme alle"
         },
         {
           "lang": "es",
@@ -1343,6 +1411,10 @@
         [
           49,
           67
+        ],
+        [
+          86,
+          102
         ],
         [
           188,

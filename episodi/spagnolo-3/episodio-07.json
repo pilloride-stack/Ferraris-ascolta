@@ -73,24 +73,23 @@
         },
         {
           "lang": "es",
-          "text": "hablar,"
+          "text": "hablar, coma"
         },
         {
           "lang": "it",
-          "text": "coma per"
+          "text": "per"
         },
         {
           "lang": "es",
-          "text": "comer,"
+          "text": "comer, viva"
         },
         {
           "lang": "it",
-          "text": "viva per"
+          "text": "per"
         },
         {
           "lang": "es",
-          "text": "vivir;",
-          "pausa": 0.42
+          "text": "vivir;"
         },
         {
           "lang": "it",
@@ -111,8 +110,16 @@
           90
         ],
         [
+          92,
+          96
+        ],
+        [
           101,
           106
+        ],
+        [
+          108,
+          112
         ],
         [
           117,

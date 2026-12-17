@@ -143,7 +143,7 @@
       "speech": "l'industrial novel, o anche Condition of England novel, il romanzo industriale che affronta direttamente le tensioni sociali tra industriali e operai nell'Inghilterra vittoriana,",
       "bold": [
         [
-          0,
+          2,
           18
         ],
         [
@@ -158,7 +158,7 @@
       "parts": [
         {
           "lang": "en",
-          "text": "l'industrial novel,"
+          "text": "industrial novel,"
         },
         {
           "lang": "it",
@@ -175,7 +175,7 @@
       ],
       "lingua": [
         [
-          0,
+          2,
           18
         ],
         [
@@ -379,20 +379,19 @@
       ],
       "parts": [
         {
-          "lang": "it",
-          "text": "Sybil,"
-        },
-        {
           "lang": "en",
-          "text": "or the Two Nations,"
+          "text": "Sybil, or the Two Nations,"
         },
         {
           "lang": "it",
-          "text": "pubblicato nel 1845 da Benjamin Disraeli, futuro primo ministro britannico, il cui titolo allude esplicitamente alla spaccatura tra le due nazioni dei ricchi e dei poveri all'interno dello stesso paese;",
-          "pausa": 0.42
+          "text": "pubblicato nel 1845 da Benjamin Disraeli, futuro primo ministro britannico, il cui titolo allude esplicitamente alla spaccatura tra le due nazioni dei ricchi e dei poveri all'interno dello stesso paese;"
         }
       ],
       "lingua": [
+        [
+          0,
+          5
+        ],
         [
           7,
           25
@@ -546,7 +545,7 @@
           5
         ],
         [
-          26,
+          29,
           44
         ]
       ],
@@ -554,11 +553,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Primo: Elizabeth Gaskell,"
+          "text": "Primo: Elizabeth Gaskell, in"
         },
         {
           "lang": "en",
-          "text": "in North and South,"
+          "text": "North and South,"
         },
         {
           "lang": "it",
@@ -567,7 +566,7 @@
       ],
       "lingua": [
         [
-          26,
+          29,
           44
         ]
       ]

@@ -169,7 +169,7 @@
       "speech": "Esattamente come la lettera di vettura stradale che abbiamo appena visto, anche l'Air Waybill non è un documento negoziabile:",
       "bold": [
         [
-          80,
+          82,
           85
         ],
         [
@@ -184,17 +184,17 @@
         },
         {
           "lang": "en",
-          "text": "l'Air"
+          "text": "Air Waybill"
         },
         {
           "lang": "it",
-          "text": "Waybill non è un documento negoziabile:"
+          "text": "non è un documento negoziabile:"
         }
       ],
       "lingua": [
         [
-          80,
-          85
+          82,
+          93
         ]
       ]
     },
@@ -405,24 +405,24 @@
       "speech": "L'Air Waybill riguarda il trasporto aereo, viene emessa dalla compagnia aerea o dallo spedizioniere, e non è negoziabile.",
       "bold": [
         [
-          0,
+          2,
           5
         ]
       ],
       "parts": [
         {
           "lang": "en",
-          "text": "L'Air"
+          "text": "Air Waybill"
         },
         {
           "lang": "it",
-          "text": "Waybill riguarda il trasporto aereo, viene emessa dalla compagnia aerea o dallo spedizioniere, e non è negoziabile."
+          "text": "riguarda il trasporto aereo, viene emessa dalla compagnia aerea o dallo spedizioniere, e non è negoziabile."
         }
       ],
       "lingua": [
         [
-          0,
-          5
+          2,
+          13
         ]
       ]
     },
@@ -442,17 +442,17 @@
         },
         {
           "lang": "en",
-          "text": "Bill of"
+          "text": "Bill of Lading"
         },
         {
           "lang": "it",
-          "text": "Lading riguarda il trasporto marittimo, viene emesso dalla compagnia di navigazione,"
+          "text": "riguarda il trasporto marittimo, viene emesso dalla compagnia di navigazione,"
         }
       ],
       "lingua": [
         [
           3,
-          10
+          17
         ]
       ]
     },
@@ -527,19 +527,19 @@
         },
         {
           "lang": "en",
-          "text": "Bill of"
+          "text": "Bill of Lading"
         },
         {
           "lang": "it",
-          "text": "Lading negoziabile, proprio per la caratteristica di negoziabilità che abbiamo appena descritto, impossibile da ottenere con una semplice"
+          "text": "negoziabile, proprio per la caratteristica di negoziabilità che abbiamo appena descritto, impossibile da ottenere con una semplice"
         },
         {
           "lang": "en",
-          "text": "Road Consignment"
+          "text": "Road Consignment Note"
         },
         {
           "lang": "it",
-          "text": "Note o con un"
+          "text": "o con un"
         },
         {
           "lang": "en",
@@ -549,11 +549,11 @@
       "lingua": [
         [
           30,
-          37
+          44
         ],
         [
           176,
-          192
+          197
         ],
         [
           207,
@@ -594,7 +594,7 @@
           33
         ],
         [
-          42,
+          44,
           55
         ],
         [
@@ -609,19 +609,19 @@
         },
         {
           "lang": "en",
-          "text": "Road Consignment Note ("
+          "text": "Road Consignment Note"
         },
         {
           "lang": "it",
-          "text": "CMR) e"
+          "text": "(CMR) e"
         },
         {
           "lang": "en",
-          "text": "l'Air Waybill ("
+          "text": "Air Waybill"
         },
         {
           "lang": "it",
-          "text": "AWB) non sono negoziabili, e attestano solo la presa in carico della merce e le condizioni di trasporto."
+          "text": "(AWB) non sono negoziabili, e attestano solo la presa in carico della merce e le condizioni di trasporto."
         }
       ],
       "p": 1,
@@ -631,7 +631,7 @@
           33
         ],
         [
-          42,
+          44,
           55
         ]
       ]

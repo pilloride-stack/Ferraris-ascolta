@@ -16,16 +16,16 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Nell'episodio scorso abbiamo visto Jonathan Swift e la satira di Gulliver's"
+          "text": "Nell'episodio scorso abbiamo visto Jonathan Swift e la satira di"
         },
         {
           "lang": "en",
-          "text": "Travels."
+          "text": "Gulliver's Travels."
         }
       ],
       "lingua": [
         [
-          76,
+          65,
           83
         ]
       ]
@@ -55,11 +55,11 @@
         },
         {
           "lang": "it",
-          "text": "e Henry"
+          "text": "e"
         },
         {
           "lang": "en",
-          "text": "Fielding,"
+          "text": "Henry Fielding,"
         },
         {
           "lang": "it",
@@ -72,7 +72,7 @@
           17
         ],
         [
-          26,
+          20,
           34
         ]
       ]
@@ -114,11 +114,11 @@
         },
         {
           "lang": "it",
-          "text": "vissuto tra il 1689 e il 1761, è l'autore di Pamela,"
+          "text": "vissuto tra il 1689 e il 1761, è l'autore di"
         },
         {
           "lang": "en",
-          "text": "or Virtue Rewarded,"
+          "text": "Pamela, or Virtue Rewarded,"
         },
         {
           "lang": "it",
@@ -129,6 +129,10 @@
         [
           0,
           17
+        ],
+        [
+          64,
+          70
         ],
         [
           72,
@@ -432,11 +436,11 @@
         },
         {
           "lang": "en",
-          "text": "The History of Tom Jones,"
+          "text": "The History of Tom Jones, a Foundling,"
         },
         {
           "lang": "it",
-          "text": "a Foundling, pubblicato nel 1749, è l'esempio più celebre:"
+          "text": "pubblicato nel 1749, è l'esempio più celebre:"
         }
       ],
       "lingua": [
@@ -447,6 +451,10 @@
         [
           106,
           130
+        ],
+        [
+          132,
+          143
         ]
       ]
     },
@@ -539,11 +547,11 @@
       "parts": [
         {
           "lang": "it",
-          "text": "Swift, con Gulliver's"
+          "text": "Swift, con"
         },
         {
           "lang": "en",
-          "text": "Travels,"
+          "text": "Gulliver's Travels,"
         },
         {
           "lang": "it",
@@ -552,7 +560,7 @@
       ],
       "lingua": [
         [
-          22,
+          11,
           29
         ]
       ]
@@ -620,31 +628,11 @@
     {
       "text": "Quattro forme narrative profondamente diverse, sviluppate quasi in parallelo nel giro di pochi decenni, a testimonianza della straordinaria vitalità sperimentale del romanzo nella sua fase di prima definizione come genere.",
       "speech": "Quattro forme narrative profondamente diverse, sviluppate quasi in parallelo nel giro di pochi decenni, a testimonianza della straordinaria vitalità sperimentale del romanzo nella sua fase di prima definizione come genere.",
-      "bold": [
-        [
-          14,
-          23
-        ]
-      ],
       "parts": [
         {
           "lang": "it",
-          "text": "Quattro forme"
-        },
-        {
-          "lang": "en",
-          "text": "narrative"
-        },
-        {
-          "lang": "it",
-          "text": "profondamente diverse, sviluppate quasi in parallelo nel giro di pochi decenni, a testimonianza della straordinaria vitalità sperimentale del romanzo nella sua fase di prima definizione come genere."
+          "text": "Quattro forme narrative profondamente diverse, sviluppate quasi in parallelo nel giro di pochi decenni, a testimonianza della straordinaria vitalità sperimentale del romanzo nella sua fase di prima definizione come genere."
         }
-      ],
-      "lingua": [
-        [
-          14,
-          23
-        ]
       ]
     },
     {
@@ -663,10 +651,6 @@
         [
           37,
           45
-        ],
-        [
-          150,
-          159
         ]
       ],
       "parts": [
@@ -688,15 +672,7 @@
         },
         {
           "lang": "it",
-          "text": "segna infatti la nascita, all'interno dello stesso genere ancora giovane del romanzo, di due tradizioni"
-        },
-        {
-          "lang": "en",
-          "text": "narrative"
-        },
-        {
-          "lang": "it",
-          "text": "divergenti e a lungo influenti nella storia della letteratura inglese successiva."
+          "text": "segna infatti la nascita, all'interno dello stesso genere ancora giovane del romanzo, di due tradizioni narrative divergenti e a lungo influenti nella storia della letteratura inglese successiva."
         }
       ],
       "lingua": [
@@ -707,10 +683,6 @@
         [
           37,
           45
-        ],
-        [
-          150,
-          159
         ]
       ]
     },
@@ -886,31 +858,11 @@
     {
       "text": "che il genere scopre appieno la propria straordinaria elasticità formale, dimostrando fin dalla propria fase fondativa di poter ospitare al proprio interno registri e ambizioni narrative anche opposte tra loro,",
       "speech": "che il genere scopre appieno la propria straordinaria elasticità formale, dimostrando fin dalla propria fase fondativa di poter ospitare al proprio interno registri e ambizioni narrative anche opposte tra loro,",
-      "bold": [
-        [
-          177,
-          186
-        ]
-      ],
       "parts": [
         {
           "lang": "it",
-          "text": "che il genere scopre appieno la propria straordinaria elasticità formale, dimostrando fin dalla propria fase fondativa di poter ospitare al proprio interno registri e ambizioni"
-        },
-        {
-          "lang": "en",
-          "text": "narrative"
-        },
-        {
-          "lang": "it",
-          "text": "anche opposte tra loro,"
+          "text": "che il genere scopre appieno la propria straordinaria elasticità formale, dimostrando fin dalla propria fase fondativa di poter ospitare al proprio interno registri e ambizioni narrative anche opposte tra loro,"
         }
-      ],
-      "lingua": [
-        [
-          177,
-          186
-        ]
       ]
     },
     {
@@ -1027,32 +979,14 @@
         [
           0,
           5
-        ],
-        [
-          71,
-          80
         ]
       ],
       "p": 1,
       "parts": [
         {
           "lang": "it",
-          "text": "Terzo: la rivalità tra i due autori segna la nascita di due tradizioni"
-        },
-        {
-          "lang": "en",
-          "text": "narrative"
-        },
-        {
-          "lang": "it",
-          "text": "divergenti, quella sentimentale-introspettiva e quella comica-esteriore, entrambe destinate a un'influenza duratura sulla storia del romanzo inglese."
+          "text": "Terzo: la rivalità tra i due autori segna la nascita di due tradizioni narrative divergenti, quella sentimentale-introspettiva e quella comica-esteriore, entrambe destinate a un'influenza duratura sulla storia del romanzo inglese."
         }
-      ],
-      "lingua": [
-        [
-          71,
-          80
-        ]
       ]
     },
     {
@@ -1085,17 +1019,17 @@
         },
         {
           "lang": "en",
-          "text": "The Chimney"
+          "text": "The Chimney Sweeper"
         },
         {
           "lang": "it",
-          "text": "Sweeper di William Blake."
+          "text": "di William Blake."
         }
       ],
       "lingua": [
         [
           176,
-          187
+          195
         ]
       ]
     },
