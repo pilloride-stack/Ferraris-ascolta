@@ -733,19 +733,19 @@
       ],
       "parts": [
         {
-          "lang": "it",
-          "text": "Las Meninas di"
-        },
-        {
           "lang": "es",
-          "text": "Velázquez"
+          "text": "Las Meninas"
         },
         {
           "lang": "it",
-          "text": "è considerato un capolavoro complesso per il gioco di sguardi e di livelli di rappresentazione che include lo stesso pittore intento a dipingere."
+          "text": "di Velázquez è considerato un capolavoro complesso per il gioco di sguardi e di livelli di rappresentazione che include lo stesso pittore intento a dipingere."
         }
       ],
       "lingua": [
+        [
+          0,
+          11
+        ],
         [
           15,
           24
