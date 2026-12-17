@@ -94,21 +94,21 @@
       ]
     },
     {
-      "text": "Vediamo insieme, passo dopo passo, un primo esercizio svolto: si acquista un impianto per quindicimila euro più IVA al ventidue per cento, cioè tremilatrecento euro, con pagamento dilazionato.",
+      "text": "Vediamo insieme, passo dopo passo, un primo esercizio svolto: si acquista un impianto per 15.000 euro più IVA al ventidue per cento, cioè 3.300 euro, con pagamento dilazionato.",
       "speech": "Vediamo insieme, passo dopo passo, un primo esercizio svolto: si acquista un impianto per quindicimila euro più IVA al ventidue per cento, cioè tremilatrecento euro, con pagamento dilazionato.",
       "p": 1
     },
     {
-      "text": "Si addebita Impianti per quindicimila euro, si addebita IVA nostro credito per tremilatrecento euro, e si accredita Debiti verso fornitori per il totale di diciottomilatrecento euro.",
+      "text": "Si addebita Impianti per 15.000 euro, si addebita IVA nostro credito per 3.300 euro, e si accredita Debiti verso fornitori per il totale di 18.300 euro.",
       "speech": "Si addebita Impianti per quindicimila euro, si addebita IVA nostro credito per tremilatrecento euro, e si accredita Debiti verso fornitori per il totale di diciottomilatrecento euro."
     },
     {
-      "text": "Vediamo un secondo esercizio, questa volta sull'ammortamento: l'impianto acquistato per quindicimila euro ha un'aliquota di ammortamento annuo del dieci per cento.",
+      "text": "Vediamo un secondo esercizio, questa volta sull'ammortamento: l'impianto acquistato per 15.000 euro ha un'aliquota di ammortamento annuo del dieci per cento.",
       "speech": "Vediamo un secondo esercizio, questa volta sull'ammortamento: l'impianto acquistato per quindicimila euro ha un'aliquota di ammortamento annuo del dieci per cento.",
       "bold": [
         [
-          112,
-          136
+          106,
+          130
         ]
       ],
       "p": 1
@@ -118,7 +118,7 @@
       "speech": "Calcolare e rilevare la quota di ammortamento di competenza dell'esercizio."
     },
     {
-      "text": "La quota di ammortamento si calcola applicando l'aliquota al costo del bene: quindicimila per dieci per cento, cioè millecinquecento euro.",
+      "text": "La quota di ammortamento si calcola applicando l'aliquota al costo del bene: 15.000 per dieci per cento, cioè 1.500 euro.",
       "speech": "La quota di ammortamento si calcola applicando l'aliquota al costo del bene: quindicimila per dieci per cento, cioè millecinquecento euro.",
       "bold": [
         [
@@ -128,7 +128,7 @@
       ]
     },
     {
-      "text": "Si addebita il conto di costo Ammortamento Impianti per millecinquecento euro, e si accredita il conto Fondo Ammortamento Impianti per lo stesso importo:",
+      "text": "Si addebita il conto di costo Ammortamento Impianti per 1.500 euro, e si accredita il conto Fondo Ammortamento Impianti per lo stesso importo:",
       "speech": "Si addebita il conto di costo Ammortamento Impianti per millecinquecento euro, e si accredita il conto Fondo Ammortamento Impianti per lo stesso importo:",
       "bold": [
         [
@@ -136,8 +136,8 @@
           51
         ],
         [
-          103,
-          130
+          92,
+          119
         ]
       ]
     },
@@ -152,7 +152,7 @@
       ]
     },
     {
-      "text": "Proviamo un piccolo esercizio insieme: se lo stesso impianto di quindicimila euro venisse ammortizzato ogni anno con la stessa aliquota del dieci per cento,",
+      "text": "Proviamo un piccolo esercizio insieme: se lo stesso impianto di 15.000 euro venisse ammortizzato ogni anno con la stessa aliquota del dieci per cento,",
       "speech": "Proviamo un piccolo esercizio insieme: se lo stesso impianto di quindicimila euro venisse ammortizzato ogni anno con la stessa aliquota del dieci per cento,",
       "p": 1
     },
@@ -161,15 +161,15 @@
       "speech": "quale sarebbe il valore complessivo del Fondo Ammortamento dopo tre esercizi, supponendo che la quota resti costante?"
     },
     {
-      "text": "Ogni esercizio si stanzia una quota di millecinquecento euro;",
+      "text": "Ogni esercizio si stanzia una quota di 1.500 euro;",
       "speech": "Ogni esercizio si stanzia una quota di millecinquecento euro;"
     },
     {
-      "text": "dopo tre esercizi, il Fondo Ammortamento avrebbe accumulato tre quote di millecinquecento euro ciascuna, cioè un totale di quattromilacinquecento euro,",
+      "text": "dopo tre esercizi, il Fondo Ammortamento avrebbe accumulato tre quote di 1.500 euro ciascuna, cioè un totale di 4.500 euro,",
       "speech": "dopo tre esercizi, il Fondo Ammortamento avrebbe accumulato tre quote di millecinquecento euro ciascuna, cioè un totale di quattromilacinquecento euro,"
     },
     {
-      "text": "mentre il valore ancora da ammortizzare dell'impianto sarebbe pari a quindicimila meno quattromilacinquecento, cioè diecimilacinquecento euro.",
+      "text": "mentre il valore ancora da ammortizzare dell'impianto sarebbe pari a 15.000 meno 4.500, cioè 10.500 euro.",
       "speech": "mentre il valore ancora da ammortizzare dell'impianto sarebbe pari a quindicimila meno quattromilacinquecento, cioè diecimilacinquecento euro."
     },
     {

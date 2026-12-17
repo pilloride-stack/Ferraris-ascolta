@@ -101,19 +101,19 @@
       "p": 1
     },
     {
-      "text": "Ricavi di vendita duecentomila euro, Costi per materie prime settantamila euro, Costi del personale sessantamila euro, Ammortamenti quindicimila euro, Interessi passivi cinquemila euro, Imposte dodicimila euro.",
+      "text": "Ricavi di vendita 200.000 euro, Costi per materie prime 70.000 euro, Costi del personale 60.000 euro, Ammortamenti 15.000 euro, Interessi passivi 5.000 euro, Imposte 12.000 euro.",
       "speech": "Ricavi di vendita duecentomila euro, Costi per materie prime settantamila euro, Costi del personale sessantamila euro, Ammortamenti quindicimila euro, Interessi passivi cinquemila euro, Imposte dodicimila euro."
     },
     {
-      "text": "I componenti positivi sono solo i ricavi di vendita, duecentomila euro.",
+      "text": "I componenti positivi sono solo i ricavi di vendita, 200.000 euro.",
       "speech": "I componenti positivi sono solo i ricavi di vendita, duecentomila euro."
     },
     {
-      "text": "I componenti negativi sono tutti gli altri, sommati insieme: settantamila più sessantamila più quindicimila più cinquemila più dodicimila, cioè centosessantaduemila euro.",
+      "text": "I componenti negativi sono tutti gli altri, sommati insieme: 70.000 più 60.000 più 15.000 più 5.000 più 12.000, cioè 162.000 euro.",
       "speech": "I componenti negativi sono tutti gli altri, sommati insieme: settantamila più sessantamila più quindicimila più cinquemila più dodicimila, cioè centosessantaduemila euro."
     },
     {
-      "text": "Il risultato economico è duecentomila meno centosessantaduemila, cioè trentottomila euro di utile.",
+      "text": "Il risultato economico è 200.000 meno 162.000, cioè 38.000 euro di utile.",
       "speech": "Il risultato economico è duecentomila meno centosessantaduemila, cioè trentottomila euro di utile."
     },
     {
@@ -122,7 +122,7 @@
       "p": 1
     },
     {
-      "text": "un'azienda presenta Valore della produzione duecentocinquantamila euro, Costi della produzione centonovantamila euro, Oneri finanziari netti ottomila euro, Imposte sul reddito quattordicimila euro.",
+      "text": "un'azienda presenta Valore della produzione 250.000 euro, Costi della produzione 190.000 euro, Oneri finanziari netti 8.000 euro, Imposte sul reddito 14.000 euro.",
       "speech": "un'azienda presenta Valore della produzione duecentocinquantamila euro, Costi della produzione centonovantamila euro, Oneri finanziari netti ottomila euro, Imposte sul reddito quattordicimila euro."
     },
     {
@@ -130,32 +130,32 @@
       "speech": "Costruire il Conto Economico in forma scalare e determinare l'utile netto."
     },
     {
-      "text": "Per prima cosa la differenza tra valore e costi della produzione: duecentocinquantamila meno centonovantamila, cioè un risultato operativo di sessantamila euro.",
+      "text": "Per prima cosa la differenza tra valore e costi della produzione: 250.000 meno 190.000, cioè un risultato operativo di 60.000 euro.",
       "speech": "Per prima cosa la differenza tra valore e costi della produzione: duecentocinquantamila meno centonovantamila, cioè un risultato operativo di sessantamila euro.",
       "bold": [
         [
-          119,
-          138
+          96,
+          115
         ]
       ]
     },
     {
-      "text": "Poi si sottraggono gli oneri finanziari: sessantamila meno ottomila, cioè un risultato prima delle imposte di cinquantaduemila euro.",
+      "text": "Poi si sottraggono gli oneri finanziari: 60.000 meno 8.000, cioè un risultato prima delle imposte di 52.000 euro.",
       "speech": "Poi si sottraggono gli oneri finanziari: sessantamila meno ottomila, cioè un risultato prima delle imposte di cinquantaduemila euro.",
       "bold": [
         [
-          77,
-          106
+          68,
+          97
         ]
       ]
     },
     {
-      "text": "Infine si sottraggono le imposte: cinquantaduemila meno quattordicimila, cioè un utile netto d'esercizio di trentottomila euro.",
+      "text": "Infine si sottraggono le imposte: 52.000 meno 14.000, cioè un utile netto d'esercizio di 38.000 euro.",
       "speech": "Infine si sottraggono le imposte: cinquantaduemila meno quattordicimila, cioè un utile netto d'esercizio di trentottomila euro.",
       "bold": [
         [
-          81,
-          104
+          62,
+          85
         ]
       ]
     },
@@ -165,7 +165,7 @@
       "p": 1
     },
     {
-      "text": "un'azienda presenta Valore della produzione trecentomila euro, Oneri finanziari cinquemila euro, Imposte quindicimila euro, Utile netto d'esercizio quarantacinquemila euro.",
+      "text": "un'azienda presenta Valore della produzione 300.000 euro, Oneri finanziari 5.000 euro, Imposte 15.000 euro, Utile netto d'esercizio 45.000 euro.",
       "speech": "un'azienda presenta Valore della produzione trecentomila euro, Oneri finanziari cinquemila euro, Imposte quindicimila euro, Utile netto d'esercizio quarantacinquemila euro."
     },
     {
@@ -173,7 +173,7 @@
       "speech": "Quali sarebbero i costi della produzione?"
     },
     {
-      "text": "Si procede a ritroso lungo la struttura scalare: il risultato prima delle imposte è l'utile netto più le imposte, quarantacinquemila più quindicimila, cioè sessantamila euro;",
+      "text": "Si procede a ritroso lungo la struttura scalare: il risultato prima delle imposte è l'utile netto più le imposte, 45.000 più 15.000, cioè 60.000 euro;",
       "speech": "Si procede a ritroso lungo la struttura scalare: il risultato prima delle imposte è l'utile netto più le imposte, quarantacinquemila più quindicimila, cioè sessantamila euro;",
       "bold": [
         [
@@ -183,11 +183,11 @@
       ]
     },
     {
-      "text": "il risultato operativo è quel valore più gli oneri finanziari, sessantamila più cinquemila, cioè sessantacinquemila euro;",
+      "text": "il risultato operativo è quel valore più gli oneri finanziari, 60.000 più 5.000, cioè 65.000 euro;",
       "speech": "il risultato operativo è quel valore più gli oneri finanziari, sessantamila più cinquemila, cioè sessantacinquemila euro;"
     },
     {
-      "text": "i costi della produzione sono infine il valore della produzione meno il risultato operativo, trecentomila meno sessantacinquemila, cioè duecentotrentacinquemila euro.",
+      "text": "i costi della produzione sono infine il valore della produzione meno il risultato operativo, 300.000 meno 65.000, cioè 235.000 euro.",
       "speech": "i costi della produzione sono infine il valore della produzione meno il risultato operativo, trecentomila meno sessantacinquemila, cioè duecentotrentacinquemila euro."
     },
     {
