@@ -246,7 +246,29 @@ button {
     font-size: 14px;
   }
 }
+
+/* Solo lettura (&leggi=1): stessa pagina, senza comandi audio */
+.solo-lettura .player,
+.solo-lettura .progress-container {
+  display: none;
+}
+
+.solo-lettura .lesson {
+  margin-top: 28px;
+}
+
+@media print {
+  .ep-nav, .player, .progress-container { display: none !important; }
+  body { background: white; }
+  .container { margin: 0; padding: 0; max-width: none; }
+  .card { box-shadow: none; padding: 0; }
+  .lesson { font-size: 12pt; line-height: 1.55; }
+}
 </style>
+<script>
+const soloLettura = new URLSearchParams(window.location.search).get("leggi") === "1";
+if (soloLettura) document.documentElement.classList.add("solo-lettura");
+</script>
 </head>
 
 <body>
@@ -417,7 +439,7 @@ function audioFile(index) {
 // Pause alla virgola: pause.json dice dove comincia ("i") e finisce ("f") la voce nei file
 // in cui una frase e' divisa in due. Se manca, gli audio si ascoltano per intero.
 let pauses = {};
-fetch(`https://raw.githubusercontent.com/pilloride-stack/Ferraris-ascolta/main/audio/${folder}/pause.json`)
+if (!soloLettura) fetch(`https://raw.githubusercontent.com/pilloride-stack/Ferraris-ascolta/main/audio/${folder}/pause.json`)
   .then(response => response.ok ? response.json() : {})
   .then(data => { pauses = data[selectedEpisode] || {}; })
   .catch(() => {});
@@ -461,12 +483,12 @@ async function loadEpisode() {
     const episode = await response.json();
     const subject = episode.subject || "Italiano";
     const classe = episode.class || "";
-    document.title = `Ferraris Ascolta | ${subject} ${episode.episode}`;
+    document.title = `Ferraris ${soloLettura ? "Leggi" : "Ascolta"} | ${subject} ${episode.episode}`;
     document.getElementById("lesson-brand").textContent =
       `GALILEO FERRARIS · ${subject.toUpperCase()}` + (classe ? ` · ${classe.toUpperCase()}` : "");
     document.getElementById("lesson-heading").textContent = episode.title;
     document.getElementById("lesson-info").textContent =
-      `Episodio ${episode.episode} · ${classe} · Ascolta e segui`;
+      `Episodio ${episode.episode} · ${classe} · ${soloLettura ? "Leggi" : "Ascolta e segui"}`;
     document.getElementById("lesson").innerHTML = episode.sentences
       .map(() => `<span class="sentence"></span>`)
       .join("\n");
