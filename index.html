@@ -247,6 +247,24 @@ button {
   }
 }
 
+/* Tasto per tornare al Campus: solo per chi arriva da li' (&campus=1) */
+.torna-campus {
+  display: none;
+  background: #0b478c;
+  color: white;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.torna-campus.in-fondo {
+  width: 100%;
+  margin: 18px 0 0;
+}
+
+.da-campus .torna-campus {
+  display: block;
+}
+
 /* Solo lettura (&leggi=1): stessa pagina, senza comandi audio */
 .solo-lettura .player,
 .solo-lettura .progress-container {
@@ -258,7 +276,7 @@ button {
 }
 
 @media print {
-  .ep-nav, .player, .progress-container { display: none !important; }
+  .ep-nav, .player, .progress-container, .torna-campus { display: none !important; }
   body { background: white; }
   .container { margin: 0; padding: 0; max-width: none; }
   .card { box-shadow: none; padding: 0; }
@@ -267,6 +285,12 @@ button {
 </style>
 <script>
 const soloLettura = new URLSearchParams(window.location.search).get("leggi") === "1";
+if (new URLSearchParams(window.location.search).get("campus") === "1") document.documentElement.classList.add("da-campus");
+// L'episodio e' in una scheda aperta dal Campus: chiudendola si torna dov'eri. Se il browser non lo permette, si apre il Campus.
+function tornaAlCampus() {
+  window.close();
+  setTimeout(() => { if (!window.closed) window.location.href = "https://campus.galileoferraris.com/"; }, 400);
+}
 if (soloLettura) document.documentElement.classList.add("solo-lettura");
 </script>
 </head>
@@ -275,6 +299,8 @@ if (soloLettura) document.documentElement.classList.add("solo-lettura");
 
 <div class="container">
 <div class="card">
+
+<button class="torna-campus" type="button" onclick="tornaAlCampus()">← Torna al Campus</button>
 
 <div class="brand" id="lesson-brand">
 GALILEO FERRARIS · DIRITTO ED ECONOMIA
@@ -383,6 +409,8 @@ Pronto
 </div>
 
 <nav class="ep-nav ep-fondo" aria-label="Altri episodi"></nav>
+
+<button class="torna-campus in-fondo" type="button" onclick="tornaAlCampus()">← Torna al Campus</button>
 
 </div>
 </div>
